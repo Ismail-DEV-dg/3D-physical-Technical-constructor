@@ -1,89 +1,122 @@
 classDiagram
     direction LR
-    class T01["SchematicViewModel"]
-    T01 : +AddComponent()
-    T01 : +ComponentCount
-    T01 : +Components
+    class T01["ProjectSessionViewModel"]
+    T01 : +Autosave()
+    T01 : +Capture()
     T01 : +Dispose()
-    T01 : +Library
-    T01 : +MaximumZoom
-    class T02["ShortcutGuideViewModel"]
-    T02 : +CanChange
-    T02 : +CloseRequested
-    T02 : +Entries
-    class T03["SimulationControllerViewModel"]
-    T03 : +CanApply
-    T03 : +HasSession
-    T03 : +Modes
-    class T04["SimulationInstrumentsViewModel"]
-    T04 : +CancelPick()
-    T04 : +Dispose()
-    T04 : +Logic
-    T04 : +Meter
-    T04 : +Panels
-    T04 : +Scope
-    class T05["SimulationNumberViewModel"]
-    T05 : +Label
-    T05 : +Name
-    class T06["SimulationPinOption"]
+    T01 : +Initialize()
+    T01 : +Load()
+    T01 : +ProjectName
+    class T02["ProjectViewModel"]
+    T02 : +Add()
+    T02 : +Analysis
+    T02 : +BeginGesture()
+    T02 : +CanEdit
+    T02 : +CanRedo
+    T02 : +CanUndo
+    class T03["RecentProjectViewModel"]
+    T03 : +Name
+    T03 : +OpenCommand
+    T03 : +Path
+    class T04["ResistanceOption"]
+    T04 : +Ohms
+    T04 : +Text
+    T04 : +ToString()
+    class T05["ResistorEditorViewModel"]
+    T05 : +Options
+    T05 : +Series
+    class T06["ScenarioPinViewModel"]
     T06 : +Name
-    T06 : +Reference
-    class T07["SimulationScenarioViewModel"]
-    T07 : +Dispose()
-    T07 : +ShowsTarget
-    T07 : +ShowsText
-    class T08["SimulationTargetOption"]
-    T08 : +Id
-    T08 : +Name
-    class T09["SimulationViewModel"]
-    T09 : +CanConfigure
-    T09 : +CanStart
-    T09 : +CanStartCircuit
-    T09 : +CanStep
-    T09 : +CanToggleSketch
-    T09 : +ConfigurationRequested
-    class T10["ThreeDViewModel"]
-    T10 : +Build()
-    T10 : +CameraRequested
-    T10 : +Capture()
-    T10 : +Layers
-    T10 : +Pick()
-    T10 : +SceneInvalidated
-    class T11["WireEditorViewModel"]
-    T11 : +Cancel()
-    T11 : +Color
-    T11 : +Colors
-    T11 : +DraggedEnd
-    T11 : +DraggedStart
-    T11 : +EndpointSummary
-    class T12["WirePath"]
-    T12 : +Bounds
-    T12 : +Points
-    T12 : +Terminals
-    T12 : +WithEnds()
-    class T13["WorkspaceKind"]
-    <<enumeration>> T13
-    T13 : +Chip
-    T13 : +Code
-    T13 : +Mockup
-    T13 : +Schematic
-    T13 : +ThreeD
-    class T14["WorkspaceViewModel"]
-    T14 : +Description
-    T14 : +Heading
-    T14 : +Index
-    T14 : +Kind
-    T14 : +Title
-    class T15["WorkspaceViewport"]
-    class T16["AnalysisView"]
-    class T17["BreadboardView"]
-    class T18["CalculationResultsView"]
-    class T19["CalculatorWindow"]
-    class T20["ChipBenchView"]
-    T01 --|> T14
-    T09 ..> T07
-    T09 ..> T03
-    T09 ..> T04
-    T10 --|> T14
-    T10 ..> T09
-    T14 ..> T13
+    T06 : +Options
+    class T07["SceneCameraView"]
+    <<enumeration>> T07
+    T07 : +Fit
+    T07 : +Front
+    T07 : +Initial
+    T07 : +Isometric
+    T07 : +Top
+    class T08["SchematicViewModel"]
+    T08 : +AddComponent()
+    T08 : +ComponentCount
+    T08 : +Components
+    T08 : +Dispose()
+    T08 : +Library
+    T08 : +MaximumZoom
+    class T09["ShortcutGuideViewModel"]
+    T09 : +CanChange
+    T09 : +CloseRequested
+    T09 : +Entries
+    class T10["SimulationControllerViewModel"]
+    T10 : +CanApply
+    T10 : +HasSession
+    T10 : +Modes
+    class T11["SimulationInstrumentsViewModel"]
+    T11 : +CancelPick()
+    T11 : +Dispose()
+    T11 : +Logic
+    T11 : +Meter
+    T11 : +Panels
+    T11 : +Scope
+    class T12["SimulationNumberViewModel"]
+    T12 : +Label
+    T12 : +Name
+    class T13["SimulationPinOption"]
+    T13 : +Name
+    T13 : +Reference
+    class T14["SimulationScenarioViewModel"]
+    T14 : +Dispose()
+    T14 : +ShowsTarget
+    T14 : +ShowsText
+    class T15["SimulationTargetOption"]
+    T15 : +Id
+    T15 : +Name
+    class T16["SimulationViewModel"]
+    T16 : +CanConfigure
+    T16 : +CanStart
+    T16 : +CanStartCircuit
+    T16 : +CanStep
+    T16 : +CanToggleSketch
+    T16 : +ConfigurationRequested
+    class T17["ThreeDViewModel"]
+    T17 : +Build()
+    T17 : +CameraRequested
+    T17 : +Capture()
+    T17 : +Layers
+    T17 : +Pick()
+    T17 : +SceneInvalidated
+    class T18["WireEditorViewModel"]
+    T18 : +Cancel()
+    T18 : +Color
+    T18 : +Colors
+    T18 : +DraggedEnd
+    T18 : +DraggedStart
+    T18 : +EndpointSummary
+    class T19["WirePath"]
+    T19 : +Bounds
+    T19 : +Points
+    T19 : +Terminals
+    T19 : +WithEnds()
+    class T20["WorkspaceKind"]
+    <<enumeration>> T20
+    T20 : +Chip
+    T20 : +Code
+    T20 : +Mockup
+    T20 : +Schematic
+    T20 : +ThreeD
+    T01 ..> T02
+    T01 ..> T08
+    T01 ..> T03
+    T02 ..> T18
+    T05 ..> T04
+    T06 ..> T13
+    T08 ..> T02
+    T10 ..> T02
+    T11 ..> T02
+    T14 ..> T02
+    T16 ..> T02
+    T16 ..> T14
+    T16 ..> T10
+    T16 ..> T11
+    T17 ..> T02
+    T17 ..> T16
+    T18 ..> T02

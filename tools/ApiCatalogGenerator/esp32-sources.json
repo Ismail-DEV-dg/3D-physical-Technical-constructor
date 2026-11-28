@@ -398,6 +398,42 @@
             "driver/spi_master.h",
             "driver/uart.h"
           ]
+        },
+        {
+          "name": "peripherals",
+          "include": [
+            "driver/gptimer.h",
+            "driver/i2s_std.h",
+            "driver/i2s_pdm.h",
+            "driver/rmt_rx.h",
+            "driver/rmt_tx.h",
+            "driver/pulse_cnt.h",
+            "driver/mcpwm_prelude.h",
+            "driver/dac_continuous.h",
+            "driver/dac_cosine.h",
+            "driver/dac_oneshot.h",
+            "esp_twai.h",
+            "esp_twai_onchip.h",
+            "driver/sdm.h",
+            "driver/sd_host_sdmmc.h",
+            "driver/sdspi_host.h",
+            "esp_adc/adc_continuous.h",
+            "esp_adc/adc_cali_scheme.h",
+            "esp_adc/adc_oneshot.h"
+          ]
+        },
+        {
+          "name": "platform",
+          "include": [
+            "esp_ota_ops.h",
+            "esp_efuse.h",
+            "esp_partition.h",
+            "esp_event.h",
+            "esp_netif.h",
+            "esp_netif_sntp.h",
+            "soc/gpio_reg.h",
+            "soc/gpio_struct.h"
+          ]
         }
       ],
       "roots": [
@@ -476,6 +512,108 @@
         {
           "path": "include/hal/include",
           "sourcePrefix": "hal/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/esp_driver_gptimer/include",
+          "sourcePrefix": "esp_driver_gptimer/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/esp_driver_i2s/include",
+          "sourcePrefix": "esp_driver_i2s/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/esp_driver_rmt/include",
+          "sourcePrefix": "esp_driver_rmt/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/esp_driver_pcnt/include",
+          "sourcePrefix": "esp_driver_pcnt/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/esp_driver_mcpwm/include",
+          "sourcePrefix": "esp_driver_mcpwm/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/esp_driver_dac/include",
+          "sourcePrefix": "esp_driver_dac/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/esp_driver_twai/include",
+          "sourcePrefix": "esp_driver_twai/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/esp_driver_sdm/include",
+          "sourcePrefix": "esp_driver_sdm/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/esp_driver_sdmmc/include",
+          "sourcePrefix": "esp_driver_sdmmc/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/esp_driver_sdspi/include",
+          "sourcePrefix": "esp_driver_sdspi/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/esp_adc/include",
+          "sourcePrefix": "esp_adc/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/app_update/include",
+          "sourcePrefix": "app_update/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/efuse/include",
+          "sourcePrefix": "efuse/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/esp_partition/include",
+          "sourcePrefix": "esp_partition/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/esp_event/include",
+          "sourcePrefix": "esp_event/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/esp_netif/include",
+          "sourcePrefix": "esp_netif/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/soc/esp32/register",
+          "sourcePrefix": "soc/esp32/register",
           "library": "ESP-IDF",
           "requiresInclude": true
         },

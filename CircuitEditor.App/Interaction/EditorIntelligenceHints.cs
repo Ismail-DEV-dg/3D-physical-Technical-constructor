@@ -30,7 +30,7 @@ internal sealed class EditorIntelligenceHints : IDisposable
 
     private void Hover(object sender, MouseEventArgs e)
     {
-        if (completion.Popup is not null || signatures is not null || model.Intelligence is not { } intelligence)
+        if (completion.Popup is not null || signatures is not null || model.Intelligence is not { IsReady: true } intelligence)
             return;
         if (editor.GetPositionFromPoint(e.GetPosition(editor)) is not { } position)
             return;
@@ -70,7 +70,7 @@ internal sealed class EditorIntelligenceHints : IDisposable
     {
         var text = editor.Text;
         var offset = editor.CaretOffset;
-        if (model.Intelligence is null || completion.Popup is not null ||
+        if (model.Intelligence is not { IsReady: true } || completion.Popup is not null ||
             ApiCallContext.At(text, offset) is not { } context || !EditorTypingController.IsCode(text, offset))
         {
             signatures?.Close();

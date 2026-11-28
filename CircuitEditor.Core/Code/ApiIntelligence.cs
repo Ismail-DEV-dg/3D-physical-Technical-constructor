@@ -13,6 +13,12 @@ public sealed partial class ApiIntelligence(IApiCatalogRepository repository) : 
     public IReadOnlyList<ApiSource> Sources => catalog.Value.Sources;
 
     /// <inheritdoc />
+    public bool IsReady => catalog.IsValueCreated;
+
+    /// <inheritdoc />
+    public Task PrepareAsync() => IsReady ? Task.CompletedTask : Task.Run(() => catalog.Value);
+
+    /// <inheritdoc />
     public IReadOnlySet<string> Highlights(BoardKind board) => catalog.Value.HighlightNames[board];
 
     /// <inheritdoc />
@@ -25,15 +31,15 @@ public sealed partial class ApiIntelligence(IApiCatalogRepository repository) : 
             ? SketchApiSymbols.Read(CppTokenScanner.Scan(sketch), offset, board, index.KnownTypes).ToArray() : [];
         var owners = query.Receiver is null ? null : ResolveOwners(query.Receiver, local, index, board);
         var items = owners is not null ? index.GetMembers(owners) :
-            query.Includes ? index.Headers : query.Directive ? index.Directives : index.Root;
+            query.Includes ? index.Headers : query.Directive ? index.Directives : index.GetRoot(query.Prefix);
         var localItems = query is { Includes: false, Directive: false, Receiver: null }
             ? local.Select(entry => (entry, (ApiSource?)null)) : [];
         return items.Concat(localItems).Where(item => filter is null || item.Item1.Kind == filter)
             .Select(item => Score(item.Item1, item.Item2, board, imported, query.Prefix))
-            .Where(item => item.Rank >= 0 && (item.Available || includeUnavailable))
+            .OfType<ApiSuggestion>().Where(item => item.Available || includeUnavailable)
             .OrderByDescending(item => item.Rank)
             .ThenBy(item => item.Entry.Name, StringComparer.OrdinalIgnoreCase)
-            .GroupBy(item => (item.Entry.Name, item.Entry.Kind)).Select(group => group.First())
+            .DistinctBy(item => (item.Entry.Name, item.Entry.Kind, item.Entry.Library))
             .Take(MaximumSuggestions).ToArray();
     }
 
@@ -94,28 +100,24 @@ public sealed partial class ApiIntelligence(IApiCatalogRepository repository) : 
         return owner is null ? new HashSet<string>(StringComparer.Ordinal) : index.GetOwnerChain(owner);
     }
 
-    private static ApiSuggestion Score(ApiEntry entry, ApiSource? source, BoardKind board,
+    private static ApiSuggestion? Score(ApiEntry entry, ApiSource? source, BoardKind board,
         IReadOnlySet<string> imported, string prefix)
     {
         var rank = Match(entry.Name, prefix);
+        if (rank < 0)
+            return null;
         var available = entry.Boards.Contains(board);
         var missingHeader = entry is { RequiresInclude: true, Header: { } header } && !imported.Contains(header) ? header : null;
-        if (rank >= 0)
-        {
-            if (entry.Id.StartsWith("sketch:", StringComparison.Ordinal))
-                rank += 16;
-            if (ArduinoApiDescriptions.Find(entry) is { } description)
-            {
-                rank += 5;
-                entry = entry with { Description = description };
-            }
-            if (missingHeader is null)
-                rank += 3;
-            if (entry.Deprecated)
-                rank -= 1;
-            if (available)
-                rank += 20;
-        }
+        if (entry.Id.StartsWith("sketch:", StringComparison.Ordinal))
+            rank += 16;
+        if (entry.Description is not null && entry.Kind != ApiEntryKind.Snippet)
+            rank += 5;
+        if (missingHeader is null)
+            rank += 3;
+        if (entry.Deprecated)
+            rank -= 1;
+        if (available)
+            rank += 20;
         return new(entry, source, available, missingHeader, rank);
     }
 

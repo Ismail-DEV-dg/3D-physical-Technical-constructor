@@ -4,6 +4,7 @@ internal sealed class ApiSearchIndex
 {
     private readonly ILookup<string, (ApiEntry Entry, ApiSource? Source)> named;
     private readonly ILookup<string, (ApiEntry Entry, ApiSource? Source)> members;
+    private readonly ILookup<char, (ApiEntry Entry, ApiSource? Source)> rootByCharacter;
 
     internal ApiSearchIndex(IReadOnlyList<ApiPackage> packages)
     {
@@ -25,6 +26,8 @@ internal sealed class ApiSearchIndex
                 .Select(item => item.Entry.Name).ToHashSet(StringComparer.Ordinal));
         Root = entries.Where(item => item.Entry.Owner is null && item.Entry.Kind is not (ApiEntryKind.Header or ApiEntryKind.Directive))
             .ToArray();
+        rootByCharacter = Root.SelectMany(item => item.Entry.Name.ToUpperInvariant().Distinct(),
+            (item, character) => (item, character)).ToLookup(item => item.character, item => item.item);
         Directives = entries.Where(item => item.Entry.Kind == ApiEntryKind.Directive).ToArray();
         Headers = entries.Where(item => item.Entry.Header is not null)
             .GroupBy(item => item.Entry.Header!, StringComparer.Ordinal).Select(group =>
@@ -39,11 +42,13 @@ internal sealed class ApiSearchIndex
     internal IReadOnlyList<ApiSource> Sources { get; }
     internal IReadOnlySet<string> KnownTypes { get; }
     internal IReadOnlyDictionary<BoardKind, IReadOnlySet<string>> HighlightNames { get; }
-    internal IReadOnlyList<(ApiEntry, ApiSource?)> Root { get; }
+    private IReadOnlyList<(ApiEntry Entry, ApiSource? Source)> Root { get; }
     internal IReadOnlyList<(ApiEntry, ApiSource?)> Directives { get; }
     internal IReadOnlyList<(ApiEntry, ApiSource?)> Headers { get; }
 
     internal bool HasOwner(string name) => members.Contains(name);
+    internal IEnumerable<(ApiEntry, ApiSource?)> GetRoot(string prefix) =>
+        prefix.Length == 0 ? Root : rootByCharacter[char.ToUpperInvariant(prefix[0])];
     internal IEnumerable<ApiEntry> GetNamed(string name) => named[name].Select(item => item.Entry);
     internal IEnumerable<(ApiEntry, ApiSource?)> GetMembers(IEnumerable<string> owners) =>
         owners.SelectMany(owner => members[owner]);
@@ -57,8 +62,13 @@ internal sealed class ApiSearchIndex
         {
             if (!found.Add(name))
                 continue;
-            foreach (var parent in GetNamed(name).SelectMany(entry => entry.BaseTypes ?? []))
-                remaining.Enqueue(parent);
+            foreach (var candidate in GetNamed(name))
+            {
+                foreach (var parent in candidate.BaseTypes ?? [])
+                    remaining.Enqueue(parent);
+                if (candidate is { Kind: ApiEntryKind.Type, ValueType.Length: > 0 })
+                    remaining.Enqueue(candidate.ValueType);
+            }
         }
         return found;
     }
@@ -76,6 +86,10 @@ internal sealed class ApiSearchIndex
                 .FirstOrDefault(item => item.Section.Count(character => character == '/') == 1),
             _ => null
         };
-        return page is null ? entry : entry with { DocumentationUrl = page.Url };
+        return entry with
+        {
+            DocumentationUrl = page?.Url ?? entry.DocumentationUrl,
+            Description = entry.Description ?? ArduinoApiDescriptions.Find(entry)
+        };
     }
 }

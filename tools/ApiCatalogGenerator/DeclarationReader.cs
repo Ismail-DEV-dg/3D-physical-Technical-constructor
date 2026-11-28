@@ -39,7 +39,9 @@ internal sealed class DeclarationReader(PackageInput package, TranslationInput i
     private uint ReadCursor(Cursor cursor, Cursor parent)
     {
         var kind = (CursorKind)cursor.Kind;
-        if (kind is CursorKind.Namespace or CursorKind.Linkage)
+        if (kind == CursorKind.Namespace)
+            return Text(clang_getCursorSpelling(cursor)).Length == 0 ? Continue : Recurse;
+        if (kind == CursorKind.Linkage)
             return Recurse;
         if (clang_getCXXAccessSpecifier(cursor) is 2 or 3)
             return Continue;
@@ -50,13 +52,13 @@ internal sealed class DeclarationReader(PackageInput package, TranslationInput i
         if (headers.Find(file) is not { } header)
             return Continue;
         var name = Text(clang_getCursorSpelling(cursor));
-        if (name.Length == 0 || name.StartsWith("(unnamed ", StringComparison.Ordinal))
-            return kind is CursorKind.Enum or CursorKind.Union ? Recurse : Continue;
+        if (name.Length == 0 || IsAnonymous(name))
+            return kind == CursorKind.Enum || IsClass(kind) ? Recurse : Continue;
         if (input.Board == BoardKind.Uno && header.Relative == "pins_arduino.h" && name is "A6" or "A7")
             return Continue;
         var classScope = IsClass((CursorKind)parent.Kind);
         var spelling = kind == CursorKind.Macro ? headers.Text(cursor, header.Path) : "";
-        var type = Text(clang_getTypeSpelling(clang_getCursorType(cursor)));
+        var type = TypeText(clang_getCursorType(cursor));
         var mapped = Map(kind, header.Relative, classScope, spelling, type);
         if (mapped is null)
             return Continue;
@@ -80,7 +82,12 @@ internal sealed class DeclarationReader(PackageInput package, TranslationInput i
             $"{package.PackageId}:{urlPath}:{mapped}:{owner}:{name}", name, mapped.Value, [input.Board], owner,
             include, header.Root.Library, declaration, overload is null ? null : [overload],
             DocumentationUrl: url, RequiresInclude: header.Root.RequiresInclude, Deprecated: deprecated,
-            ValueType: kind is CursorKind.Variable or CursorKind.Field ? type : null,
+            ValueType: kind switch
+            {
+                CursorKind.Variable or CursorKind.Field => type,
+                CursorKind.Typedef or CursorKind.TypeAlias => TypeText(clang_getTypedefDeclUnderlyingType(cursor)),
+                _ => null
+            },
             BaseTypes: IsClass(kind) ? ReadBaseTypes(cursor) : null));
         return IsClass(kind) || kind == CursorKind.Enum ? Recurse : Continue;
     }
@@ -91,7 +98,7 @@ internal sealed class DeclarationReader(PackageInput package, TranslationInput i
         Visitor visit = (child, _, _) =>
         {
             if ((CursorKind)child.Kind == CursorKind.BaseSpecifier && clang_getCXXAccessSpecifier(child) == 1)
-                types.Add(Text(clang_getTypeSpelling(clang_getCursorType(child))));
+                types.Add(TypeText(clang_getCursorType(child)));
             return Continue;
         };
         clang_visitChildren(cursor, visit, IntPtr.Zero);
@@ -116,7 +123,7 @@ internal sealed class DeclarationReader(PackageInput package, TranslationInput i
             clang_visitChildren(cursor, visit, IntPtr.Zero);
         }
         var result = kind is CursorKind.Constructor or CursorKind.Destructor
-            ? "" : Text(clang_getTypeSpelling(clang_getCursorResultType(cursor)));
+            ? "" : TypeText(clang_getCursorResultType(cursor));
         var signature = type.Length > 0 && count < 0 && parameters.Count == 0
             ? (owner is null ? name : owner + "::" + name) + " · " + type
             : MakeSignature(name, owner, result, type, parameters);
@@ -138,7 +145,7 @@ internal sealed class DeclarationReader(PackageInput package, TranslationInput i
 
     private ApiParameter ReadParameter(Cursor parameter, string path)
     {
-        var type = Text(clang_getTypeSpelling(clang_getCursorType(parameter)));
+        var type = TypeText(clang_getCursorType(parameter));
         var text = headers.Text(parameter, path);
         var tokens = CppTokenScanner.Scan(text, includeLiterals: true);
         var equal = tokens.FirstOrDefault(token => token.Text == "=");
@@ -169,7 +176,7 @@ internal sealed class DeclarationReader(PackageInput package, TranslationInput i
             if (!IsClass(kind) && kind != CursorKind.Namespace)
                 break;
             var name = Text(clang_getCursorSpelling(parent));
-            if (name.Length != 0)
+            if (name.Length != 0 && !IsAnonymous(name))
                 owners.Push(name);
             cursor = parent;
             parent = clang_getCursorSemanticParent(cursor);
@@ -179,6 +186,9 @@ internal sealed class DeclarationReader(PackageInput package, TranslationInput i
 
     private static bool IsClass(CursorKind kind) => kind is CursorKind.Class or CursorKind.Struct or CursorKind.Union
         or CursorKind.ClassTemplate or CursorKind.ClassTemplateSpecialization;
+
+    private static bool IsAnonymous(string spelling) => spelling.StartsWith("(unnamed ", StringComparison.Ordinal)
+        || spelling.StartsWith("(anonymous ", StringComparison.Ordinal);
 
     private static ApiEntryKind? Map(CursorKind kind, string header, bool classScope, string spelling, string type) => kind switch
     {

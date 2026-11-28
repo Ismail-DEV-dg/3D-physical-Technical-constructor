@@ -1,0 +1,439 @@
+{
+  "generatedOn": "2026-11-28",
+  "packages": [
+    {
+      "id": "adafruit-gfx",
+      "archive": "Adafruit_GFX_Library-2.0.0.zip",
+      "subdirectory": "src",
+      "headers": [
+        "Adafruit_GFX.h"
+      ],
+      "dependencies": [
+        "adafruit-busio"
+      ],
+      "targets": [
+        "avr",
+        "esp32"
+      ],
+      "source": {
+        "id": "Adafruit GFX Library",
+        "version": "2.0.0",
+        "sha256": "a59af928d26fd3cd4c319c07bb60aceeff6a52531ec5549bf6c4f2e3119469a7",
+        "url": "https://github.com/adafruit/Adafruit-GFX-Library/blob/249bc2b105bdeb0022f7e4762e77a38e94aa0d7b",
+        "license": "BSD-3-Clause"
+      }
+    },
+    {
+      "id": "adafruit-ssd1306",
+      "archive": "Adafruit_SSD1306-2.5.18.zip",
+      "subdirectory": "",
+      "headers": [
+        "Adafruit_SSD1306.h"
+      ],
+      "dependencies": [
+        "adafruit-gfx",
+        "adafruit-busio"
+      ],
+      "targets": [
+        "avr",
+        "esp32"
+      ],
+      "source": {
+        "id": "Adafruit SSD1306",
+        "version": "2.5.18",
+        "sha256": "a10def273f62ebb915a4803c0280d64323f325b2d805efcba890983c1e0d4a9c",
+        "url": "https://github.com/adafruit/Adafruit_SSD1306/blob/67dee7c809a9b1442362f1ba331cf4105e222526",
+        "license": "BSD-3-Clause"
+      }
+    },
+    {
+      "id": "u8g2",
+      "archive": "U8g2-2.36.19.zip",
+      "subdirectory": "src",
+      "headers": [
+        "U8g2lib.h",
+        "U8x8lib.h"
+      ],
+      "dependencies": [],
+      "targets": [
+        "avr",
+        "esp32"
+      ],
+      "source": {
+        "id": "U8g2",
+        "version": "2.36.19",
+        "sha256": "c9de6e5a5aa2e2884d3296c6a86be4bc2770e27b11d4302ab5134273ccb6a670",
+        "url": "https://github.com/olikraus/U8g2_Arduino/blob/1558c1260d6485d8b637f64ab7eb75fa50c23cc1",
+        "license": "BSD-2-Clause and per-file licenses"
+      }
+    },
+    {
+      "id": "liquidcrystal-i2c-johnrickman",
+      "archive": "LiquidCrystal_I2C-1.1.2.zip",
+      "subdirectory": "",
+      "headers": [
+        "LiquidCrystal_I2C.h"
+      ],
+      "dependencies": [],
+      "targets": [
+        "avr"
+      ],
+      "source": {
+        "id": "LiquidCrystal I2C",
+        "version": "1.1.2",
+        "sha256": "7f288f4aa7ad33a25122727b057e49c48ef5f0d3a4943b7aca33ed2b78982adb",
+        "url": "https://github.com/johnrickman/LiquidCrystal_I2C/blob/5d01111db1020395fc3a844bde8b3755af33d219",
+        "license": "Unspecified in distributed header"
+      }
+    },
+    {
+      "id": "adafruit-dht",
+      "archive": "DHT_sensor_library-1.4.7.zip",
+      "subdirectory": "",
+      "headers": [
+        "DHT.h",
+        "DHT_U.h"
+      ],
+      "dependencies": [
+        "adafruit-sensor"
+      ],
+      "targets": [
+        "avr",
+        "esp32"
+      ],
+      "source": {
+        "id": "DHT sensor library",
+        "version": "1.4.7",
+        "sha256": "5c5d3881b49840c7be98cc0848a48930bbac364fadc7edb7965fe98f9bb1463f",
+        "url": "https://github.com/adafruit/DHT-sensor-library/blob/f7d625462e6033f373e51f8c67f88fc429535b47",
+        "license": "MIT"
+      }
+    },
+    {
+      "id": "rtclib",
+      "archive": "RTClib-2.1.4.zip",
+      "subdirectory": "src",
+      "headers": [
+        "RTClib.h"
+      ],
+      "dependencies": [
+        "adafruit-busio"
+      ],
+      "targets": [
+        "avr",
+        "esp32"
+      ],
+      "source": {
+        "id": "RTClib",
+        "version": "2.1.4",
+        "sha256": "8dc4bbf8f25e12353533778f13295e9fe12ed6a92d66a8e8c062b24d83fe70dd",
+        "url": "https://github.com/adafruit/RTClib/blob/5298434167b770c4602661d682e3b340d565073f",
+        "license": "MIT"
+      }
+    },
+    {
+      "id": "time-lib",
+      "archive": "Time-1.6.1.zip",
+      "subdirectory": "",
+      "headers": [
+        "TimeLib.h"
+      ],
+      "dependencies": [],
+      "targets": [
+        "avr",
+        "esp32"
+      ],
+      "source": {
+        "id": "Time",
+        "version": "1.6.1",
+        "sha256": "09db5897c234f5726523fb45a11e9b6b76e56940dcc0adbbcd32a9490fa09834",
+        "url": "https://github.com/PaulStoffregen/Time/blob/a18e50dcea4ee17285d732d39e7bc559482d1d3d",
+        "license": "LGPL-2.1-or-later"
+      }
+    },
+    {
+      "id": "adafruit-neopixel",
+      "archive": "Adafruit_NeoPixel-1.15.6.zip",
+      "subdirectory": "",
+      "headers": [
+        "Adafruit_NeoPixel.h"
+      ],
+      "dependencies": [],
+      "targets": [
+        "avr",
+        "esp32"
+      ],
+      "source": {
+        "id": "Adafruit NeoPixel",
+        "version": "1.15.6",
+        "sha256": "248929ef24f389da9e272f319f029a4b750b21577d75bf26d5a765b80942f08c",
+        "url": "https://github.com/adafruit/Adafruit_NeoPixel/blob/f2409984b3733dab743c00946bb4f608a08bc0a6",
+        "license": "LGPL-3.0-or-later and per-file licenses"
+      }
+    },
+    {
+      "id": "fastled",
+      "expectedWarnings": [
+        "reference cannot be bound to dereferenced null pointer",
+        "implicit conversion from 'long' to 'int' changes value from 44100",
+        "unknown warning group '-Wvolatile'"
+      ],
+      "archive": "FastLED-3.10.10.zip",
+      "subdirectory": "src",
+      "headers": [
+        "FastLED.h"
+      ],
+      "dependencies": [],
+      "targets": [
+        "avr",
+        "esp32"
+      ],
+      "source": {
+        "id": "FastLED",
+        "version": "3.10.10",
+        "sha256": "ec3042d0a80529ecc1331b9f08b7590f21411093c409995186d82087befb2175",
+        "url": "https://github.com/FastLED/FastLED/blob/5e831b8203bc9237394f7f5b01b1a2ca40740e81",
+        "license": "MIT"
+      }
+    },
+    {
+      "id": "pubsubclient",
+      "archive": "PubSubClient-2.8.0.zip",
+      "subdirectory": "src",
+      "headers": [
+        "PubSubClient.h"
+      ],
+      "dependencies": [],
+      "targets": [
+        "avr",
+        "esp32"
+      ],
+      "source": {
+        "id": "PubSubClient",
+        "version": "2.8.0",
+        "sha256": "f0849b93a2b02e263a6c157c374d6103caefba753a47dcbef64bbec620b079fe",
+        "url": "https://github.com/knolleary/pubsubclient/blob/2d228f2f862a95846c65a8518c79f48dfc8f188c",
+        "license": "MIT"
+      }
+    },
+    {
+      "id": "arduinojson",
+      "archive": "ArduinoJson-7.4.3.zip",
+      "subdirectory": "src",
+      "headers": [
+        "ArduinoJson.h"
+      ],
+      "dependencies": [],
+      "targets": [
+        "avr",
+        "esp32"
+      ],
+      "source": {
+        "id": "ArduinoJson",
+        "version": "7.4.3",
+        "sha256": "cd8d2f7e4f06eb7e215beecb0de5326a82d047a994e84246572ad73ddc52746f",
+        "url": "https://github.com/bblanchon/ArduinoJson/blob/77771d3c07668e01d8f52acb03910c1110bb373f",
+        "license": "MIT"
+      }
+    },
+    {
+      "id": "irremote",
+      "avrFlags": ["-D__STDC_LIMIT_MACROS"],
+      "expectedWarnings": [
+        "declaration does not declare anything",
+        "No definition for LED_BUILTIN found",
+        "unknown warning group '-Wvolatile'"
+      ],
+      "archive": "IRremote-4.7.1.zip",
+      "subdirectory": "src",
+      "headers": [
+        "IRremote.hpp"
+      ],
+      "dependencies": [],
+      "targets": [
+        "avr",
+        "esp32"
+      ],
+      "source": {
+        "id": "IRremote",
+        "version": "4.7.1",
+        "sha256": "33d7630e883cc60088b8d81f4fd1129b72bf14894edd56ec3ddbed998b3d4ce1",
+        "url": "https://github.com/z3t0/Arduino-IRremote/blob/498dc591b255d8ba2e239c875804bdab2ab0fe91",
+        "license": "MIT"
+      }
+    },
+    {
+      "id": "mfrc522",
+      "avrFlags": ["-D__STDC_LIMIT_MACROS="],
+      "archive": "MFRC522-1.4.12.zip",
+      "subdirectory": "src",
+      "headers": [
+        "MFRC522.h",
+        "MFRC522Extended.h"
+      ],
+      "dependencies": [],
+      "targets": [
+        "avr",
+        "esp32"
+      ],
+      "source": {
+        "id": "MFRC522",
+        "version": "1.4.12",
+        "sha256": "1de4474b264de1b33ad015aff251a96ebc660b9997c9366199dfbad7bb7c39c1",
+        "url": "https://github.com/miguelbalboa/rfid/blob/0456ce0cf149c8a5393fff03b1d8a9a8d6236437",
+        "license": "Unlicense"
+      }
+    },
+    {
+      "id": "adafruit-bmp280",
+      "archive": "Adafruit_BMP280_Library-3.0.0.zip",
+      "subdirectory": "",
+      "headers": [
+        "Adafruit_BMP280.h"
+      ],
+      "dependencies": [
+        "adafruit-busio",
+        "adafruit-sensor"
+      ],
+      "targets": [
+        "avr",
+        "esp32"
+      ],
+      "source": {
+        "id": "Adafruit BMP280 Library",
+        "version": "3.0.0",
+        "sha256": "415531a76ae32f65290e23cf41b21360244259e953838dd7c4d5ff571283e02e",
+        "url": "https://github.com/adafruit/Adafruit_BMP280_Library/blob/4af9a4e49a7e2134def094aa0b7dc5a94387155c",
+        "license": "MIT"
+      }
+    },
+    {
+      "id": "adafruit-bme280",
+      "archive": "Adafruit_BME280_Library-2.3.0.zip",
+      "subdirectory": "",
+      "headers": [
+        "Adafruit_BME280.h"
+      ],
+      "dependencies": [
+        "adafruit-busio",
+        "adafruit-sensor"
+      ],
+      "targets": [
+        "avr",
+        "esp32"
+      ],
+      "source": {
+        "id": "Adafruit BME280 Library",
+        "version": "2.3.0",
+        "sha256": "5aa74162cd944abb85143d2e9daa18b6dbe64f167f54c95d4e9e4f283573cfe5",
+        "url": "https://github.com/adafruit/Adafruit_BME280_Library/blob/ef712e95147de926b4545e379f6296ad271529b5",
+        "license": "BSD-3-Clause"
+      }
+    },
+    {
+      "id": "onewire",
+      "archive": "OneWire-2.3.8.zip",
+      "subdirectory": "",
+      "headers": [
+        "OneWire.h"
+      ],
+      "dependencies": [],
+      "targets": [
+        "avr",
+        "esp32"
+      ],
+      "source": {
+        "id": "OneWire",
+        "version": "2.3.8",
+        "sha256": "dd76d1480a2f4c94348e8c8307ea74206d2936d9c80c73be67783fd200f2be17",
+        "url": "https://github.com/PaulStoffregen/OneWire/blob/72249e22ef9092b0750e303d266199965a89e500",
+        "license": "MIT-style notices in OneWire.cpp"
+      }
+    },
+    {
+      "id": "dallastemperature",
+      "expectedWarnings": ["'const' qualifier on function type 'AlarmHandler'"],
+      "archive": "DallasTemperature-4.0.6.zip",
+      "subdirectory": "",
+      "headers": [
+        "DallasTemperature.h"
+      ],
+      "dependencies": [
+        "onewire"
+      ],
+      "targets": [
+        "avr",
+        "esp32"
+      ],
+      "source": {
+        "id": "DallasTemperature",
+        "version": "4.0.6",
+        "sha256": "fb90dffd2bbd10b8eb5943968e8300ada5e4af17793b0f80c10359702d9de4e4",
+        "url": "https://github.com/milesburton/Arduino-Temperature-Control-Library/blob/3f570bbe2d0ad3cae55663cfaec1fedbc5b4fa50",
+        "license": "MIT"
+      }
+    },
+    {
+      "id": "adafruit-busio",
+      "archive": "Adafruit_BusIO-1.17.4.zip",
+      "subdirectory": "",
+      "headers": [
+        "Adafruit_I2CDevice.h",
+        "Adafruit_SPIDevice.h",
+        "Adafruit_BusIO_Register.h"
+      ],
+      "dependencies": [],
+      "targets": [
+        "avr",
+        "esp32"
+      ],
+      "source": {
+        "id": "Adafruit BusIO",
+        "version": "1.17.4",
+        "sha256": "c7bab1b6c6eee64b50964c8e149b795719a01f1d9dfcdcef170b35daa696349b",
+        "url": "https://github.com/adafruit/Adafruit_BusIO/blob/3b8364267c3ee6e16bad91bc2101aefbd5b5915f",
+        "license": "MIT"
+      }
+    },
+    {
+      "id": "adafruit-sensor",
+      "archive": "Adafruit_Unified_Sensor-1.1.15.zip",
+      "subdirectory": "",
+      "headers": [
+        "Adafruit_Sensor.h"
+      ],
+      "dependencies": [],
+      "targets": [
+        "avr",
+        "esp32"
+      ],
+      "source": {
+        "id": "Adafruit Unified Sensor",
+        "version": "1.1.15",
+        "sha256": "d64cdec0b817535f568fc3b8b8d44e7e097749f5ab8040aea573f412a3cbaec6",
+        "url": "https://github.com/adafruit/Adafruit_Sensor/blob/0a9127a1e886ff1adb4c1b6f5958b24108d55aa6",
+        "license": "Apache-2.0"
+      }
+    },
+    {
+      "id": "liquidcrystal-i2c-markub",
+      "archive": "LiquidCrystal_I2C-2.0.0.zip",
+      "subdirectory": "",
+      "headers": [
+        "LiquidCrystal_I2C.h"
+      ],
+      "dependencies": [],
+      "targets": [
+        "avr",
+        "esp32"
+      ],
+      "source": {
+        "id": "LiquidCrystal_I2C",
+        "version": "2.0.0",
+        "sha256": "a7032f38443b3d9415a4ac25ad0b2fd750eb04954422bdf7f24a8686232e7b56",
+        "url": "https://github.com/markub3327/LiquidCrystal_I2C/blob/0d5fcee8aa5d89b276e8f3c77ca3c7983ac5d7c6",
+        "license": "MIT"
+      }
+    }
+  ]
+}

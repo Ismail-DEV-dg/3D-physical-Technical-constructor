@@ -28,7 +28,7 @@ internal sealed class EditorCompletionData(ApiSuggestion suggestion, ApiQuery qu
     };
     public string State => !suggestion.Available ? "Другая плата" :
         suggestion.MissingHeader is not null ? "+ include" :
-        suggestion.Entry.Deprecated ? "Устарело" : "";
+        suggestion.Entry.Deprecated ? "Устарело" : suggestion.Entry.Library ?? "";
 
     public void Complete(TextArea textArea, ISegment segment, EventArgs insertionRequestEventArgs)
     {

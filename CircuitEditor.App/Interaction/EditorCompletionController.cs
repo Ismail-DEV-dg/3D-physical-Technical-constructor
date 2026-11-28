@@ -15,6 +15,7 @@ internal sealed class EditorCompletionController : IDisposable
     private CompletionWindow? popup;
     private EditorCompletionFilter? filters;
     private bool manual;
+    private int? pendingOffset;
     internal CompletionWindow? Popup => popup;
 
     internal EditorCompletionController(TextEditor editor, CodeViewModel model)
@@ -67,6 +68,12 @@ internal sealed class EditorCompletionController : IDisposable
             return;
         if (!query.Includes && !EditorTypingController.IsCode(text, query.Start))
             return;
+        if (model.Intelligence is { IsReady: false })
+        {
+            pendingOffset = offset;
+            manual = explicitRequest;
+            return;
+        }
         manual = explicitRequest;
         var items = Suggestions(text, offset, query);
         if (items.Length == 0)
@@ -164,6 +171,13 @@ internal sealed class EditorCompletionController : IDisposable
     }
 
     internal void Dismiss() => popup?.Close();
+    internal void RetryPending()
+    {
+        var offset = pendingOffset;
+        pendingOffset = null;
+        if (offset == editor.CaretOffset)
+            Open(manual);
+    }
     public void Dispose()
     {
         editor.TextArea.TextEntered -= Entered;

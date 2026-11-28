@@ -48,14 +48,17 @@ classDiagram
     T16 : +SetModel()
     class T17["CodeEditorSession"]
     T17 : +Dispose()
-    class T18["EditorCompletionController"]
-    T18 : +Dispose()
-    class T19["EditorCompletionData"]
-    T19 : +Complete()
-    T19 : +Content
-    T19 : +Description
-    T19 : +Image
-    T19 : +Priority
-    T19 : +Text
-    class T20["EditorDocumentState"]
+    class T18["EditorApiCard"]
+    T18 : +Availability
+    T18 : +Boards
+    T18 : +Description
+    T18 : +OpenDocumentation
+    T18 : +Parameters
+    T18 : +ReturnType
+    class T19["EditorBracketRenderer"]
+    T19 : +Dispose()
+    T19 : +Draw()
+    T19 : +Layer
+    class T20["EditorCompletionController"]
+    T20 : +Dispose()
     T14 ..> T13

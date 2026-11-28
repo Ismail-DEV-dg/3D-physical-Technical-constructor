@@ -1,103 +1,104 @@
 classDiagram
     direction LR
-    class T01["CircuitModelTests"]
-    T01 : +ComponentsHaveIndependentStateAndMonotonicReferences()
-    T01 : +FailedAdditionDoesNotConsumeReference()
-    T01 : +FourQuarterTurnsRestoreOrientationAndMovementRejectsNonFiniteCoordinates()
-    T01 : +HitTestAndMarqueeUseRotatedBounds()
-    T01 : +I2cAddressUsesSevenBitUnreservedRange()
-    T01 : +InvalidPropertiesLeaveComponentUnchanged()
-    class T02["CodeAnalyzerTests"]
-    T02 : +BothDirectionsOfCodeVersusCircuitAreReportedWithLines()
-    T02 : +CommentsStringsRawStringsAndOrdinaryNumbersDoNotBecomePinUses()
-    T02 : +Esp32InputOnlyOutputWarningComesFromTextAndBoardTable()
-    T02 : +GeneratedI2cInitialisationCountsImplicitAndExplicitBusPins()
-    T02 : +NumericAnalogNamedAliasesAndKnownInputRolesAreRecognized()
-    T02 : +ParenthesizedConstantsAreRecognizedButUnknownObjectMethodsAreNotAssumedToBeGpio()
-    class T03["CodeEditorPresentationChecks"]
-    class T04["CodeGeneratorTests"]
-    T04 : +BrokenOrDuplicateMarkersAreRejectedAtomically()
-    T04 : +I2cUsesActualConnectedPinsAndAddress()
-    T04 : +LedThroughResistorAndButtonHavePinsModesAndPreserveManualCode()
-    T04 : +RelayUsesAnExplicitNpnDriverAndWifiIsOnlyIncludedForActualEsp32Code()
-    T04 : +ServoUsesTimedPulsesOnOutputPins()
-    T04 : +SupportedModulesProduceExpectedFragments()
-    class T05["CodeWorkspacePresentationChecks"]
-    class T06["CodeWorkspaceTests"]
-    T06 : +CircuitChangesPreserveCodeAndEditorHistoryDoesNotEnterCircuitHistory()
-    T06 : +DebounceDropsOutdatedAnalysisEvenIfWorkerIgnoresCancellation()
-    T06 : +OutputIsBoundedAndClearable()
-    T06 : +RealAnalysisUsesSnapshotAndTextOnlyChangesDoNotInvalidateDc()
-    class T07["ComponentInputTests"]
-    T07 : +BatteryAcceptsExactlyRequestedVoltages()
-    T07 : +BinaryPropertiesOnlyAcceptTheirChoices()
-    T07 : +DatasheetRangesFormattingAndRejectionAreCentralized()
-    T07 : +InputsRoundTripStayIndependentAndDoNotRunSimulation()
-    T07 : +SensorEditingDoesNotInvalidateStaticDrawing()
-    class T08["ComponentInsertionTests"]
-    T08 : +EveryAllowedFlexibleSpanCanBeInserted()
-    T08 : +FailureOnSecondContactDoesNotReserveTheFirstFreeHole()
-    T08 : +FixedButtonBindsFourContactsToTwoElectricalPinsAcrossChannel()
-    T08 : +InvalidSpanIsRejectedAtomicallyAndPreservesExistingInsertion()
-    T08 : +MissingSecondHoleAndFreeMountedUnoDoNotInsert()
-    T08 : +OccupiedHoleAndMisalignmentRejectWholeInsertion()
-    class T09["ComponentLayoutTests"]
-    T09 : +ComponentIds
-    T09 : +EveryComponentHasDisjointUnclippedLabelsAndGridAlignedPins()
-    T09 : +GalleryContainsAllComponentsInDisjointCellsAndPreservesExistingItems()
-    T09 : +PinPitchIsIdenticalForAllComponentsAndTitlesAreAlwaysPresent()
-    class T10["ComponentLibraryTests"]
-    T10 : +ArduinoPinsIncludeAnalogPwmAndBusCapabilities()
-    T10 : +EmbeddedLibraryContainsEveryRequestedComponent()
-    T10 : +Esp32InputOnlyPinsArePreservedAndNotAssignedPwm()
-    T10 : +InvalidRecordsAreRejectedAtomically()
-    T10 : +JsonRoundTripPreservesPinsAndDefaults()
-    T10 : +MalformedLibraryReturnsErrorWithoutPartialData()
-    class T11["ConnectivityViewModelTests"]
-    T11 : +RebuildHappensAtCommitUndoRedoAndOpenButNotEachGestureFrame()
-    class T12["DcSolverTests"]
-    T12 : +ElectricalOverridesSurviveCopyHistoryAndFileRoundTrip()
-    T12 : +FloatingShortedAndUnsupportedCasesReturnDiagnostics()
-    T12 : +LedCurrentMatchesPiecewiseHandCalculationAndColorChange()
-    T12 : +NtcTemperatureAndOverloadWarningsAreComputed()
-    T12 : +PotentiometerExtremesAreIdealAndFinite()
-    T12 : +RgbChannelsUseTheirJsonProfilesAndCommonPolarity()
-    class T13["DiagnosticsAndPreparationTests"]
-    T13 : +AmbiguousOrBrokenSketchIsNotModified()
-    T13 : +AnalysisNeverLogsProblemCountsAndOutputDeduplicatesErrors()
-    T13 : +DialogAndUnifiedIssuesCanBeCopiedAndOpenMatchingDocumentation()
-    T13 : +HelpSearchCopyAndDirectArticleLinksWork()
-    T13 : +LedInDifferentNetsDoesNotGetShortWarning()
-    T13 : +PrepareManualSketchPreservesInstructionsAndSupportsGeneration()
-    class T14["DiagnosticsPresentationChecks"]
-    class T15["DialogLayoutChecks"]
-    T15 : +Run()
-    class T16["ElectricalTestCircuit"]
-    T16 : +Add()
-    T16 : +Check()
-    T16 : +Dispose()
-    T16 : +Environment
-    T16 : +Nets()
-    T16 : +Project
-    class T17["ElectronicsTests"]
-    T17 : +AnyTwoOhmQuantitiesDetermineSameResult()
-    T17 : +BadInputIsReportedAndUnitsAreParsed()
-    T17 : +BandsRoundTrip()
-    T17 : +LedSelectionRoundsUpAndHonorsColorData()
-    class T18["ErcRuleTests"]
-    T18 : +BatteryShort()
-    T18 : +DifferentSourcesOnSameBoard()
-    T18 : +EspGpioOvervoltage()
-    T18 : +GpioLedWithReturnResistorDoesNotRaiseMissingResistor()
-    T18 : +I2cConflictRequiresBothSharedLines()
-    T18 : +LedNeedsSeriesResistorNotParallelDecoration()
-    class T19["FileNotificationTests"]
-    T19 : +Create()
-    T19 : +DamagedFileAndFailedSaveHaveErrorDialogs()
-    T19 : +Export()
-    T19 : +ExportFailuresHaveErrorDialogs()
-    T19 : +ExportPng()
-    T19 : +ExportSchematic()
-    class T20["FilePickerViewModelTests"]
-    T20 : +OpenFiltersFilesAndAcceptsTypedPath()
-    T20 : +SaveAppendsExtensionAndAsksBeforeReplacing()
+    class T01["ChipTemplateTests"]
+    T01 : +CombinationalTemplatesMatchEveryInput()
+    T01 : +CounterTemplateCountsAllSixteenStatesAndWraps()
+    T01 : +FlipFlopTemplateHasIndependentEdgesAndAsynchronousControls()
+    T01 : +Hc595SeparatesShiftAndLatchAndOeOnlyDisablesParallelOutputs()
+    T01 : +LogicTemplatesMatchGoldenTables()
+    class T02["ChipTruthTableTests"]
+    T02 : +DipInsertsAcrossTheChannelWithNumberedContacts()
+    T02 : +NandEvaluatesBinaryAndAmbiguousInputs()
+    T02 : +ProfilesDistinguishCurrentDirectionAndScaleCmosThresholds()
+    T02 : +ValidatesIncompleteConflictingAndUnorderedRows()
+    class T03["CircuitModelTests"]
+    T03 : +ComponentsHaveIndependentStateAndMonotonicReferences()
+    T03 : +FailedAdditionDoesNotConsumeReference()
+    T03 : +FourQuarterTurnsRestoreOrientationAndMovementRejectsNonFiniteCoordinates()
+    T03 : +HitTestAndMarqueeUseRotatedBounds()
+    T03 : +I2cAddressUsesSevenBitUnreservedRange()
+    T03 : +InvalidPropertiesLeaveComponentUnchanged()
+    class T04["CodeAnalyzerTests"]
+    T04 : +BothDirectionsOfCodeVersusCircuitAreReportedWithLines()
+    T04 : +CommentsStringsRawStringsAndOrdinaryNumbersDoNotBecomePinUses()
+    T04 : +Esp32InputOnlyOutputWarningComesFromTextAndBoardTable()
+    T04 : +GeneratedI2cInitialisationCountsImplicitAndExplicitBusPins()
+    T04 : +NumericAnalogNamedAliasesAndKnownInputRolesAreRecognized()
+    T04 : +ParenthesizedConstantsAreRecognizedButUnknownObjectMethodsAreNotAssumedToBeGpio()
+    class T05["CodeEditorPresentationChecks"]
+    class T06["CodeGeneratorTests"]
+    T06 : +BrokenOrDuplicateMarkersAreRejectedAtomically()
+    T06 : +I2cUsesActualConnectedPinsAndAddress()
+    T06 : +LedThroughResistorAndButtonHavePinsModesAndPreserveManualCode()
+    T06 : +RelayUsesAnExplicitNpnDriverAndWifiIsOnlyIncludedForActualEsp32Code()
+    T06 : +ServoUsesTimedPulsesOnOutputPins()
+    T06 : +SupportedModulesProduceExpectedFragments()
+    class T07["CodeWorkspacePresentationChecks"]
+    class T08["CodeWorkspaceTests"]
+    T08 : +CircuitChangesPreserveCodeAndEditorHistoryDoesNotEnterCircuitHistory()
+    T08 : +DebounceDropsOutdatedAnalysisEvenIfWorkerIgnoresCancellation()
+    T08 : +OutputIsBoundedAndClearable()
+    T08 : +RealAnalysisUsesSnapshotAndTextOnlyChangesDoNotInvalidateDc()
+    class T09["ComponentInputTests"]
+    T09 : +BatteryAcceptsExactlyRequestedVoltages()
+    T09 : +BinaryPropertiesOnlyAcceptTheirChoices()
+    T09 : +DatasheetRangesFormattingAndRejectionAreCentralized()
+    T09 : +InputsRoundTripStayIndependentAndDoNotRunSimulation()
+    T09 : +SensorEditingDoesNotInvalidateStaticDrawing()
+    class T10["ComponentInsertionTests"]
+    T10 : +EveryAllowedFlexibleSpanCanBeInserted()
+    T10 : +FailureOnSecondContactDoesNotReserveTheFirstFreeHole()
+    T10 : +FixedButtonBindsFourContactsToTwoElectricalPinsAcrossChannel()
+    T10 : +InvalidSpanIsRejectedAtomicallyAndPreservesExistingInsertion()
+    T10 : +MissingSecondHoleAndFreeMountedUnoDoNotInsert()
+    T10 : +OccupiedHoleAndMisalignmentRejectWholeInsertion()
+    class T11["ComponentLayoutTests"]
+    T11 : +ComponentIds
+    T11 : +EveryComponentHasDisjointUnclippedLabelsAndGridAlignedPins()
+    T11 : +GalleryContainsAllComponentsInDisjointCellsAndPreservesExistingItems()
+    T11 : +PinPitchIsIdenticalForAllComponentsAndTitlesAreAlwaysPresent()
+    class T12["ComponentLibraryTests"]
+    T12 : +ArduinoPinsIncludeAnalogPwmAndBusCapabilities()
+    T12 : +EmbeddedLibraryContainsEveryRequestedComponent()
+    T12 : +Esp32InputOnlyPinsArePreservedAndNotAssignedPwm()
+    T12 : +InvalidRecordsAreRejectedAtomically()
+    T12 : +JsonRoundTripPreservesPinsAndDefaults()
+    T12 : +MalformedLibraryReturnsErrorWithoutPartialData()
+    class T13["ConnectivityViewModelTests"]
+    T13 : +RebuildHappensAtCommitUndoRedoAndOpenButNotEachGestureFrame()
+    class T14["DcSolverTests"]
+    T14 : +ElectricalOverridesSurviveCopyHistoryAndFileRoundTrip()
+    T14 : +FloatingShortedAndUnsupportedCasesReturnDiagnostics()
+    T14 : +LedCurrentMatchesPiecewiseHandCalculationAndColorChange()
+    T14 : +NtcTemperatureAndOverloadWarningsAreComputed()
+    T14 : +PotentiometerExtremesAreIdealAndFinite()
+    T14 : +RgbChannelsUseTheirJsonProfilesAndCommonPolarity()
+    class T15["DiagnosticsAndPreparationTests"]
+    T15 : +AmbiguousOrBrokenSketchIsNotModified()
+    T15 : +AnalysisNeverLogsProblemCountsAndOutputDeduplicatesErrors()
+    T15 : +DialogAndUnifiedIssuesCanBeCopiedAndOpenMatchingDocumentation()
+    T15 : +HelpSearchCopyAndDirectArticleLinksWork()
+    T15 : +LedInDifferentNetsDoesNotGetShortWarning()
+    T15 : +PrepareManualSketchPreservesInstructionsAndSupportsGeneration()
+    class T16["DiagnosticsPresentationChecks"]
+    class T17["DialogLayoutChecks"]
+    T17 : +Run()
+    class T18["ElectricalTestCircuit"]
+    T18 : +Add()
+    T18 : +Check()
+    T18 : +Dispose()
+    T18 : +Environment
+    T18 : +Nets()
+    T18 : +Project
+    class T19["ElectronicsTests"]
+    T19 : +AnyTwoOhmQuantitiesDetermineSameResult()
+    T19 : +BadInputIsReportedAndUnitsAreParsed()
+    T19 : +BandsRoundTrip()
+    T19 : +LedSelectionRoundsUpAndHonorsColorData()
+    class T20["ErcRuleTests"]
+    T20 : +BatteryShort()
+    T20 : +DifferentSourcesOnSameBoard()
+    T20 : +EspGpioOvervoltage()
+    T20 : +GpioLedWithReturnResistorDoesNotRaiseMissingResistor()
+    T20 : +I2cConflictRequiresBothSharedLines()
+    T20 : +LedNeedsSeriesResistorNotParallelDecoration()

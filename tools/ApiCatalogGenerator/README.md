@@ -22,3 +22,11 @@ $parameters = @{
 ```
 
 Скрипт сверяет архивы с avr-sources.json и получает конфигурацию Uno и Nano через базу команд компиляции. Любая ошибка разбора прерывает сборку пакета. Повторная генерация из тех же исходников и манифеста воспроизводит байты пакета. При смене версии обновите SHA-256, ссылки на заголовки, дату манифеста, тесты и [отчёт покрытия](../../docs/api-catalog-coverage.md).
+
+## ESP32 DevKit и дополнительные библиотеки
+
+Возьмите ядро Arduino-ESP32, SDK DevKit и штатный Xtensa GCC из [индекса платы Espressif](https://espressif.github.io/arduino-esp32/package_esp32_index.json). Версии и хеши указаны в `esp32-sources.json`. Из официального [релиза ESP-Clang](https://github.com/espressif/llvm-project/releases/tag/esp-21.1.3_20260408) для Windows x64 нужны `bin/libclang.dll` с соседними DLL и папка `lib/clang/21`. Передайте скрипту абсолютные пути к распакованным инструментам и архивам, а также папку вывода. Режимы `Core`, `FreeRTOS` и `Sdk` собираются отдельно.
+
+Для сторонних библиотек распакуйте закреплённые архивы из Arduino Library Manager в отдельную папку и сохраните ZIP рядом. В `library-sources.json` перечислены заголовки, версии, архивы, источники, лицензии и зависимости. `Generate-Libraries.ps1` получает профиль AVR из `catalog-headers/arduino-avr.json` и профиль ESP32 из `esp32-catalog-Core/input.json` во временной папке генерации. Сводка по каждому запуску записывается в `library-catalog/results.json`. Проверьте результаты всех профилей перед обновлением пакетов.
+
+Ядро и FreeRTOS размещаются в `CircuitEditor.Infrastructure/Data/ApiCatalog`. Дополнительные пакеты из [Packs](Packs) включаются по отдельности. После генерации обновите SHA-256 этих файлов в [манифесте приложения](../../CircuitEditor.Infrastructure/Data/optional-api-packs.json). Архив справочника Arduino обрабатывает `Generate-Reference.ps1`. Закреплённый снимок и ожидаемый SHA-256 указаны в скрипте.

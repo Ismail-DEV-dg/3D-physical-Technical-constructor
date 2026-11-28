@@ -1,0 +1,86 @@
+[
+  {
+    "id": "adafruit-bme280",
+    "sha256": "a171ef26ee93363c15e2def7b72cb8c48d7dfd9830a2ba4e7e4e18321eb355a4"
+  },
+  {
+    "id": "adafruit-bmp280",
+    "sha256": "790003593416189d0c5cbe12004816e51e76a40cf3dab03ee7ae8a6df18dd4a4"
+  },
+  {
+    "id": "adafruit-busio",
+    "sha256": "ed408114e413049a69cc33b2c7e9c033ee6e6bbc2d5e0292b41ede41e02c6661"
+  },
+  {
+    "id": "adafruit-dht",
+    "sha256": "3dae1d9d48d03e29895cff1f70e4823240a37e802b77603e4f7d9ad0f869dbf4"
+  },
+  {
+    "id": "adafruit-gfx",
+    "sha256": "fb2c58add14dc80cf07b2a7951958cec3494f5fa9d258f72d82fbca23a3dc58b"
+  },
+  {
+    "id": "adafruit-neopixel",
+    "sha256": "d219cbd65143b53f7a0acd199203eb229538c8956c29cb47db562ffdadab74e8"
+  },
+  {
+    "id": "adafruit-sensor",
+    "sha256": "777ad8abe31a63920923e883a905f780951f2895b98c21b3882abdefa5a17171"
+  },
+  {
+    "id": "adafruit-ssd1306",
+    "sha256": "85f833e241c039e467d5b1b3f839afdfa156d06ebb017514615539d632779d73"
+  },
+  {
+    "id": "arduinojson",
+    "sha256": "c19cd8b5ecc52372a12d8f9df08c0f1443e7638b91b7b5821ad7856726acc876"
+  },
+  {
+    "id": "dallastemperature",
+    "sha256": "6ff17da62ec085de64c84aa082d499941c3de894885313095f3626a2ef571626"
+  },
+  {
+    "id": "fastled",
+    "sha256": "643034667c1c45c92297850d7341414c272a1dd2ef783ebbdcfb84d2205489dd"
+  },
+  {
+    "id": "irremote",
+    "sha256": "6d1b40892368bbbc43a98418168527d94d6903504e741f408f8c9cda2dc7f84b"
+  },
+  {
+    "id": "liquidcrystal-i2c-johnrickman",
+    "sha256": "9b0389d76c897a8a8bba0084a026fcea1d3f7b00173f248ea8a8ec805a2e7dcc"
+  },
+  {
+    "id": "liquidcrystal-i2c-markub",
+    "sha256": "635d87467850f067af09410c0fb365abae2e90d1dfe1631dd1c2dbf1add2fcb2"
+  },
+  {
+    "id": "mfrc522",
+    "sha256": "5a486b3d63517fc07c05f98807c1ba561b28302910a13b914316aede70525c83"
+  },
+  {
+    "id": "onewire",
+    "sha256": "a8ffa289b4ab1912447ce9f39db62056e36e1a1800df34da5daeefc1d4b63cb0"
+  },
+  {
+    "id": "pubsubclient",
+    "sha256": "c7ccc142d01db489d499a33812561651d7459abbb22d3e5e8136708a24ef490b"
+  },
+  {
+    "id": "rtclib",
+    "sha256": "a7a534ec502aeb80aeee0361cfcca02e1ca5cf785d98473070b3842e0ca9622e"
+  },
+  {
+    "id": "time-lib",
+    "sha256": "8e7e1b992bc56522c2fe2158b3f22987a0099e3d90368ff4c3023e9440966008"
+  },
+  {
+    "id": "u8g2",
+    "sha256": "edbcebeed4493785390665ea6d1a849088e8405f8dbbd2fb2f5f66da229dd1c0"
+  },
+  {
+    "id": "esp32-idf",
+    "sha256": "dcfc08e70e93af05e28e2b325891403d0a5e4915c4911d688cc61088906a732b"
+  }
+]

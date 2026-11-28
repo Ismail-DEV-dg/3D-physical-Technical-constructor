@@ -120,6 +120,35 @@
 | [Ethernet](https://github.com/arduino-libraries/Ethernet/tree/2.0.2) | 2.0.2 | MIT для Ethernet.h |
 | [Arduino-ESP32](https://github.com/espressif/arduino-esp32/tree/4.0.0) | 4.0.0 | [LGPL-2.1-or-later](https://github.com/espressif/arduino-esp32/blob/4.0.0/LICENSE.md) и лицензии отдельных файлов. Для примечаний о миграции сверены заголовки 3.3.13 и 4.0.0. |
 
+## Дополнительные пакеты API
+
+| Источник | Версия | Лицензия исходных заголовков |
+|---|---|---|
+| [ESP-IDF](https://github.com/espressif/esp-idf/tree/v6.1.1) | 6.1.1 | Apache-2.0 и лицензии отдельных файлов |
+| [FreeRTOS для ESP-IDF](https://github.com/espressif/esp-idf/tree/v6.1.1/components/freertos) | Профиль ESP-IDF 6.1.1 | MIT для FreeRTOS Kernel и лицензии файлов расширений Espressif |
+| [Adafruit GFX Library](https://github.com/adafruit/Adafruit-GFX-Library/tree/249bc2b105bdeb0022f7e4762e77a38e94aa0d7b) | 2.0.0 | BSD-3-Clause |
+| [Adafruit SSD1306](https://github.com/adafruit/Adafruit_SSD1306/tree/67dee7c809a9b1442362f1ba331cf4105e222526) | 2.5.18 | BSD-3-Clause |
+| [U8g2](https://github.com/olikraus/U8g2_Arduino/tree/1558c1260d6485d8b637f64ab7eb75fa50c23cc1) | 2.36.19 | BSD-2-Clause and per-file licenses |
+| [LiquidCrystal I2C](https://github.com/johnrickman/LiquidCrystal_I2C/tree/5d01111db1020395fc3a844bde8b3755af33d219) | 1.1.2 | Лицензия в поставляемом заголовке не указана |
+| [DHT sensor library](https://github.com/adafruit/DHT-sensor-library/tree/f7d625462e6033f373e51f8c67f88fc429535b47) | 1.4.7 | MIT |
+| [RTClib](https://github.com/adafruit/RTClib/tree/5298434167b770c4602661d682e3b340d565073f) | 2.1.4 | MIT |
+| [Time](https://github.com/PaulStoffregen/Time/tree/a18e50dcea4ee17285d732d39e7bc559482d1d3d) | 1.6.1 | LGPL-2.1-or-later |
+| [Adafruit NeoPixel](https://github.com/adafruit/Adafruit_NeoPixel/tree/f2409984b3733dab743c00946bb4f608a08bc0a6) | 1.15.6 | LGPL-3.0-or-later and per-file licenses |
+| [FastLED](https://github.com/FastLED/FastLED/tree/5e831b8203bc9237394f7f5b01b1a2ca40740e81) | 3.10.10 | MIT |
+| [PubSubClient](https://github.com/knolleary/pubsubclient/tree/2d228f2f862a95846c65a8518c79f48dfc8f188c) | 2.8.0 | MIT |
+| [ArduinoJson](https://github.com/bblanchon/ArduinoJson/tree/77771d3c07668e01d8f52acb03910c1110bb373f) | 7.4.3 | MIT |
+| [IRremote](https://github.com/z3t0/Arduino-IRremote/tree/498dc591b255d8ba2e239c875804bdab2ab0fe91) | 4.7.1 | MIT |
+| [MFRC522](https://github.com/miguelbalboa/rfid/tree/0456ce0cf149c8a5393fff03b1d8a9a8d6236437) | 1.4.12 | Unlicense |
+| [Adafruit BMP280 Library](https://github.com/adafruit/Adafruit_BMP280_Library/tree/4af9a4e49a7e2134def094aa0b7dc5a94387155c) | 3.0.0 | MIT |
+| [Adafruit BME280 Library](https://github.com/adafruit/Adafruit_BME280_Library/tree/ef712e95147de926b4545e379f6296ad271529b5) | 2.3.0 | BSD-3-Clause |
+| [OneWire](https://github.com/PaulStoffregen/OneWire/tree/72249e22ef9092b0750e303d266199965a89e500) | 2.3.8 | MIT-style notices in OneWire.cpp |
+| [DallasTemperature](https://github.com/milesburton/Arduino-Temperature-Control-Library/tree/3f570bbe2d0ad3cae55663cfaec1fedbc5b4fa50) | 4.0.6 | MIT |
+| [Adafruit BusIO](https://github.com/adafruit/Adafruit_BusIO/tree/3b8364267c3ee6e16bad91bc2101aefbd5b5915f) | 1.17.4 | MIT |
+| [Adafruit Unified Sensor](https://github.com/adafruit/Adafruit_Sensor/tree/0a9127a1e886ff1adb4c1b6f5958b24108d55aa6) | 1.1.15 | Apache-2.0 |
+| [LiquidCrystal_I2C](https://github.com/markub3327/LiquidCrystal_I2C/tree/0d5fcee8aa5d89b276e8f3c77ca3c7983ac5d7c6) | 2.0.0 | MIT |
+
+В каталог входят факты об API и собственные описания. Код реализации, комментарии и тексты из заголовков этих библиотек не включены. Пакеты содержат контрольные суммы исходных архивов и ссылки на точные версии.
+
 ## Условия распространения
 
 - MIT допускает использование и распространение с сохранением сведений об авторстве и текста лицензии. Тексты для поставляемых зависимостей находятся в [licenses/](licenses/).

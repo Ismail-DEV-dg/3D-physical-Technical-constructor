@@ -1,0 +1,23 @@
+classDiagram
+    direction LR
+    class T01["ICodeGenerator"]
+    <<interface>> T01
+    class T02["PinUsageCollector"]
+    T02 : +Collect()
+    class T03["SketchApiSymbols"]
+    class T04["SketchDocument"]
+    T04 : +Board
+    T04 : +ControllerComponentId
+    T04 : +GeneratedCircuitSignature
+    T04 : +IsValid
+    T04 : +MaximumTextLength
+    T04 : +Name
+    class T05["SketchEntryPoints"]
+    class T06["SketchLayout"]
+    T06 : +BracketPair()
+    T06 : +Format()
+    class T07["SketchName"]
+    T07 : +IsValid()
+    T07 : +MaximumLength
+    class T08["SketchStructure"]
+    T08 : +Check()

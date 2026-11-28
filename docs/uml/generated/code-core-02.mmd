@@ -1,21 +1,97 @@
 classDiagram
     direction LR
-    class T01["CppTokenScanner"]
-    T01 : +Scan()
-    class T02["ICodeAnalyzer"]
-    <<interface>> T02
-    class T03["ICodeGenerator"]
-    <<interface>> T03
-    class T04["PinUsageCollector"]
-    T04 : +Collect()
-    class T05["SketchDocument"]
-    T05 : +Board
-    T05 : +ControllerComponentId
-    T05 : +GeneratedCircuitSignature
-    T05 : +IsValid
-    T05 : +MaximumTextLength
-    T05 : +Name
-    class T06["SketchEntryPoints"]
-    class T07["SketchName"]
-    T07 : +IsValid()
-    T07 : +MaximumLength
+    class T01["CodeBoardProfile"]
+    T01 : +BuiltinLedNumber
+    T01 : +ComponentId
+    T01 : +DefaultSclNumber
+    T01 : +DefaultSdaNumber
+    T01 : +Kind
+    T01 : +Pins
+    class T02["CodeCatalog"]
+    T02 : +Boards
+    T02 : +SchemaVersion
+    T02 : +Templates
+    class T03["CodeCircuitContext"]
+    T03 : +Controller
+    T03 : +Create()
+    T03 : +Nets
+    T03 : +Profile
+    T03 : +Project
+    class T04["CodeCircuitSignature"]
+    T04 : +Compute()
+    class T05["CodeCompletionItem"]
+    T05 : +Category
+    T05 : +Description
+    T05 : +PinArguments
+    T05 : +SetsMode
+    T05 : +Text
+    T05 : +Writes
+    class T06["CodeConnectionResolver"]
+    T06 : +ButtonHasGround()
+    T06 : +Find()
+    T06 : +FindRelayControl()
+    class T07["CodeGenerationResult"]
+    T07 : +CircuitSignature
+    T07 : +Problems
+    T07 : +Success
+    T07 : +Text
+    class T08["CodePinResolver"]
+    T08 : +Resolve()
+    class T09["CodePinUse"]
+    T09 : +Column
+    T09 : +Function
+    T09 : +Line
+    T09 : +Pin
+    T09 : +Writes
+    class T10["CodePreparationResult"]
+    T10 : +Message
+    T10 : +Success
+    T10 : +Text
+    class T11["CodeProblem"]
+    T11 : +Code
+    T11 : +Column
+    T11 : +Line
+    T11 : +Message
+    T11 : +Severity
+    class T12["CodeTemplate"]
+    T12 : +ComponentId
+    T12 : +Declarations
+    T12 : +Includes
+    T12 : +IsI2c
+    T12 : +Loop
+    T12 : +Notes
+    class T13["ComponentSignal"]
+    T13 : +Direction
+    T13 : +Pin
+    T13 : +Suffix
+    class T14["CppToken"]
+    T14 : +Column
+    T14 : +Line
+    T14 : +Offset
+    T14 : +Text
+    class T15["CppTokenScanner"]
+    T15 : +Scan()
+    class T16["EditorLanguageCatalog"]
+    T16 : +PrimitiveTypes
+    T16 : +Read()
+    class T17["EditorSnippet"]
+    T17 : +Description
+    T17 : +Name
+    T17 : +Preview
+    T17 : +Template
+    class T18["EditorSnippets"]
+    T18 : +All
+    class T19["IApiIntelligence"]
+    <<interface>> T19
+    class T20["ICodeAnalyzer"]
+    <<interface>> T20
+    T02 ..> T01
+    T02 ..> T12
+    T03 ..> T01
+    T03 ..> T02
+    T06 ..> T03
+    T07 ..> T11
+    T08 ..> T01
+    T12 ..> T13
+    T15 ..> T14
+    T18 ..> T17

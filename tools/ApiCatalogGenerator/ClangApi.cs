@@ -1,8 +1,9 @@
 using System.Runtime.InteropServices;
+using System.Text.RegularExpressions;
 
 namespace ApiCatalogGenerator;
 
-internal static class ClangApi
+internal static partial class ClangApi
 {
     private const string Library = "libclang";
     private const uint LoadLibrarySearchDllLoadDir = 0x00000100;
@@ -87,6 +88,9 @@ internal static class ClangApi
     internal static extern CXType clang_getCursorResultType(Cursor cursor);
 
     [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
+    internal static extern CXType clang_getTypedefDeclUnderlyingType(Cursor cursor);
+
+    [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
     internal static extern CXString clang_getTypeSpelling(CXType type);
 
     [DllImport(Library, CallingConvention = CallingConvention.Cdecl)]
@@ -152,4 +156,10 @@ internal static class ClangApi
             clang_disposeString(text);
         }
     }
+
+    internal static string TypeText(CXType type) =>
+        AnonymousTypeLocation().Replace(Text(clang_getTypeSpelling(type)), "(${kind})");
+
+    [GeneratedRegex(@"\((?<kind>(?:unnamed|anonymous)(?: [a-z]+)?) at [^\r\n]+?:\d+:\d+\)")]
+    private static partial Regex AnonymousTypeLocation();
 }

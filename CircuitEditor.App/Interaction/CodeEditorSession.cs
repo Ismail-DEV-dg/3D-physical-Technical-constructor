@@ -21,6 +21,7 @@ internal sealed class CodeEditorSession : IDisposable
     private readonly EditorSearchController search;
     private readonly EditorLineCommands lines;
     private bool syncing;
+    private bool disposed;
     private UndoStack undo;
     private readonly KeyBinding redoBinding=new(ApplicationCommands.Redo,Key.Z,ModifierKeys.Control|ModifierKeys.Shift);
     internal CodeEditorSession(TextEditor editor,CodeViewModel model)
@@ -32,11 +33,12 @@ internal sealed class CodeEditorSession : IDisposable
         folding=new(editor);completion=new(editor,model);typing=new(editor,model);search=new(editor,model);lines=new(editor,model);
         hints=new(editor,model,completion);
         brackets=new(editor);
-        EditorHighlighting.Apply(editor,model.Intelligence,model.Board);editor.CaretOffset=Math.Min(state.CaretOffset,editor.Document.TextLength);
+        ApplyHighlighting();editor.CaretOffset=Math.Min(state.CaretOffset,editor.Document.TextLength);
         editor.TextChanged+=TextChanged;editor.TextArea.Caret.PositionChanged+=CaretChanged;editor.PreviewMouseWheel+=Wheel;
         model.PropertyChanged+=ModelChanged;model.EditorActionRequested+=ActionRequested;
         undo=editor.Document.UndoStack;undo.PropertyChanged+=UndoChanged;editor.InputBindings.Add(redoBinding);
         Navigate();CaretChanged(this,EventArgs.Empty);UndoChanged(this,new PropertyChangedEventArgs(null));model.RequestAnalysis();
+        _ = PrepareCatalogAsync();
     }
     private void TextChanged(object? sender,EventArgs e)
     {
@@ -53,8 +55,30 @@ internal sealed class CodeEditorSession : IDisposable
             finally{syncing=false;}
         }
         if(e.PropertyName is nameof(model.ThemeVersion) or nameof(model.Board))
-        {completion.Dismiss();EditorHighlighting.Apply(editor,model.Intelligence,model.Board);}
+        {completion.Dismiss();ApplyHighlighting();}
         if(e.PropertyName==nameof(model.NavigationVersion))Navigate();
+    }
+    private void ApplyHighlighting() =>
+        EditorHighlighting.Apply(editor, model.Intelligence is { IsReady: true } available ? available : null, model.Board);
+
+    private async Task PrepareCatalogAsync()
+    {
+        if (model.Intelligence is not { IsReady: false } intelligence)
+            return;
+        try
+        {
+            await intelligence.PrepareAsync();
+            if (!disposed)
+            {
+                ApplyHighlighting();
+                completion.RetryPending();
+            }
+        }
+        catch (Exception error) when (error is System.IO.IOException or System.Text.Json.JsonException or System.IO.InvalidDataException)
+        {
+            if (!disposed)
+                model.Output.Append("Не удалось прочитать каталог подсказок.");
+        }
     }
     private void Navigate()
     {
@@ -105,6 +129,7 @@ internal sealed class CodeEditorSession : IDisposable
     }
     public void Dispose()
     {
+        disposed = true;
         model.PropertyChanged-=ModelChanged;model.EditorActionRequested-=ActionRequested;
         undo.PropertyChanged-=UndoChanged;editor.InputBindings.Remove(redoBinding);
         editor.TextChanged-=TextChanged;editor.TextArea.Caret.PositionChanged-=CaretChanged;editor.PreviewMouseWheel-=Wheel;

@@ -1,51 +1,64 @@
 classDiagram
     direction LR
-    class T01["TestProjectFactory"]
-    T01 : +Create()
-    T01 : +Mockup()
-    T01 : +Schematic()
-    class T02["TestShortcutSettingsRepository"]
-    T02 : +Load()
-    T02 : +Save()
-    class T03["TestSimulationPulse"]
+    class T01["TestDiagnosticServices"]
+    T01 : +Busy
+    T01 : +Copied
+    T01 : +OpenedCode
+    T01 : +Show()
+    T01 : +TryCopy()
+    class T02["TestOldProjectMigration"]
+    T02 : +FromVersion
+    T02 : +Migrate()
+    T02 : +ToVersion
+    class T03["TestProjectAutosave"]
+    T03 : +Dispose()
     T03 : +Start()
-    T03 : +Stop()
-    T03 : +Tick
-    T03 : +TickOnce()
-    class T04["TestTextMeasurer"]
-    T04 : +Measure()
-    class T05["TestThemeResources"]
-    T05 : +Applied
-    T05 : +Apply()
-    T05 : +FailOnApply
-    class T06["TestWindowService"]
-    T06 : +Close()
-    T06 : +Minimize()
-    T06 : +ToggleMaximize()
-    class T07["ThemeResourceTests"]
-    T07 : +RealDictionariesHaveMatchingKeysAndSwitchWithoutReplacingStyles()
-    class T08["ThemeServiceTests"]
-    T08 : +DefaultThemeIsNeonDark()
-    T08 : +InvalidThemeDoesNotChangeStateOrResources()
-    T08 : +ResourceFailureKeepsCurrentThemeAndAllowsRetry()
-    T08 : +SettingCurrentThemeDoesNotReloadResources()
-    T08 : +SwitchingBothDirectionsAppliesResourcesAndNotifies()
-    class T09["UnoAndHoverPresentationChecks"]
-    class T10["WireBendInsertionTests"]
-    T10 : +EscapeCancelsInsertedBendWithoutHistory()
-    T10 : +InsertionUsesClickedCurvedSpanInEitherDirection()
-    T10 : +NewBendStaysOnClickedSpanAndWholeDragIsOneUndoStep()
-    T10 : +StraightSegmentsKeepTheirBendAndRouteStyleOnUndo()
-    class T11["WireEditingTests"]
-    T11 : +CreationPreviewEscAndInvalidEndDragHaveNoPartialHistory()
-    T11 : +EndpointFollowsMovingComponentAndDuplicateIsDirectionIndependent()
-    T11 : +HoveringShortWireShowsBothBreadboardHolesInOneLabel()
-    T11 : +InsertionAndOccupiedHoleStateUndoTogether()
-    T11 : +MovingInsertedComponentKeepsContactEndpointWhileChangingHole()
-    T11 : +ReattachingEndpointAndRecoloringAreIndependentUndoSteps()
-    class T12["WirePathCacheTests"]
-    T12 : +StaticCurveAndFrozenGeometryAreReusedUntilAnEndpointMoves()
-    class T13["WiringAndBoardInteractionTests"]
-    T13 : +BoardDragIsOneGestureAndEscRestoresIt()
-    T13 : +BoardTransformKeepsBindingsWiresHistoryAndFileRoundTrip()
-    T13 : +SwitchingOffAndEscClearPreviewAndAllowDragging()
+    class T04["TestProjectFactory"]
+    T04 : +Create()
+    T04 : +Mockup()
+    T04 : +Schematic()
+    class T05["TestShortcutSettingsRepository"]
+    T05 : +Load()
+    T05 : +Save()
+    class T06["TestSimulationPulse"]
+    T06 : +Start()
+    T06 : +Stop()
+    T06 : +Tick
+    T06 : +TickOnce()
+    class T07["TestTextMeasurer"]
+    T07 : +Measure()
+    class T08["TestThemeResources"]
+    T08 : +Applied
+    T08 : +Apply()
+    T08 : +FailOnApply
+    class T09["TestWindowService"]
+    T09 : +Close()
+    T09 : +Minimize()
+    T09 : +ToggleMaximize()
+    class T10["ThemeResourceTests"]
+    T10 : +RealDictionariesHaveMatchingKeysAndSwitchWithoutReplacingStyles()
+    class T11["ThemeServiceTests"]
+    T11 : +DefaultThemeIsNeonDark()
+    T11 : +InvalidThemeDoesNotChangeStateOrResources()
+    T11 : +ResourceFailureKeepsCurrentThemeAndAllowsRetry()
+    T11 : +SettingCurrentThemeDoesNotReloadResources()
+    T11 : +SwitchingBothDirectionsAppliesResourcesAndNotifies()
+    class T12["UnoAndHoverPresentationChecks"]
+    class T13["WireBendInsertionTests"]
+    T13 : +EscapeCancelsInsertedBendWithoutHistory()
+    T13 : +InsertionUsesClickedCurvedSpanInEitherDirection()
+    T13 : +NewBendStaysOnClickedSpanAndWholeDragIsOneUndoStep()
+    T13 : +StraightSegmentsKeepTheirBendAndRouteStyleOnUndo()
+    class T14["WireEditingTests"]
+    T14 : +CreationPreviewEscAndInvalidEndDragHaveNoPartialHistory()
+    T14 : +EndpointFollowsMovingComponentAndDuplicateIsDirectionIndependent()
+    T14 : +HoveringShortWireShowsBothBreadboardHolesInOneLabel()
+    T14 : +InsertionAndOccupiedHoleStateUndoTogether()
+    T14 : +MovingInsertedComponentKeepsContactEndpointWhileChangingHole()
+    T14 : +ReattachingEndpointAndRecoloringAreIndependentUndoSteps()
+    class T15["WirePathCacheTests"]
+    T15 : +StaticCurveAndFrozenGeometryAreReusedUntilAnEndpointMoves()
+    class T16["WiringAndBoardInteractionTests"]
+    T16 : +BoardDragIsOneGestureAndEscRestoresIt()
+    T16 : +BoardTransformKeepsBindingsWiresHistoryAndFileRoundTrip()
+    T16 : +SwitchingOffAndEscClearPreviewAndAllowDragging()

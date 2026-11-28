@@ -1,35 +1,37 @@
 classDiagram
     direction LR
-    class T01["IFootprintRepository"]
+    class T01["IExportRepository"]
     <<interface>> T01
-    class T02["IGuideRepository"]
+    class T02["IFootprintRepository"]
     <<interface>> T02
-    class T03["IInstallationLicenseRepository"]
+    class T03["IGuideRepository"]
     <<interface>> T03
-    class T04["ILogicFamilyRepository"]
+    class T04["IInstallationLicenseRepository"]
     <<interface>> T04
-    class T05["IProjectRepository"]
+    class T05["ILogicFamilyRepository"]
     <<interface>> T05
-    class T06["IProjectSampleRepository"]
+    class T06["IProjectRepository"]
     <<interface>> T06
-    class T07["IRecentProjectsRepository"]
+    class T07["IProjectSampleRepository"]
     <<interface>> T07
-    class T08["IScenarioRepository"]
+    class T08["IRecentProjectsRepository"]
     <<interface>> T08
-    class T09["ISceneCatalogRepository"]
+    class T09["IScenarioRepository"]
     <<interface>> T09
-    class T10["IShortcutSettingsRepository"]
+    class T10["ISceneCatalogRepository"]
     <<interface>> T10
-    class T11["ISimulationModelRepository"]
+    class T11["IShortcutSettingsRepository"]
     <<interface>> T11
-    class T12["ISketchRepository"]
+    class T12["ISimulationModelRepository"]
     <<interface>> T12
-    class T13["LibraryLoadResult"]
-    T13 : +Components
-    T13 : +Error
-    T13 : +Success
-    class T14["RepositoryResult"]
+    class T13["ISketchRepository"]
+    <<interface>> T13
+    class T14["LibraryLoadResult"]
+    T14 : +Components
     T14 : +Error
     T14 : +Success
-    T14 : +Value
-    T14 : +Warning
+    class T15["RepositoryResult"]
+    T15 : +Error
+    T15 : +Success
+    T15 : +Value
+    T15 : +Warning

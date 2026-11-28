@@ -1,115 +1,104 @@
 classDiagram
     direction LR
-    class T01["InstrumentViewModel"]
-    T01 : +Channels
-    T01 : +HasTrace
-    T01 : +IsMeter
-    T01 : +IsScope
-    T01 : +Kind
-    T01 : +LayoutChanged
-    class T02["MainViewModel"]
-    T02 : +Analysis
-    T02 : +Code
-    T02 : +ComponentCount
-    T02 : +CoordinateUnit
-    T02 : +CursorX
-    T02 : +CursorY
-    class T03["MockupSimulationInput"]
-    class T04["OutputViewModel"]
-    T04 : +Append()
-    T04 : +Lines
-    T04 : +ReceiveSerial()
-    class T05["PaletteItemViewModel"]
-    T05 : +Category
-    T05 : +Definition
-    T05 : +Description
-    T05 : +Name
-    T05 : +Symbol
-    T05 : +Thumbnail
-    class T06["PalettePlacementPreview"]
-    T06 : +Footprint
-    T06 : +Insertion
-    T06 : +Pose
-    class T07["PanelLayoutViewModel"]
-    T07 : +Analysis
-    T07 : +Components
-    T07 : +Inspector
-    class T08["PassiveNominalEditorViewModel"]
-    T08 : +Caption
-    T08 : +Hint
-    T08 : +Options
-    T08 : +Quantity
-    class T09["PassiveNominalOption"]
-    T09 : +Quantity
-    T09 : +Text
-    T09 : +ToString()
-    T09 : +Value
-    class T10["PotentiometerEditorViewModel"]
-    T10 : +Angle
-    T10 : +Percent
-    T10 : +SetAngle()
-    class T11["ProjectAnalysisViewModel"]
-    T11 : +AllIssues
-    T11 : +CountSummary
-    T11 : +Dispose()
-    T11 : +ErrorCount
-    T11 : +FilteredIssues
-    T11 : +Filters
-    class T12["ProjectConnectivityViewModel"]
-    T12 : +BuildCount
-    T12 : +Netlist
-    T12 : +Rebuild()
-    class T13["ProjectSampleViewModel"]
-    T13 : +Description
-    T13 : +OpenCommand
-    T13 : +Sample
-    T13 : +Title
-    class T14["ProjectSessionViewModel"]
-    T14 : +Autosave()
-    T14 : +Capture()
-    T14 : +Dispose()
-    T14 : +Initialize()
-    T14 : +Load()
-    T14 : +ProjectName
-    class T15["ProjectViewModel"]
-    T15 : +Add()
-    T15 : +Analysis
-    T15 : +BeginGesture()
-    T15 : +CanEdit
-    T15 : +CanRedo
-    T15 : +CanUndo
-    class T16["RecentProjectViewModel"]
-    T16 : +Name
-    T16 : +OpenCommand
-    T16 : +Path
-    class T17["ResistanceOption"]
-    T17 : +Ohms
-    T17 : +Text
-    T17 : +ToString()
-    class T18["ResistorEditorViewModel"]
-    T18 : +Options
-    T18 : +Series
-    class T19["ScenarioPinViewModel"]
-    T19 : +Name
-    T19 : +Options
-    class T20["SceneCameraView"]
-    <<enumeration>> T20
-    T20 : +Fit
-    T20 : +Front
-    T20 : +Initial
-    T20 : +Isometric
-    T20 : +Top
-    T02 ..> T14
-    T02 ..> T11
-    T02 ..> T07
-    T02 ..> T05
-    T02 ..> T15
-    T08 ..> T09
-    T11 ..> T15
-    T12 ..> T15
-    T14 ..> T15
-    T14 ..> T13
-    T14 ..> T16
-    T15 ..> T11
-    T15 ..> T12
-    T18 ..> T17
+    class T01["ExportViewModel"]
+    class T02["FilePickerEntry"]
+    T02 : +FullPath
+    T02 : +IsDirectory
+    T02 : +Name
+    class T03["FilePickerFilter"]
+    T03 : +Includes()
+    T03 : +Label
+    T03 : +Parse()
+    T03 : +Patterns
+    class T04["FilePickerViewModel"]
+    T04 : +ActionLabel
+    T04 : +Filters
+    T04 : +IsSaving
+    T04 : +Locations
+    T04 : +Title
+    class T05["GuideBrowserViewModel"]
+    T05 : +ChapterPosition
+    T05 : +Chapters
+    T05 : +CodeHeading
+    T05 : +HasChapter
+    T05 : +HasCode
+    class T06["InputChoiceViewModel"]
+    T06 : +Text
+    T06 : +ToString()
+    T06 : +Value
+    class T07["InstrumentMove"]
+    T07 : +DeltaX
+    T07 : +DeltaY
+    T07 : +MaximumX
+    T07 : +MaximumY
+    class T08["InstrumentViewModel"]
+    T08 : +Channels
+    T08 : +HasTrace
+    T08 : +IsMeter
+    T08 : +IsScope
+    T08 : +Kind
+    T08 : +LayoutChanged
+    class T09["MainViewModel"]
+    T09 : +Analysis
+    T09 : +Code
+    T09 : +ComponentCount
+    T09 : +CoordinateUnit
+    T09 : +CursorX
+    T09 : +CursorY
+    class T10["MockupSimulationInput"]
+    class T11["OutputViewModel"]
+    T11 : +Append()
+    T11 : +Lines
+    T11 : +ReceiveSerial()
+    class T12["PaletteItemViewModel"]
+    T12 : +Category
+    T12 : +Definition
+    T12 : +Description
+    T12 : +Name
+    T12 : +Symbol
+    T12 : +Thumbnail
+    class T13["PalettePlacementPreview"]
+    T13 : +Footprint
+    T13 : +Insertion
+    T13 : +Pose
+    class T14["PanelLayoutViewModel"]
+    T14 : +Analysis
+    T14 : +Components
+    T14 : +Inspector
+    class T15["PassiveNominalEditorViewModel"]
+    T15 : +Caption
+    T15 : +Hint
+    T15 : +Options
+    T15 : +Quantity
+    class T16["PassiveNominalOption"]
+    T16 : +Quantity
+    T16 : +Text
+    T16 : +ToString()
+    T16 : +Value
+    class T17["PotentiometerEditorViewModel"]
+    T17 : +Angle
+    T17 : +Percent
+    T17 : +SetAngle()
+    class T18["ProjectAnalysisViewModel"]
+    T18 : +AllIssues
+    T18 : +CountSummary
+    T18 : +Dispose()
+    T18 : +ErrorCount
+    T18 : +FilteredIssues
+    T18 : +Filters
+    class T19["ProjectConnectivityViewModel"]
+    T19 : +BuildCount
+    T19 : +Netlist
+    T19 : +Rebuild()
+    class T20["ProjectSampleViewModel"]
+    T20 : +Description
+    T20 : +OpenCommand
+    T20 : +Sample
+    T20 : +Title
+    T04 ..> T03
+    T04 ..> T02
+    T09 ..> T01
+    T09 ..> T18
+    T09 ..> T14
+    T09 ..> T12
+    T15 ..> T16

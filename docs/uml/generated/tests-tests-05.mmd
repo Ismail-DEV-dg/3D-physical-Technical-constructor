@@ -1,83 +1,80 @@
 classDiagram
     direction LR
-    class T01["SimulationStorageTests"]
-    T01 : +ConfigurationRoundTripsButHistoryAndRunningSignalsDoNot()
-    T01 : +RunningSessionGuardsEditsWithoutChangingDirtyFlagAndFileOpenStopsIt()
-    T01 : +VersionTwoFileMigratesWithSketchAndGeometryIntact()
-    class T02["SketchExecutionTests"]
-    T02 : +InvalidSketchStopsWithAnEditorPosition()
-    T02 : +LoopReadsTheSimulatedButtonAndKeepsSetupPinMode()
-    T02 : +MultipleBoardsRequireAnInstanceAndSelectedBoardGetsTheOutput()
-    T02 : +ReusedLcdAddressExplainsWhyTheSecondDisplayCannotBeAddressed()
-    T02 : +RunsExistingGeneratedBlinkWithMillisAndPersistentVariables()
-    T02 : +SketchDrivesBuiltInLedExternalLedAndScopeAtModelTimes()
-    class T03["SketchLaunchTests"]
-    T03 : +GlobalShortcutOpensMockupAndCircuitStartUsesSeparateSession()
-    T03 : +TogglePausesAndContinuesTheSameSketchWithoutRestarting()
-    class T04["SketchMultiplePeripheralsTests"]
-    T04 : +TenDhtSensorsResolveByTheirSeparateDataPins()
-    T04 : +TenLcdAndTenOledDisplaysKeepSeparateAddressesAndTextOnOneBus()
-    T04 : +TenParallelLcdsShareDataLinesWithIndependentEnablePins()
-    T04 : +TenServosFollowTenSeparateAdcInputsOnEsp32()
-    T04 : +TenUltrasonicSensorsReportTheirOwnEchoDurations()
-    class T05["SketchStorageTests"]
-    T05 : +ArduinoNamesFollowFolderAndPrimaryFileRules()
-    T05 : +ExportCreatesMatchingArduinoFolderAndRejectsInvalidName()
-    T05 : +MissingEntryPointsAreAddedWithoutRewritingExistingCode()
-    T05 : +SketchRoundTripAutosaveAndCircuitUndoHaveIndependentHistories()
-    T05 : +VersionOneFileMigratesToEmptySketchWithoutChangingCircuit()
-    class T06["SmoothScrollPresentationChecks"]
-    class T07["SplitterTests"]
-    T07 : +HoveringIndividualSocketsShowsTheCalculatedBusVoltage()
-    T07 : +LoadsShareVoltageAndDrawDifferentCurrents()
-    T07 : +ToolbarResizesAndStoresTheExactSocketsWithoutDisconnectingWires()
-    class T08["StaRunner"]
-    T08 : +Run()
-    class T09["Stage4HistoryTests"]
-    T09 : +CopyPastesOnlyInternalWiresWithFreshIdsAndNoBoardBindings()
-    T09 : +EveryEditRestoresExactlyOnUndoAndRedo()
-    T09 : +HistoryIsBoundedAndBranchingInvalidatesSavedCheckpoint()
-    T09 : +OneGestureIncludesManySliderChangesAndEscRecordsNothing()
-    class T10["Stage4PresentationChecks"]
-    class T11["Stage4TestEnvironment"]
-    T11 : +Add()
-    T11 : +ChipVersionQuestions
-    T11 : +ChooseExportScale()
-    T11 : +ConfirmRecovery()
-    T11 : +ConfirmUnsaved()
-    T11 : +Decision
-    class T12["Stage5PresentationChecks"]
-    class T13["StorageFailureTests"]
-    T13 : +CrashCopyDoesNotReplaceActiveDocument()
-    T13 : +InvalidChipAndMissingLibraryFolderAreHandled()
-    T13 : +JournalRotatesAndExcludesInputAndPaths()
-    T13 : +LockedOrBrokenFileLeavesOpenProjectAndOriginalBytes()
-    T13 : +WindowsIoFailuresUsePlainMessages()
-    class T14["TestChipMigration"]
-    T14 : +FromVersion
-    T14 : +Migrate()
-    T14 : +ToVersion
-    class T15["TestCodeAnalysisService"]
-    T15 : +AnalyzeAsync()
-    T15 : +HasPendingRequests
-    T15 : +NextRequestAsync()
-    class T16["TestComboBox"]
-    T16 : +FinishSelection()
-    class T17["TestDebounceService"]
-    T17 : +Dispose()
-    T17 : +Flush()
-    T17 : +Pending
-    T17 : +Schedule()
-    class T18["TestDiagnosticServices"]
-    T18 : +Busy
-    T18 : +Copied
-    T18 : +OpenedCode
-    T18 : +Show()
-    T18 : +TryCopy()
-    class T19["TestOldProjectMigration"]
-    T19 : +FromVersion
-    T19 : +Migrate()
-    T19 : +ToVersion
-    class T20["TestProjectAutosave"]
+    class T01["SimulationLifecycleTests"]
+    T01 : +SimulationUpdateLeavesHistoryCleanAndProjectChangesInvalidateSnapshot()
+    class T02["SimulationPresentationChecks"]
+    class T03["SimulationScenarioTests"]
+    T03 : +BlinkUsesModelPeriodAndProducesIdenticalRuns()
+    T03 : +ButtonPullupChangesLedWithoutEditingProject()
+    T03 : +PotentiometerDrivesPwmBrightness()
+    T03 : +PwmPulseWidthDrivesServoAngle()
+    T03 : +RelayChangesTopologyAndFeedbackStopsOnIterationLimit()
+    T03 : +RemovedBoardOrPinPreventsInvalidScenario()
+    class T04["SimulationStorageTests"]
+    T04 : +ConfigurationRoundTripsButHistoryAndRunningSignalsDoNot()
+    T04 : +RunningSessionGuardsEditsWithoutChangingDirtyFlagAndFileOpenStopsIt()
+    T04 : +VersionTwoFileMigratesWithSketchAndGeometryIntact()
+    class T05["SketchExecutionTests"]
+    T05 : +InvalidSketchStopsWithAnEditorPosition()
+    T05 : +LoopReadsTheSimulatedButtonAndKeepsSetupPinMode()
+    T05 : +MultipleBoardsRequireAnInstanceAndSelectedBoardGetsTheOutput()
+    T05 : +ReusedLcdAddressExplainsWhyTheSecondDisplayCannotBeAddressed()
+    T05 : +RunsExistingGeneratedBlinkWithMillisAndPersistentVariables()
+    T05 : +SketchDrivesBuiltInLedExternalLedAndScopeAtModelTimes()
+    class T06["SketchLaunchTests"]
+    T06 : +GlobalShortcutOpensMockupAndCircuitStartUsesSeparateSession()
+    T06 : +TogglePausesAndContinuesTheSameSketchWithoutRestarting()
+    class T07["SketchMultiplePeripheralsTests"]
+    T07 : +TenDhtSensorsResolveByTheirSeparateDataPins()
+    T07 : +TenLcdAndTenOledDisplaysKeepSeparateAddressesAndTextOnOneBus()
+    T07 : +TenParallelLcdsShareDataLinesWithIndependentEnablePins()
+    T07 : +TenServosFollowTenSeparateAdcInputsOnEsp32()
+    T07 : +TenUltrasonicSensorsReportTheirOwnEchoDurations()
+    class T08["SketchStorageTests"]
+    T08 : +ArduinoNamesFollowFolderAndPrimaryFileRules()
+    T08 : +ExportCreatesMatchingArduinoFolderAndRejectsInvalidName()
+    T08 : +MissingEntryPointsAreAddedWithoutRewritingExistingCode()
+    T08 : +SketchRoundTripAutosaveAndCircuitUndoHaveIndependentHistories()
+    T08 : +VersionOneFileMigratesToEmptySketchWithoutChangingCircuit()
+    class T09["SmoothScrollPresentationChecks"]
+    class T10["SplitterTests"]
+    T10 : +HoveringIndividualSocketsShowsTheCalculatedBusVoltage()
+    T10 : +LoadsShareVoltageAndDrawDifferentCurrents()
+    T10 : +ToolbarResizesAndStoresTheExactSocketsWithoutDisconnectingWires()
+    class T11["StaRunner"]
+    T11 : +Run()
+    class T12["Stage4HistoryTests"]
+    T12 : +CopyPastesOnlyInternalWiresWithFreshIdsAndNoBoardBindings()
+    T12 : +EveryEditRestoresExactlyOnUndoAndRedo()
+    T12 : +HistoryIsBoundedAndBranchingInvalidatesSavedCheckpoint()
+    T12 : +OneGestureIncludesManySliderChangesAndEscRecordsNothing()
+    class T13["Stage4PresentationChecks"]
+    class T14["Stage4TestEnvironment"]
+    T14 : +Add()
+    T14 : +ChipVersionQuestions
+    T14 : +ChooseExportScale()
+    T14 : +ConfirmRecovery()
+    T14 : +ConfirmUnsaved()
+    T14 : +Decision
+    class T15["Stage5PresentationChecks"]
+    class T16["StorageFailureTests"]
+    T16 : +CrashCopyDoesNotReplaceActiveDocument()
+    T16 : +InvalidChipAndMissingLibraryFolderAreHandled()
+    T16 : +JournalRotatesAndExcludesInputAndPaths()
+    T16 : +LockedOrBrokenFileLeavesOpenProjectAndOriginalBytes()
+    T16 : +WindowsIoFailuresUsePlainMessages()
+    class T17["TestChipMigration"]
+    T17 : +FromVersion
+    T17 : +Migrate()
+    T17 : +ToVersion
+    class T18["TestCodeAnalysisService"]
+    T18 : +AnalyzeAsync()
+    T18 : +HasPendingRequests
+    T18 : +NextRequestAsync()
+    class T19["TestComboBox"]
+    T19 : +FinishSelection()
+    class T20["TestDebounceService"]
     T20 : +Dispose()
-    T20 : +Start()
+    T20 : +Flush()
+    T20 : +Pending
+    T20 : +Schedule()

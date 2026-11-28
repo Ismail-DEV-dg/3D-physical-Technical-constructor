@@ -47,25 +47,24 @@ classDiagram
     T10 : +ToVersion
     class T11["AtomicFile"]
     class T12["CodeJsonReader"]
-    class T13["EmbeddedJson"]
-    T13 : +IsDataError()
-    T13 : +Open()
-    T13 : +Read()
-    class T14["ErrorLogRepository"]
-    T14 : +TryAppend()
-    class T15["FileChipCsvRepository"]
-    T15 : +Load()
-    class T16["FileExportRepository"]
-    T16 : +Write()
-    class T17["FileFailure"]
-    T17 : +Describe()
-    class T18["FileInstallationLicenseRepository"]
-    T18 : +Read()
-    class T19["FileSketchRepository"]
-    T19 : +Export()
-    class T20["JsonBreadboardRepository"]
-    T20 : +Load()
-    T20 : +Read()
+    class T13["EmbeddedApiCatalogRepository"]
+    T13 : +Load()
+    class T14["EmbeddedJson"]
+    T14 : +IsDataError()
+    T14 : +Open()
+    T14 : +Read()
+    class T15["ErrorLogRepository"]
+    T15 : +TryAppend()
+    class T16["FileChipCsvRepository"]
+    T16 : +Load()
+    class T17["FileExportRepository"]
+    T17 : +Write()
+    class T18["FileFailure"]
+    T18 : +Describe()
+    class T19["FileInstallationLicenseRepository"]
+    T19 : +Read()
+    class T20["FileSketchRepository"]
+    T20 : +Export()
     T01 ..> T07
     T01 ..> T04
     T04 ..> T06

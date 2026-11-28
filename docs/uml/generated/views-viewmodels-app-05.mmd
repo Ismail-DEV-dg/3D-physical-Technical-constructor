@@ -1,117 +1,98 @@
 classDiagram
     direction LR
-    class T01["ShortcutHintExtension"]
-    T01 : +ProvideValue()
-    class T02["SmoothScrollBehavior"]
-    T02 : +EnabledProperty
-    T02 : +GetEnabled()
-    T02 : +SetEnabled()
-    class T03["BoardInteractionViewModel"]
-    T03 : +Handle()
-    T03 : +Selected
-    class T04["BreadboardViewModel"]
-    T04 : +Board
-    T04 : +BoardInteraction
-    T04 : +CanAdjustSpan
-    T04 : +CanFocusSelection
-    T04 : +Dispose()
-    T04 : +Hit()
-    class T05["CalculationResultsViewModel"]
-    T05 : +EmptyMessage
-    T05 : +Entries
-    T05 : +HasEntries
-    T05 : +Invalidate()
-    T05 : +IsStale
-    T05 : +Result
-    class T06["CalculationRowViewModel"]
-    T06 : +Category
-    T06 : +Detail
-    T06 : +Title
-    T06 : +Value
-    class T07["CalculatorViewModel"]
-    T07 : +BandCounts
-    T07 : +Bands
-    T07 : +CloseRequested
-    T07 : +Colors
-    T07 : +LoadSelectedLed()
-    T07 : +Profiles
-    class T08["ChipBenchPinViewModel"]
-    T08 : +Label
-    T08 : +Number
-    T08 : +Toggle
-    T08 : +Value
-    class T09["ChipBenchViewModel"]
-    T09 : +ChannelLabel
-    T09 : +ClockPins
-    T09 : +Inputs
-    T09 : +IsActive
-    T09 : +Outputs
-    T09 : +PageCount
-    class T10["ChipDocumentationViewModel"]
-    class T11["ChipDraftHistory"]
-    T11 : +CanRedo
-    T11 : +CanUndo
-    T11 : +Clear()
-    T11 : +Rebase()
-    T11 : +Record()
-    T11 : +Redo()
-    class T12["ChipEditorDefaults"]
-    T12 : +Create()
-    T12 : +Unused()
-    class T13["ChipEditorText"]
-    T13 : +Numbers()
-    T13 : +ParseNumber()
-    T13 : +ParseSignal()
-    T13 : +Signal()
-    class T14["ChipGraphEditorViewModel"]
-    T14 : +GateKinds
-    T14 : +Gates
-    T14 : +Graph
-    T14 : +Links
-    T14 : +PortGuide
-    class T15["ChipLibraryViewModel"]
-    T15 : +Saved
-    T15 : +Templates
-    class T16["ChipPinEdit"]
-    T16 : +Description
-    T16 : +EnableIndex
-    T16 : +EnablePin
-    T16 : +Name
-    T16 : +Number
-    T16 : +ToPin()
-    class T17["ChipTruthEditorViewModel"]
-    T17 : +Rows
-    T17 : +Sections
-    class T18["ChipTruthRowEdit"]
-    T18 : +Inputs
-    T18 : +Outputs
-    class T19["ChipViewModel"]
-    T19 : +Bench
-    T19 : +Definition
-    T19 : +Documentation
-    T19 : +Families
-    T19 : +Graph
-    T19 : +IsGraph
-    class T20["ChoiceDialogViewModel"]
-    T20 : +Choices
-    T20 : +ChooseCommand
-    T20 : +CopyCommand
-    T20 : +DismissCommand
-    T20 : +HelpCommand
-    T20 : +IsDiagnostic
-    T03 ..> T04
-    T04 ..> T03
-    T05 ..> T06
-    T09 ..> T19
-    T09 ..> T08
-    T10 ..> T19
-    T14 ..> T19
-    T15 ..> T19
-    T17 ..> T19
-    T17 ..> T18
-    T19 ..> T17
-    T19 ..> T14
-    T19 ..> T09
-    T19 ..> T15
-    T19 ..> T10
-    T19 ..> T16
+    class T01["ResetScrollOnChange"]
+    T01 : +GetValue()
+    T01 : +SetValue()
+    T01 : +ValueProperty
+    class T02["ScrollMotionState"]
+    class T03["SelectionRefreshBehavior"]
+    T03 : +EnabledProperty
+    T03 : +GetEnabled()
+    T03 : +SetEnabled()
+    class T04["ShortcutBinding"]
+    T04 : +AllowText
+    T04 : +CanCustomize
+    T04 : +CanvasOnly
+    T04 : +CodeOnly
+    T04 : +Description
+    T04 : +EditorOnly
+    class T05["ShortcutCapture"]
+    T05 : +GetIsRecording()
+    T05 : +GetModel()
+    T05 : +IsRecordingProperty
+    T05 : +ModelProperty
+    T05 : +SetModel()
+    class T06["ShortcutCatalog"]
+    T06 : +Bindings
+    T06 : +Hint()
+    T06 : +Resolve()
+    class T07["ShortcutCommands"]
+    T07 : +Execute()
+    class T08["ShortcutHintExtension"]
+    T08 : +ProvideValue()
+    class T09["SmoothScrollBehavior"]
+    T09 : +EnabledProperty
+    T09 : +GetEnabled()
+    T09 : +SetEnabled()
+    class T10["BoardInteractionViewModel"]
+    T10 : +Handle()
+    T10 : +Selected
+    class T11["BreadboardViewModel"]
+    T11 : +Board
+    T11 : +BoardInteraction
+    T11 : +CanAdjustSpan
+    T11 : +CanFocusSelection
+    T11 : +Dispose()
+    T11 : +Hit()
+    class T12["CalculationResultsViewModel"]
+    T12 : +EmptyMessage
+    T12 : +Entries
+    T12 : +HasEntries
+    T12 : +Invalidate()
+    T12 : +IsStale
+    T12 : +Result
+    class T13["CalculationRowViewModel"]
+    T13 : +Category
+    T13 : +Detail
+    T13 : +Title
+    T13 : +Value
+    class T14["CalculatorViewModel"]
+    T14 : +BandCounts
+    T14 : +Bands
+    T14 : +CloseRequested
+    T14 : +Colors
+    T14 : +LoadSelectedLed()
+    T14 : +Profiles
+    class T15["ChipBenchPinViewModel"]
+    T15 : +Label
+    T15 : +Number
+    T15 : +Toggle
+    T15 : +Value
+    class T16["ChipBenchViewModel"]
+    T16 : +ChannelLabel
+    T16 : +ClockPins
+    T16 : +Inputs
+    T16 : +IsActive
+    T16 : +Outputs
+    T16 : +PageCount
+    class T17["ChipDocumentationViewModel"]
+    class T18["ChipDraftHistory"]
+    T18 : +CanRedo
+    T18 : +CanUndo
+    T18 : +Clear()
+    T18 : +Rebase()
+    T18 : +Record()
+    T18 : +Redo()
+    class T19["ChipEditorDefaults"]
+    T19 : +Create()
+    T19 : +Unused()
+    class T20["ChipEditorText"]
+    T20 : +Numbers()
+    T20 : +ParseNumber()
+    T20 : +ParseSignal()
+    T20 : +Signal()
+    T06 ..> T04
+    T10 ..> T11
+    T11 ..> T10
+    T12 ..> T13
+    T16 ..> T15

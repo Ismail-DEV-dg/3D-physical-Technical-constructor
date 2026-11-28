@@ -1,114 +1,123 @@
 classDiagram
     direction LR
-    class T01["CodeProblemViewModel"]
-    T01 : +Problem
-    T01 : +Text
-    class T02["CodeProblemsViewModel"]
-    T02 : +Clear()
-    T02 : +Items
-    T02 : +NavigateRequested
-    T02 : +SetAnalysis()
-    T02 : +Summary
-    class T03["CodeViewModel"]
-    T03 : +AnalysisTask
-    T03 : +Board
-    T03 : +Boards
-    T03 : +Completions
-    T03 : +ControllerHint
-    T03 : +ControllerId
-    class T04["ComponentInputViewModel"]
-    T04 : +Choices
-    T04 : +Definition
-    T04 : +DisplayValue
-    T04 : +IsChoice
-    T04 : +Value
-    class T05["ComponentInputsViewModel"]
-    T05 : +Parameters
-    class T06["ComponentViewModel"]
-    T06 : +AppearanceVersion
-    T06 : +Description
-    T06 : +ElectricalEditor
-    T06 : +Footprint
-    T06 : +HasImmediateProperties
-    T06 : +HasListedNominal
-    class T07["DiagnosticItemViewModel"]
-    T07 : +Article
-    T07 : +Caption
-    T07 : +Code
-    T07 : +Color
+    class T01["ChipGraphEditorViewModel"]
+    T01 : +GateKinds
+    T01 : +Gates
+    T01 : +Graph
+    T01 : +Links
+    T01 : +PortGuide
+    class T02["ChipLibraryViewModel"]
+    T02 : +Saved
+    T02 : +Templates
+    class T03["ChipPinEdit"]
+    T03 : +Description
+    T03 : +EnableIndex
+    T03 : +EnablePin
+    T03 : +Name
+    T03 : +Number
+    T03 : +ToPin()
+    class T04["ChipTruthEditorViewModel"]
+    T04 : +Rows
+    T04 : +Sections
+    class T05["ChipTruthRowEdit"]
+    T05 : +Inputs
+    T05 : +Outputs
+    class T06["ChipViewModel"]
+    T06 : +Bench
+    T06 : +Definition
+    T06 : +Documentation
+    T06 : +Families
+    T06 : +Graph
+    T06 : +IsGraph
+    class T07["ChoiceDialogViewModel"]
+    T07 : +Choices
+    T07 : +ChooseCommand
     T07 : +CopyCommand
-    T07 : +FullText
-    class T08["DiagnosticsViewModel"]
-    T08 : +Dispose()
-    T08 : +IsEmpty
-    T08 : +Items
-    T08 : +Severities
-    T08 : +Sources
-    T08 : +Summary
-    class T09["DockPaneViewModel"]
-    T09 : +CollapseIfUnpinned()
-    T09 : +IsExpanded
-    T09 : +Reset()
-    T09 : +Title
-    class T10["ElectricalParameterViewModel"]
-    T10 : +Key
-    T10 : +Label
-    T10 : +Quantity
-    T10 : +TryValue()
-    class T11["ElectricalPropertiesViewModel"]
-    T11 : +Fields
-    class T12["ErcIssueViewModel"]
-    T12 : +Color
-    T12 : +Icon
-    T12 : +Issue
-    T12 : +Text
-    class T13["ErrorHelpViewModel"]
-    T13 : +ArticleText
-    T13 : +Articles
-    T13 : +CloseRequested
-    T13 : +CountSummary
-    T13 : +FocusSearchRequested
-    T13 : +Guide
-    class T14["ExportViewModel"]
-    class T15["FilePickerEntry"]
-    T15 : +FullPath
-    T15 : +IsDirectory
-    T15 : +Name
-    class T16["FilePickerFilter"]
-    T16 : +Includes()
-    T16 : +Label
-    T16 : +Parse()
-    T16 : +Patterns
-    class T17["FilePickerViewModel"]
-    T17 : +ActionLabel
-    T17 : +Filters
-    T17 : +IsSaving
-    T17 : +Locations
-    T17 : +Title
-    class T18["GuideBrowserViewModel"]
-    T18 : +ChapterPosition
-    T18 : +Chapters
-    T18 : +CodeHeading
-    T18 : +HasChapter
-    T18 : +HasCode
-    class T19["InputChoiceViewModel"]
+    T07 : +DismissCommand
+    T07 : +HelpCommand
+    T07 : +IsDiagnostic
+    class T08["CodeProblemViewModel"]
+    T08 : +Problem
+    T08 : +Text
+    class T09["CodeProblemsViewModel"]
+    T09 : +Clear()
+    T09 : +Items
+    T09 : +NavigateRequested
+    T09 : +SetAnalysis()
+    T09 : +Summary
+    class T10["CodeViewModel"]
+    T10 : +AnalysisTask
+    T10 : +Board
+    T10 : +Boards
+    T10 : +Completions
+    T10 : +ControllerHint
+    T10 : +ControllerId
+    class T11["ComponentInputViewModel"]
+    T11 : +Choices
+    T11 : +Definition
+    T11 : +DisplayValue
+    T11 : +IsChoice
+    T11 : +Value
+    class T12["ComponentInputsViewModel"]
+    T12 : +Parameters
+    class T13["ComponentViewModel"]
+    T13 : +AppearanceVersion
+    T13 : +Description
+    T13 : +ElectricalEditor
+    T13 : +Footprint
+    T13 : +HasImmediateProperties
+    T13 : +HasListedNominal
+    class T14["DiagnosticItemViewModel"]
+    T14 : +Article
+    T14 : +Caption
+    T14 : +Code
+    T14 : +Color
+    T14 : +CopyCommand
+    T14 : +FullText
+    class T15["DiagnosticsViewModel"]
+    T15 : +Dispose()
+    T15 : +IsEmpty
+    T15 : +Items
+    T15 : +Severities
+    T15 : +Sources
+    T15 : +Summary
+    class T16["DockPaneViewModel"]
+    T16 : +CollapseIfUnpinned()
+    T16 : +IsExpanded
+    T16 : +Reset()
+    T16 : +Title
+    class T17["ElectricalParameterViewModel"]
+    T17 : +Key
+    T17 : +Label
+    T17 : +Quantity
+    T17 : +TryValue()
+    class T18["ElectricalPropertiesViewModel"]
+    T18 : +Fields
+    class T19["ErcIssueViewModel"]
+    T19 : +Color
+    T19 : +Icon
+    T19 : +Issue
     T19 : +Text
-    T19 : +ToString()
-    T19 : +Value
-    class T20["InstrumentMove"]
-    T20 : +DeltaX
-    T20 : +DeltaY
-    T20 : +MaximumX
-    T20 : +MaximumY
-    T02 ..> T01
-    T03 ..> T02
-    T04 ..> T19
-    T05 ..> T04
-    T06 ..> T11
-    T06 ..> T05
-    T08 ..> T03
-    T08 ..> T07
-    T11 ..> T10
+    class T20["ErrorHelpViewModel"]
+    T20 : +ArticleText
+    T20 : +Articles
+    T20 : +CloseRequested
+    T20 : +CountSummary
+    T20 : +FocusSearchRequested
+    T20 : +Guide
+    T01 ..> T06
+    T02 ..> T06
+    T04 ..> T06
+    T04 ..> T05
+    T06 ..> T04
+    T06 ..> T01
+    T06 ..> T02
+    T06 ..> T03
+    T09 ..> T08
+    T10 ..> T09
+    T12 ..> T11
     T13 ..> T18
-    T17 ..> T16
-    T17 ..> T15
+    T13 ..> T12
+    T15 ..> T10
+    T15 ..> T14
+    T18 ..> T17

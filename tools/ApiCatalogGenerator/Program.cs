@@ -1,4 +1,5 @@
 using System.IO.Compression;
+using System.Text.RegularExpressions;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using ApiCatalogGenerator;
@@ -43,9 +44,13 @@ try
                 entry.Owner is null ? entry.Name : entry.Owner + "::" + entry.Name)
         }).ToArray();
     var package = new ApiPackage(ApiPackage.CurrentSchemaVersion, input.PackageId, input.Source, input.GeneratedOn, entries);
+    var json = JsonSerializer.Serialize(package, options);
+    if (Regex.IsMatch(json, @"\b[a-z]:[/\\]+(?:users|temp|documents and settings)[/\\]+",
+        RegexOptions.IgnoreCase | RegexOptions.CultureInvariant))
+        throw new InvalidDataException("The API package contains an absolute profile or temporary path.");
     using var output = File.Create(args[1]);
     using var gzip = new GZipStream(output, CompressionLevel.SmallestSize);
-    JsonSerializer.Serialize(gzip, package, options);
+    gzip.Write(System.Text.Encoding.UTF8.GetBytes(json));
     Console.WriteLine($"{input.PackageId}: {collected.Count} declarations into {entries.Length} API entries.");
     return 0;
 }

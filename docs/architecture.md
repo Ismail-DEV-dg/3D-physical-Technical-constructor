@@ -26,6 +26,7 @@
 - IComponentLibraryRepository, IFootprintRepository, IBreadboardRepository — справочные данные.
 - ITextMeasurer, ComponentLayoutCalculator — измерение текста и раскладка условных символов.
 - `ICodeGenerator` и `ICodeAnalyzer` обслуживают шаблоны и анализ GPIO. Вкладка «Код» открывает сохранённый текст, добавляет недостающие `setup()` и `loop()` при целостном синтаксическом каркасе и показывает фоновую диагностику.
+- `IApiIntelligence` индексирует символы схемы и каталога отдельно от учебного интерпретатора. Встроенные gzip-пакеты и разрешённые дополнительные пакеты читает `IApiCatalogRepository` в Infrastructure. Каталог готовится на рабочем потоке при открытии редактора. AvalonEdit управляется контроллерами в `App/Interaction`.
 - ISimulationClock, ISimulationEngine, IComponentBehavior, IInstrument — время, события, поведения и измерения.
 - IChipEvaluator, IChipRepository, IChipTemplateRepository — таблицы/графы, библиотека и шаблоны.
 - IProjectSampleRepository, IErrorLogRepository, IExportRepository — каталог примеров, обезличенный журнал и запись экспорта. IShortcutSettingsRepository хранит переназначения клавиш отдельно от проекта.

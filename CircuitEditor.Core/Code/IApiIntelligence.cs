@@ -6,6 +6,12 @@ public interface IApiIntelligence
     /// <summary>Returns the catalog sources available to the editor.</summary>
     IReadOnlyList<ApiSource> Sources { get; }
 
+    /// <summary>Whether the catalog is available without waiting for its first load.</summary>
+    bool IsReady { get; }
+
+    /// <summary>Starts the first catalog load on a worker thread and waits for the index.</summary>
+    Task PrepareAsync();
+
     /// <summary>Returns the active profile's identifiers for syntax highlighting.</summary>
     IReadOnlySet<string> Highlights(BoardKind board);
 

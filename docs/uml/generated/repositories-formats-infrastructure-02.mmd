@@ -1,51 +1,57 @@
 classDiagram
     direction LR
-    class T01["JsonChipRepository"]
-    T01 : +Delete()
-    T01 : +Export()
-    T01 : +List()
+    class T01["JsonBreadboardRepository"]
     T01 : +Load()
-    T01 : +Store()
-    class T02["JsonChipTemplateRepository"]
+    T01 : +Read()
+    class T02["JsonChipRepository"]
+    T02 : +Delete()
+    T02 : +Export()
+    T02 : +List()
     T02 : +Load()
-    class T03["JsonCodeCompletionRepository"]
+    T02 : +Store()
+    class T03["JsonChipTemplateRepository"]
     T03 : +Load()
-    class T04["JsonCodeTemplateRepository"]
+    class T04["JsonCodeCompletionRepository"]
     T04 : +Load()
-    class T05["JsonComponentLibraryRepository"]
+    class T05["JsonCodeTemplateRepository"]
     T05 : +Load()
-    T05 : +Read()
-    class T06["JsonElectricalLibraryRepository"]
+    class T06["JsonComponentLibraryRepository"]
     T06 : +Load()
-    class T07["JsonErrorHelpRepository"]
+    T06 : +Read()
+    class T07["JsonElectricalLibraryRepository"]
     T07 : +Load()
-    class T08["JsonFootprintRepository"]
+    class T08["JsonErrorHelpRepository"]
     T08 : +Load()
-    T08 : +Read()
-    class T09["JsonGuideRepository"]
+    class T09["JsonFootprintRepository"]
     T09 : +Load()
-    class T10["JsonLogicFamilyRepository"]
+    T09 : +Read()
+    class T10["JsonGuideRepository"]
     T10 : +Load()
-    class T11["JsonProjectRepository"]
-    T11 : +ClearRecovery()
-    T11 : +HasRecovery
+    class T11["JsonLogicFamilyRepository"]
     T11 : +Load()
-    T11 : +Options
-    T11 : +RecoveryPath
-    T11 : +Save()
-    class T12["JsonProjectSampleRepository"]
-    T12 : +IsOriginal()
+    class T12["JsonProjectRepository"]
+    T12 : +ClearRecovery()
+    T12 : +HasRecovery
     T12 : +Load()
-    T12 : +PathFor()
-    class T13["JsonRecentProjectsRepository"]
-    T13 : +Add()
+    T12 : +Options
+    T12 : +RecoveryPath
+    T12 : +Save()
+    class T13["JsonProjectSampleRepository"]
+    T13 : +IsOriginal()
     T13 : +Load()
-    class T14["JsonScenarioRepository"]
+    T13 : +PathFor()
+    class T14["JsonRecentProjectsRepository"]
+    T14 : +Add()
     T14 : +Load()
-    class T15["JsonSceneCatalogRepository"]
+    class T15["JsonScenarioRepository"]
     T15 : +Load()
-    class T16["JsonShortcutSettingsRepository"]
+    class T16["JsonSceneCatalogRepository"]
     T16 : +Load()
-    T16 : +Save()
-    class T17["JsonSimulationModelRepository"]
+    class T17["JsonShortcutSettingsRepository"]
     T17 : +Load()
+    T17 : +Save()
+    class T18["JsonSimulationModelRepository"]
+    T18 : +Load()
+    class T19["OptionalApiPackage"]
+    T19 : +Id
+    T19 : +Sha256

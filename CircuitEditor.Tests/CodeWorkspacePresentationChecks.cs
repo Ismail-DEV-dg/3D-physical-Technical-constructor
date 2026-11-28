@@ -26,6 +26,7 @@ internal static class CodeWorkspacePresentationChecks
         var templates=new JsonCodeTemplateRepository();var api=new JsonCodeCompletionRepository();var themes=new ThemeService(new WpfThemeResources(resources));
         var worker=new CodeAnalysisService(new ArduinoCodeAnalyzer(api,templates),new Core.Netlist.NetlistBuilder(new JsonElectricalLibraryRepository()));
         var intelligence = new ApiIntelligence(new EmbeddedApiCatalogRepository());
+        intelligence.PrepareAsync().GetAwaiter().GetResult();
         using var code=new CodeViewModel(e.Project,api,templates,themes,analysisService:worker,intelligence:intelligence);
         var nav=new NavigationService(e.Environment.Mockup,e.Environment.Schematic,new ChipViewModel(),code);
         using var main=new MainViewModel(nav,themes,new TestWindowService(),e.Environment.Session);
