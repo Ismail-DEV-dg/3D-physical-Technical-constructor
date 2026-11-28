@@ -5,4 +5,4 @@ public sealed record ApiEntry(string Id, string Name, ApiEntryKind Kind, IReadOn
     string? Owner = null, string? Header = null, string? Library = null, string? Declaration = null,
     IReadOnlyList<ApiOverload>? Overloads = null, string? Description = null, string? DocumentationUrl = null,
     bool RequiresInclude = false, bool Deprecated = false, string? ValueType = null,
-    IReadOnlyList<string>? BaseTypes = null);
+    IReadOnlyList<string>? BaseTypes = null, string? VersionNotes = null);

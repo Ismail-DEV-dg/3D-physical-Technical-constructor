@@ -118,6 +118,7 @@
 | [LiquidCrystal](https://github.com/arduino-libraries/LiquidCrystal/tree/1.0.7) | 1.0.7 | В поставляемом заголовке лицензия не указана |
 | [SD](https://github.com/arduino-libraries/SD/tree/1.3.0) | 1.3.0 | GPL-3.0 и уведомления отдельных файлов |
 | [Ethernet](https://github.com/arduino-libraries/Ethernet/tree/2.0.2) | 2.0.2 | MIT для Ethernet.h |
+| [Arduino-ESP32](https://github.com/espressif/arduino-esp32/tree/4.0.0) | 4.0.0 | [LGPL-2.1-or-later](https://github.com/espressif/arduino-esp32/blob/4.0.0/LICENSE.md) и лицензии отдельных файлов. Для примечаний о миграции сверены заголовки 3.3.13 и 4.0.0. |
 
 ## Условия распространения
 

@@ -36,7 +36,12 @@ try
         collected.AddRange(declarations);
     }
     var entries = collected.GroupBy(entry => entry.Id, StringComparer.Ordinal)
-        .OrderBy(group => group.Key, StringComparer.Ordinal).Select(Merge).ToArray();
+        .OrderBy(group => group.Key, StringComparer.Ordinal).Select(Merge)
+        .Select(entry => entry with
+        {
+            VersionNotes = input.Compatibility?.GetValueOrDefault(
+                entry.Owner is null ? entry.Name : entry.Owner + "::" + entry.Name)
+        }).ToArray();
     var package = new ApiPackage(ApiPackage.CurrentSchemaVersion, input.PackageId, input.Source, input.GeneratedOn, entries);
     using var output = File.Create(args[1]);
     using var gzip = new GZipStream(output, CompressionLevel.SmallestSize);

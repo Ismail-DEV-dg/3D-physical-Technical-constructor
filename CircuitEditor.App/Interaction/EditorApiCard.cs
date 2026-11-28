@@ -10,6 +10,7 @@ internal sealed class EditorApiCard(ApiSuggestion suggestion)
     public string Signature { get; } = suggestion.Entry.Overloads?.FirstOrDefault()?.Signature
         ?? suggestion.Entry.Declaration ?? suggestion.Entry.Name;
     public string? Description { get; } = suggestion.Entry.Description;
+    public string? VersionNotes { get; } = suggestion.Entry.VersionNotes;
     public string Parameters { get; } = string.Join(Environment.NewLine,
         suggestion.Entry.Overloads?.FirstOrDefault()?.Parameters.Select(item =>
             item.Type + " " + item.Name + (item.DefaultValue is null ? "" : " = " + item.DefaultValue)) ?? []);

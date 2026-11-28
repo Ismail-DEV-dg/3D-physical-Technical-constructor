@@ -1,0 +1,491 @@
+{
+  "generatedOn": "2026-11-28",
+  "core": {
+    "id": "arduino-esp32",
+    "version": "4.0.0",
+    "sha256": "94529fbcec06457dc84f04ce7e5b374e8a82b51b2bdb23ca9a2a719874350d25",
+    "url": "https://github.com/espressif/arduino-esp32/blob/4.0.0",
+    "license": "LGPL-2.1-or-later and per-file licenses"
+  },
+  "sdk": {
+    "id": "ESP-IDF",
+    "version": "6.1.1 (ESP32 board SDK 4.0.0)",
+    "sha256": "2dd193923a6483a00116edfc7026a0789225e345785d4bd7a9871c5e14f8d927",
+    "url": "https://github.com/espressif/esp-idf/blob/v6.1.1/components",
+    "license": "Apache-2.0 and per-file licenses"
+  },
+  "packages": [
+    {
+      "mode": "Core",
+      "id": "arduino-esp32",
+      "compatibility": {
+        "analogReadMilliVolts": "3.3.13 возвращала uint32_t. В 4.0.0 возвращаемый тип — int32_t.",
+        "BLE": "На Arduino-ESP32 4.0.0 подключайте BLE.h и работайте через объект BLE. В 3.3.13 использовался BLEDevice.h со статическими методами BLEDevice.",
+        "BLEClass::begin": "В 4.0.0 BLE.begin() заменяет BLEDevice::init() из 3.3.13 и возвращает BTStatus.",
+        "BLEClass::createServer": "В 4.0.0 создаёт BLEServer по значению. В 3.3.13 BLEDevice::createServer() возвращала указатель.",
+        "BLEService::createCharacteristic": "В 4.0.0 свойства и разрешения передаются отдельно как BLEProperty и BLEPermission. Метод возвращает дескриптор BLECharacteristic по значению.",
+        "BLEServer::onConnect": "В 4.0.0 принимает обработчик события. В 3.3.13 применялся класс BLEServerCallbacks."
+      },
+      "translationGroups": [
+        {
+          "name": "kernel",
+          "include": [
+            "Arduino.h",
+            "Esp.h",
+            "HardwareSerial.h",
+            "esp_arduino_version.h",
+            "esp32-hal-adc.h",
+            "esp32-hal-ledc.h",
+            "esp32-hal-touch.h",
+            "esp32-hal-i2c.h",
+            "esp32-hal-timer.h",
+            "esp32-hal-rmt.h",
+            "esp32-hal-uart.h",
+            "esp32-hal-spi.h",
+            "esp32-hal-bt.h",
+            "esp32-hal-cpu.h",
+            "esp32-hal-log.h",
+            "esp32-hal-psram.h",
+            "esp32-hal-sigmadelta.h",
+            "esp32-hal-periman.h",
+            "esp32-hal-gpio.h",
+            "time.h",
+            "esp_sleep.h",
+            "esp_idf_version.h"
+          ]
+        },
+        {
+          "name": "network",
+          "include": [
+            "WiFi.h",
+            "WiFiMulti.h",
+            "Network.h",
+            "NetworkClientSecure.h",
+            "HTTPClient.h",
+            "WebServer.h",
+            "ESPmDNS.h",
+            "ArduinoOTA.h",
+            "AsyncUDP.h",
+            "DNSServer.h",
+            "NetBIOS.h",
+            "ETH.h",
+            "WiFiProv.h"
+          ]
+        },
+        {
+          "name": "storage",
+          "include": [
+            "Preferences.h",
+            "FS.h",
+            "LittleFS.h",
+            "SPIFFS.h",
+            "FFat.h",
+            "SD.h",
+            "SD_MMC.h",
+            "EEPROM.h",
+            "Update.h",
+            "HttpsOTAUpdate.h",
+            "HTTPUpdate.h"
+          ]
+        },
+        {
+          "name": "devices",
+          "include": [
+            "Wire.h",
+            "SPI.h",
+            "Ticker.h",
+            "ESP_I2S.h",
+            "BluetoothSerial.h",
+            "BLE.h",
+            "Console.h",
+            "SimpleBLE.h",
+            "ESP32_NOW.h",
+            "ESP32_NOW_Serial.h",
+            "PBKDF2_HMACBuilder.h",
+            "SHA1Builder.h",
+            "SHA2Builder.h",
+            "SHA3Builder.h"
+          ]
+        }
+      ],
+      "roots": [
+        {
+          "path": "cores/esp32",
+          "sourcePrefix": "cores/esp32"
+        },
+        {
+          "path": "variants/esp32",
+          "sourcePrefix": "variants/esp32"
+        },
+        {
+          "path": "libraries/WiFi/src",
+          "sourcePrefix": "libraries/WiFi/src",
+          "library": "WiFi",
+          "includeAs": "WiFi.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/Network/src",
+          "sourcePrefix": "libraries/Network/src",
+          "library": "Network",
+          "includeAs": "Network.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/NetworkClientSecure/src",
+          "sourcePrefix": "libraries/NetworkClientSecure/src",
+          "library": "NetworkClientSecure",
+          "includeAs": "NetworkClientSecure.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/HTTPClient/src",
+          "sourcePrefix": "libraries/HTTPClient/src",
+          "library": "HTTPClient",
+          "includeAs": "HTTPClient.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/WebServer/src",
+          "sourcePrefix": "libraries/WebServer/src",
+          "library": "WebServer",
+          "includeAs": "WebServer.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/ESPmDNS/src",
+          "sourcePrefix": "libraries/ESPmDNS/src",
+          "library": "ESPmDNS",
+          "includeAs": "ESPmDNS.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/ArduinoOTA/src",
+          "sourcePrefix": "libraries/ArduinoOTA/src",
+          "library": "ArduinoOTA",
+          "includeAs": "ArduinoOTA.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/AsyncUDP/src",
+          "sourcePrefix": "libraries/AsyncUDP/src",
+          "library": "AsyncUDP",
+          "includeAs": "AsyncUDP.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/DNSServer/src",
+          "sourcePrefix": "libraries/DNSServer/src",
+          "library": "DNSServer",
+          "includeAs": "DNSServer.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/NetBIOS/src",
+          "sourcePrefix": "libraries/NetBIOS/src",
+          "library": "NetBIOS",
+          "includeAs": "NetBIOS.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/Ethernet/src",
+          "sourcePrefix": "libraries/Ethernet/src",
+          "library": "Ethernet",
+          "includeAs": "ETH.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/WiFiProv/src",
+          "sourcePrefix": "libraries/WiFiProv/src",
+          "library": "WiFiProv",
+          "includeAs": "WiFiProv.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/Preferences/src",
+          "sourcePrefix": "libraries/Preferences/src",
+          "library": "Preferences",
+          "includeAs": "Preferences.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/FS/src",
+          "sourcePrefix": "libraries/FS/src",
+          "library": "FS",
+          "includeAs": "FS.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/LittleFS/src",
+          "sourcePrefix": "libraries/LittleFS/src",
+          "library": "LittleFS",
+          "includeAs": "LittleFS.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/SPIFFS/src",
+          "sourcePrefix": "libraries/SPIFFS/src",
+          "library": "SPIFFS",
+          "includeAs": "SPIFFS.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/FFat/src",
+          "sourcePrefix": "libraries/FFat/src",
+          "library": "FFat",
+          "includeAs": "FFat.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/SD/src",
+          "sourcePrefix": "libraries/SD/src",
+          "library": "SD",
+          "includeAs": "SD.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/SD_MMC/src",
+          "sourcePrefix": "libraries/SD_MMC/src",
+          "library": "SD_MMC",
+          "includeAs": "SD_MMC.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/EEPROM/src",
+          "sourcePrefix": "libraries/EEPROM/src",
+          "library": "EEPROM",
+          "includeAs": "EEPROM.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/Update/src",
+          "sourcePrefix": "libraries/Update/src",
+          "library": "Update",
+          "includeAs": "Update.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/HTTPUpdate/src",
+          "sourcePrefix": "libraries/HTTPUpdate/src",
+          "library": "HTTPUpdate",
+          "includeAs": "HTTPUpdate.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/Wire/src",
+          "sourcePrefix": "libraries/Wire/src",
+          "library": "Wire",
+          "includeAs": "Wire.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/SPI/src",
+          "sourcePrefix": "libraries/SPI/src",
+          "library": "SPI",
+          "includeAs": "SPI.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/Ticker/src",
+          "sourcePrefix": "libraries/Ticker/src",
+          "library": "Ticker",
+          "includeAs": "Ticker.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/ESP_I2S/src",
+          "sourcePrefix": "libraries/ESP_I2S/src",
+          "library": "ESP_I2S",
+          "includeAs": "ESP_I2S.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/BluetoothSerial/src",
+          "sourcePrefix": "libraries/BluetoothSerial/src",
+          "library": "BluetoothSerial",
+          "includeAs": "BluetoothSerial.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/BLE/src",
+          "sourcePrefix": "libraries/BLE/src",
+          "library": "BLE",
+          "includeAs": "BLE.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/Console/src",
+          "sourcePrefix": "libraries/Console/src",
+          "library": "Console",
+          "includeAs": "Console.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/SimpleBLE/src",
+          "sourcePrefix": "libraries/SimpleBLE/src",
+          "library": "SimpleBLE",
+          "includeAs": "SimpleBLE.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/ESP_NOW/src",
+          "sourcePrefix": "libraries/ESP_NOW/src",
+          "library": "ESP_NOW",
+          "includeAs": "ESP32_NOW.h",
+          "requiresInclude": true
+        },
+        {
+          "path": "libraries/Hash/src",
+          "sourcePrefix": "libraries/Hash/src",
+          "library": "Hash",
+          "includeAs": "SHA1Builder.h",
+          "requiresInclude": true
+        }
+      ]
+    },
+    {
+      "mode": "FreeRTOS",
+      "id": "esp32-freertos",
+      "translationGroups": [
+        {
+          "name": "freertos",
+          "include": [
+            "freertos/FreeRTOS.h",
+            "freertos/task.h",
+            "freertos/queue.h",
+            "freertos/semphr.h",
+            "freertos/event_groups.h",
+            "freertos/timers.h",
+            "freertos/message_buffer.h",
+            "freertos/stream_buffer.h"
+          ]
+        }
+      ],
+      "roots": [
+        {
+          "path": "include/freertos/FreeRTOS-Kernel/include",
+          "sourcePrefix": "freertos/FreeRTOS-Kernel/include",
+          "library": "FreeRTOS",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/freertos/esp_additions/include",
+          "sourcePrefix": "freertos/esp_additions/include",
+          "library": "FreeRTOS",
+          "requiresInclude": true
+        }
+      ]
+    },
+    {
+      "mode": "Sdk",
+      "id": "esp32-idf",
+      "translationGroups": [
+        {
+          "name": "sdk",
+          "include": [
+            "esp_log.h",
+            "esp_err.h",
+            "esp_timer.h",
+            "esp_system.h",
+            "esp_wifi.h",
+            "esp_sleep.h",
+            "esp_idf_version.h",
+            "nvs.h",
+            "nvs_flash.h",
+            "driver/gpio.h",
+            "driver/ledc.h",
+            "driver/i2c_master.h",
+            "driver/spi_master.h",
+            "driver/uart.h"
+          ]
+        }
+      ],
+      "roots": [
+        {
+          "path": "include/esp_common/include",
+          "sourcePrefix": "esp_common/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/esp_hw_support/include",
+          "sourcePrefix": "esp_hw_support/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/esp_timer/include",
+          "sourcePrefix": "esp_timer/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/esp_system/include",
+          "sourcePrefix": "esp_system/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/esp_wifi/include",
+          "sourcePrefix": "esp_wifi/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/log/include",
+          "sourcePrefix": "log/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/nvs_flash/include",
+          "sourcePrefix": "nvs_flash/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/esp_driver_gpio/include",
+          "sourcePrefix": "esp_driver_gpio/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/esp_driver_ledc/include",
+          "sourcePrefix": "esp_driver_ledc/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/esp_driver_i2c/include",
+          "sourcePrefix": "esp_driver_i2c/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/esp_driver_spi/include",
+          "sourcePrefix": "esp_driver_spi/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/esp_driver_uart/include",
+          "sourcePrefix": "esp_driver_uart/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/hal/include",
+          "sourcePrefix": "hal/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        },
+        {
+          "path": "include/soc/include",
+          "sourcePrefix": "soc/include",
+          "library": "ESP-IDF",
+          "requiresInclude": true
+        }
+      ]
+    }
+  ]
+}

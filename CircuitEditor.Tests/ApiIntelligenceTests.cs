@@ -40,6 +40,19 @@ public sealed class ApiIntelligenceTests
     }
 
     [Fact]
+    public void Esp32MembersAreAvailableOnlyForTheCorrectBoard()
+    {
+        Assert.Contains(Search("WiFi.be", BoardKind.Esp32), item =>
+            item.Entry.Owner == "WiFiSTAClass" && item.Entry.Name == "begin");
+        Assert.DoesNotContain(Search("WiFi", BoardKind.Uno), item => item.Entry.Name == "WiFi");
+        const string text = "void setup() { ledcAttach(2, 5000, 8); } void loop() {}";
+        Assert.Contains(SketchStructure.Check(text, BoardKind.Uno, intelligence),
+            item => item.Code == "CODE_API_BOARD");
+        Assert.DoesNotContain(SketchStructure.Check(text, BoardKind.Esp32, intelligence),
+            item => item.Code == "CODE_API_BOARD");
+    }
+
+    [Fact]
     public void FormatterAndDelimiterChecksPreserveMultilineLiterals()
     {
         const string source = "void setup() {\n auto value = R\"(line1\n    line2)\";\n}\nvoid loop() {}";

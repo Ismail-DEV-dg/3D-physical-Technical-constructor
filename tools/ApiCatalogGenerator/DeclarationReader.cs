@@ -73,9 +73,9 @@ internal sealed class DeclarationReader(PackageInput package, TranslationInput i
             ApiEntryKind.Variable or ApiEntryKind.Constant => type.Length > 0 ? type + " " + name : name,
             _ => name
         };
-        var include = header.Root.PublicHeaders?.Count == 1
+        var include = header.Root.IncludeAs ?? (header.Root.PublicHeaders?.Count == 1
             ? header.Root.PublicHeaders[0]
-            : header.Relative;
+            : header.Relative);
         entries.Add(new(
             $"{package.PackageId}:{urlPath}:{mapped}:{owner}:{name}", name, mapped.Value, [input.Board], owner,
             include, header.Root.Library, declaration, overload is null ? null : [overload],
