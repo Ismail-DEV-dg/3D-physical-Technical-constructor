@@ -14,6 +14,8 @@
    </Grid>
    <Button Content="Экспорт .ino" Command="{Binding ExportCommand}" Padding="9,7" Margin="0,0,6,4" ToolTip="Экспортировать скетч в одноимённую папку"/>
    <Button Content="Поиск" Command="{Binding FindCommand}" Padding="9,7" Margin="0,0,6,4" ToolTip="Найти текст в скетче"/>
+   <CheckBox Content="Автоподсказки" IsChecked="{Binding AutomaticCompletion}" VerticalAlignment="Center" Margin="8,0,0,4"
+     ToolTip="Открывать подсказки при вводе. Ctrl+Space доступно всегда." />
   </WrapPanel>
   </Border>
   <TextBlock Grid.Row="1" Text="{Binding OperationMessage}" Margin="12,4" TextWrapping="Wrap" Foreground="{DynamicResource AccentBrush}"/>

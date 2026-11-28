@@ -21,10 +21,11 @@ public sealed partial class CodeViewModel : WorkspaceViewModel, IDisposable
     private SketchDocument observed=new();
     public CodeViewModel(ProjectViewModel? project=null,ICodeCompletionRepository? completion=null,
         ICodeTemplateRepository? templates=null,IThemeService? themes=null,ISketchRepository? sketches=null,IDialogService? dialogs=null,
-        ICodeAnalysisService? analysisService=null,IClipboardService? clipboard=null)
+        ICodeAnalysisService? analysisService=null,IClipboardService? clipboard=null,IApiIntelligence? intelligence=null)
         :base(WorkspaceKind.Code,"Код","05","Arduino / ESP32","Редактор скетчей Arduino с учебным запуском GPIO.")
     {
         this.project=project;this.themes=themes;this.sketches=sketches;this.dialogs=dialogs;
+        Intelligence=intelligence;
         Output=new(clipboard);
         this.analysisService=analysisService;ProblemsPanel.NavigateRequested+=NavigateToProblem;
         observed=Sketch;
@@ -36,6 +37,8 @@ public sealed partial class CodeViewModel : WorkspaceViewModel, IDisposable
     public SketchDocument Sketch=>project?.Model.Sketch??detached;
     public OutputViewModel Output {get;}
     public CodeProblemsViewModel ProblemsPanel {get;}=new();
+    internal IApiIntelligence? Intelligence { get; }
+    [ObservableProperty] private bool automaticCompletion = true;
     public Task AnalysisTask {get;private set;}=Task.CompletedTask;
     public void RequestAnalysis()=>ScheduleAnalysis();
     [ObservableProperty] private bool isAnalyzing;

@@ -61,6 +61,8 @@ public static class ShortcutCatalog
         Code("CodeFindNext",Key.F3,0,"F3","Найти следующее совпадение");
         Code("CodeFindPrevious",Key.F3,Shift,"Shift+F3","Найти предыдущее совпадение");
         Code("CodeCompletion",Key.Space,Ctrl,"Ctrl+Space","Вызвать подсказки",true);
+        Code("CodeSignatureHelp",Key.Space,Ctrl|Shift,"Ctrl+Shift+Space","Показать параметры вызова",true);
+        Code("CodeFormat",Key.T,Ctrl,"Ctrl+T","Выровнять отступы скетча",true);
         Code("CodeDuplicateLine",Key.D,Ctrl,"Ctrl+D","Дублировать строку или выделенный блок строк",true);
         Code("CodeMoveLineUp",Key.Up,Alt,"Alt+↑","Переместить строки вверх",true);
         Code("CodeMoveLineDown",Key.Down,Alt,"Alt+↓","Переместить строки вниз",true);

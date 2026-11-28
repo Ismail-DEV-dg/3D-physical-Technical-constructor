@@ -20,6 +20,7 @@
 - `Core/Electronics/` — `IDcSolver` / `DcSolver` рассчитывает поддерживаемые статические цепи. `ProjectAnalysisViewModel` связывает ERC и DC с нижней панелью.
 - `Core/History/` — `IEditCommand`, `ProjectEditCommand`, `ProjectSnapshot`, `CommandHistory` (200 действий). `ProjectViewModel` управляет жестами и Undo/Redo схемы. У скетча своя история AvalonEdit.
 - `Core/Code/` содержит анализ скетча, шаблоны и `SketchEntryPoints`. `CodeViewModel` управляет документом, `ICodeAnalysisService` запускает фоновый анализ. Команды редактора работают с текстом AvalonEdit, переназначения хранит `IShortcutSettingsRepository`.
+- `ApiIntelligence` лениво индексирует версионные пакеты через `IApiCatalogRepository`. `App/Interaction` связывает автодополнение, карточки, сигнатуры и сниппеты с AvalonEdit. `tools/ApiCatalogGenerator` извлекает объявления отдельно от приложения.
 - `Core/Repositories/` содержит `IProjectRepository`, `IComponentLibraryRepository`, `IFootprintRepository`, `IBreadboardRepository`, `IElectricalLibraryRepository`, репозитории шаблонов, дополнения, справки и экспорта. `ProjectSessionViewModel` координирует сохранение, открытие и восстановление через репозиторий проекта и `IDialogService`.
 - `Simulation/Timing` и `Simulation/Engine` — `ISimulationClock`, `ISimulationEngine` и `ISimulationSessionFactory`. Сценарии и модели загружают `IScenarioRepository` и `ISimulationModelRepository`. `Simulation/Sketches` выполняет учебные скетчи через GPIO и виртуальные часы. `SketchDisplayParser` привязывает объекты дисплеев к экземплярам, `SketchDisplayOutput` разделяет их состояние. `SimulationViewModel` получает кадры через `ISimulationPlayback`.
 - `Core/Chips` — определения DIP, `IChipEvaluator`, таблицы и графы. `IChipRepository` и `IChipTemplateRepository` обслуживают пользовательскую библиотеку и JSON-шаблоны. `ChipBehavior` в Simulation добавляет драйверы через DC, испытательный стенд использует отдельные часы.
@@ -93,6 +94,8 @@ dotnet run --project CircuitEditor.App
 - Режим 3D использует те же физические размещения и привязки, что и «Макет». Геометрия, сборка мешей и камера находятся отдельно от 2D-отрисовки.
 
 ## Текущий статус
+
+- Редактор Uno/Nano связывает пакеты API с AvalonEdit. Есть поиск по префиксу и инициалам, карточка, режимы директив и заголовков, подсказки параметров, наведение, сниппеты, Ctrl+T, подсветка парных скобок и структурные проверки. В справке появилось 261 название статьи Arduino со ссылкой в пакете и раздел «Источники API». Release: 0 ошибок и предупреждений, 595/595 тестов, в том числе отрисовка списка с реальным пакетом AVR.
 
 - Генератор `tools/ApiCatalogGenerator` получает флаги Uno и Nano из Arduino CLI, сверяет SHA-256 архивов и читает объявления libclang. Семь gzip-пакетов содержат 2 591 запись ядра AVR, avr-libc и библиотек. Два запуска дали побайтово одинаковые пакеты. Release: 0 ошибок и предупреждений, 591/591 тест. [Пакеты и ограничения покрытия](docs/api-catalog-coverage.md#пакеты-uno-и-nano).
 

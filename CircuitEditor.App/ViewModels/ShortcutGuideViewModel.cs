@@ -28,9 +28,17 @@ public sealed partial class ShortcutGuideViewModel : ObservableObject
     [ObservableProperty] private ShortcutBinding? selected;
     public bool CanChange => Selected?.CanCustomize == true;
 
-    public IReadOnlyList<ShortcutBinding> Entries => settings.Bindings.Concat(FixedGestures)
-        .Where(entry => (entry.Keys + " " + entry.Description + " " + entry.Group)
-            .Contains(Search.Trim(), StringComparison.OrdinalIgnoreCase)).ToArray();
+    public IReadOnlyList<ShortcutBinding> Entries
+    {
+        get
+        {
+            var search = Search.Trim();
+            var entries = settings.Bindings.Concat(FixedGestures);
+            var exact = entries.Where(entry => entry.Keys.Equals(search, StringComparison.OrdinalIgnoreCase)).ToArray();
+            return exact.Length != 0 ? exact : entries.Where(entry => (entry.Keys + " " + entry.Description + " " + entry.Group)
+                .Contains(search, StringComparison.OrdinalIgnoreCase)).ToArray();
+        }
+    }
 
     partial void OnSearchChanged(string value) => OnPropertyChanged(nameof(Entries));
     partial void OnSelectedChanged(ShortcutBinding? value)

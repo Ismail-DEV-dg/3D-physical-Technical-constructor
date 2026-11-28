@@ -145,7 +145,7 @@ dotnet test CircuitEditor.sln -c Release
 - [Архитектура](docs/architecture.md), [UML](docs/uml/README.md) и [фирменный стиль](docs/branding.md)
 - [Форматы .circ и .chip](docs/file-formats.md)
 - [Модель симуляции](docs/simulation-model.md) и [производительность](docs/stage-10-performance.md)
-- [Электрические расчёты](docs/stage5.md), [редактор кода](docs/stage6-code-editor.md) и [конструктор DIP](docs/stage-8-chips.md)
+- [Электрические расчёты](docs/stage5.md), [редактор скетчей](docs/code-editor.md) и [конструктор DIP](docs/stage-8-chips.md)
 - [Сценарий защиты и вопросы комиссии](docs/defense.md)
 - [Подготовка архива](RELEASE.md), [описание релиза v1.0](docs/release-notes.md) и [итоговый аудит](docs/stage-10-audit.md)
 

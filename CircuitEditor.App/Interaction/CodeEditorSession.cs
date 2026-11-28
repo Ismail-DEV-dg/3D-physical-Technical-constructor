@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
 using CircuitEditor.App.ViewModels;
+using CircuitEditor.Core.Code;
 using ICSharpCode.AvalonEdit;
 using ICSharpCode.AvalonEdit.Indentation.CSharp;
 using ICSharpCode.AvalonEdit.Document;
@@ -15,6 +16,8 @@ internal sealed class CodeEditorSession : IDisposable
     private readonly EditorFoldingController folding;
     private readonly EditorTypingController typing;
     private readonly EditorCompletionController completion;
+    private readonly EditorIntelligenceHints hints;
+    private readonly EditorBracketRenderer brackets;
     private readonly EditorSearchController search;
     private readonly EditorLineCommands lines;
     private bool syncing;
@@ -26,8 +29,10 @@ internal sealed class CodeEditorSession : IDisposable
         editor.Options.IndentationSize=IndentationSize;editor.Options.ConvertTabsToSpaces=true;
         editor.Options.HighlightCurrentLine=true;
         editor.TextArea.IndentationStrategy=new CSharpIndentationStrategy(editor.Options);
-        folding=new(editor);typing=new(editor,model);completion=new(editor,model);search=new(editor,model);lines=new(editor,model);
-        EditorHighlighting.Apply(editor);editor.CaretOffset=Math.Min(state.CaretOffset,editor.Document.TextLength);
+        folding=new(editor);completion=new(editor,model);typing=new(editor,model);search=new(editor,model);lines=new(editor,model);
+        hints=new(editor,model,completion);
+        brackets=new(editor);
+        EditorHighlighting.Apply(editor,model.Intelligence,model.Board);editor.CaretOffset=Math.Min(state.CaretOffset,editor.Document.TextLength);
         editor.TextChanged+=TextChanged;editor.TextArea.Caret.PositionChanged+=CaretChanged;editor.PreviewMouseWheel+=Wheel;
         model.PropertyChanged+=ModelChanged;model.EditorActionRequested+=ActionRequested;
         undo=editor.Document.UndoStack;undo.PropertyChanged+=UndoChanged;editor.InputBindings.Add(redoBinding);
@@ -47,7 +52,8 @@ internal sealed class CodeEditorSession : IDisposable
             try{using(editor.Document.RunUpdate())editor.Document.Replace(0,editor.Document.TextLength,model.Text);}
             finally{syncing=false;}
         }
-        if(e.PropertyName==nameof(model.ThemeVersion))EditorHighlighting.Apply(editor);
+        if(e.PropertyName is nameof(model.ThemeVersion) or nameof(model.Board))
+        {completion.Dismiss();EditorHighlighting.Apply(editor,model.Intelligence,model.Board);}
         if(e.PropertyName==nameof(model.NavigationVersion))Navigate();
     }
     private void Navigate()
@@ -67,6 +73,8 @@ internal sealed class CodeEditorSession : IDisposable
             case "Copy": editor.Copy(); break;
             case "Paste": editor.Paste(); break;
             case "Completion": completion.Open(true); break;
+            case "SignatureHelp": completion.Dismiss(); hints.ShowSignatureHelp(); break;
+            case "Format": FormatSketch(); break;
             case "DuplicateLine": completion.Dismiss(); lines.Duplicate(); break;
             case "MoveLineUp": completion.Dismiss(); lines.Move(-1); break;
             case "MoveLineDown": completion.Dismiss(); lines.Move(1); break;
@@ -75,6 +83,19 @@ internal sealed class CodeEditorSession : IDisposable
             case "FocusEditor": completion.Dismiss(); search.Handle(action); break;
             default: search.Handle(action); break;
         }
+    }
+    private void FormatSketch()
+    {
+        completion.Dismiss();
+        var formatted = SketchLayout.Format(editor.Text, IndentationSize);
+        if (formatted == editor.Text || formatted.Length > SketchDocument.MaximumTextLength)
+            return;
+        var line = editor.TextArea.Caret.Line;
+        var column = editor.TextArea.Caret.Column;
+        using (editor.Document.RunUpdate())
+            editor.Document.Replace(0, editor.Document.TextLength, formatted);
+        var target = editor.Document.GetLineByNumber(Math.Min(line, editor.Document.LineCount));
+        editor.CaretOffset = target.Offset + Math.Min(column - 1, target.Length);
     }
     private void UndoChanged(object? sender,PropertyChangedEventArgs e){model.CanUndo=editor.CanUndo;model.CanRedo=editor.CanRedo;}
     private void Wheel(object sender,MouseWheelEventArgs e)
@@ -87,6 +108,6 @@ internal sealed class CodeEditorSession : IDisposable
         model.PropertyChanged-=ModelChanged;model.EditorActionRequested-=ActionRequested;
         undo.PropertyChanged-=UndoChanged;editor.InputBindings.Remove(redoBinding);
         editor.TextChanged-=TextChanged;editor.TextArea.Caret.PositionChanged-=CaretChanged;editor.PreviewMouseWheel-=Wheel;
-        folding.Dispose();typing.Dispose();completion.Dispose();
+        folding.Dispose();typing.Dispose();brackets.Dispose();hints.Dispose();completion.Dispose();
     }
 }

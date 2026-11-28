@@ -73,6 +73,8 @@ public static class Program
         registrations.AddSingleton<CircuitEditor.Core.Documents.IProjectMigration, CircuitEditor.Infrastructure.Documents.ProjectMigrationV3ToV4>();
         registrations.AddSingleton<ISketchRepository, FileSketchRepository>();
         registrations.AddSingleton<ICodeCompletionRepository, JsonCodeCompletionRepository>();
+        registrations.AddSingleton<IApiCatalogRepository, EmbeddedApiCatalogRepository>();
+        registrations.AddSingleton<CircuitEditor.Core.Code.IApiIntelligence, CircuitEditor.Core.Code.ApiIntelligence>();
         registrations.AddSingleton<ICodeTemplateRepository, JsonCodeTemplateRepository>();
         registrations.AddSingleton<CircuitEditor.Core.Code.ICodeAnalyzer, CircuitEditor.Core.Code.ArduinoCodeAnalyzer>();
         registrations.AddSingleton<ICodeAnalysisService, CodeAnalysisService>();

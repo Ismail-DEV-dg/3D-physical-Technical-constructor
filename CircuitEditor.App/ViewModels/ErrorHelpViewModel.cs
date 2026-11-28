@@ -10,16 +10,21 @@ public sealed partial class ErrorHelpViewModel : ObservableObject
     private readonly IErrorDocumentationService documentation;
     private readonly IClipboardService clipboard;
     private readonly Func<string>? readLicense;
+    private readonly Func<string>? readApiSources;
+    private readonly GuideLibrary library;
     private DiagnosticArticle? previousError;
     private string section = "home";
 
     public ErrorHelpViewModel(IErrorDocumentationService documentation, IClipboardService clipboard,
-        GuideLibrary? library = null, string? libraryError = null, Func<string>? readLicense = null)
+        GuideLibrary? library = null, string? libraryError = null, Func<string>? readLicense = null,
+        Func<string>? readApiSources = null)
     {
         this.documentation = documentation;
         this.clipboard = clipboard;
         this.readLicense = readLicense;
-        Guide = new(library ?? new(), clipboard);
+        this.readApiSources = readApiSources;
+        this.library = library ?? new();
+        Guide = new(this.library, clipboard);
         LibraryError = libraryError ?? "";
     }
 
@@ -90,7 +95,10 @@ public sealed partial class ErrorHelpViewModel : ObservableObject
         OnPropertyChanged(nameof(IsAbout));
         OnPropertyChanged(nameof(Heading));
         if (IsErrors) { Search = ""; Selected = Articles.FirstOrDefault(); }
-        if (name == "about") Guide.Open("application", "about");
+        if (name == "about" && readApiSources is not null)
+            Guide.Open([.. library.Chapters("application"),
+                new("api-sources", "Источники API", readApiSources())], "about");
+        else if (name == "about") Guide.Open("application", "about");
         else if (name == "license")
             Guide.Open([new("version", "Версия и зависимости", AboutInformation.Describe()),
                 new("license", "Лицензия MIT", readLicense?.Invoke() ?? "Текст лицензии недоступен.")]);

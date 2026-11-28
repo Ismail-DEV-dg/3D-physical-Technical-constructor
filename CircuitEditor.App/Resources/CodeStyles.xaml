@@ -1,7 +1,80 @@
 <ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+ <Style x:Key="CodeCompletionListItem" TargetType="ListBoxItem">
+  <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+  <Setter Property="Foreground" Value="{DynamicResource TextBrush}"/>
+  <Setter Property="Template">
+   <Setter.Value>
+    <ControlTemplate TargetType="ListBoxItem">
+     <Border x:Name="Row" Padding="6,3" Margin="1,0" BorderThickness="1" BorderBrush="Transparent" CornerRadius="4">
+      <ContentPresenter />
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Row" Property="Background" Value="{DynamicResource HoverBrush}"/></Trigger>
+      <Trigger Property="IsSelected" Value="True">
+       <Setter TargetName="Row" Property="Background" Value="{DynamicResource RaisedBrush}"/>
+       <Setter TargetName="Row" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/>
+      </Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value>
+  </Setter>
+ </Style>
+ <DataTemplate x:Key="CodeCompletionRow">
+  <Grid Margin="2,2">
+   <Grid.ColumnDefinitions>
+    <ColumnDefinition Width="24"/><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/>
+   </Grid.ColumnDefinitions>
+   <TextBlock Text="{Binding Badge}" Foreground="{DynamicResource AccentBrush}" FontFamily="{DynamicResource MonoFont}"/>
+   <TextBlock Grid.Column="1" Text="{Binding Text}" TextTrimming="CharacterEllipsis" FontFamily="{DynamicResource MonoFont}" Margin="0,0,8,0"/>
+   <TextBlock Grid.Column="2" Text="{Binding State}" Foreground="{DynamicResource MutedBrush}" FontSize="10" VerticalAlignment="Center"/>
+  </Grid>
+ </DataTemplate>
+ <DataTemplate x:Key="CodeApiCard">
+  <StackPanel Margin="8,5,9,8">
+   <TextBlock Text="{Binding Signature}" FontFamily="{DynamicResource MonoFont}" FontWeight="SemiBold"
+     TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}"/>
+   <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Foreground="{DynamicResource TextBrush}" Margin="0,5,0,0"/>
+   <TextBlock Text="{Binding Parameters}" FontFamily="{DynamicResource MonoFont}" TextWrapping="Wrap"
+     Foreground="{DynamicResource MutedBrush}" Margin="0,5,0,0"/>
+   <TextBlock Text="{Binding ReturnType, StringFormat=Результат · {0}}" Foreground="{DynamicResource MutedBrush}">
+    <TextBlock.Style>
+     <Style TargetType="TextBlock">
+      <Style.Triggers>
+       <DataTrigger Binding="{Binding ReturnType}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+       <DataTrigger Binding="{Binding ReturnType}" Value=""><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+      </Style.Triggers>
+     </Style>
+    </TextBlock.Style>
+   </TextBlock>
+   <TextBlock Text="{Binding Boards}" Foreground="{DynamicResource MutedBrush}" Margin="0,5,0,0" TextWrapping="Wrap"/>
+   <TextBlock Text="{Binding Source}" Foreground="{DynamicResource MutedBrush}" FontSize="11" TextWrapping="Wrap"/>
+   <TextBlock Text="{Binding Availability}" Foreground="{DynamicResource AccentBrush}" Margin="0,4,0,0" TextWrapping="Wrap"/>
+   <TextBlock Margin="0,5,0,0">
+    <Hyperlink Command="{Binding OpenDocumentation}" Foreground="{DynamicResource AccentBrush}">Источник объявления</Hyperlink>
+    <TextBlock.Style>
+     <Style TargetType="TextBlock">
+      <Style.Triggers>
+       <DataTrigger Binding="{Binding Url}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+      </Style.Triggers>
+     </Style>
+    </TextBlock.Style>
+   </TextBlock>
+  </StackPanel>
+ </DataTemplate>
  <ControlTemplate x:Key="CodeCompletionWindowTemplate" TargetType="Window">
-  <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="6" Padding="4">
-   <ContentPresenter/>
+  <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1" CornerRadius="8" Padding="5">
+   <Grid>
+    <Grid.ColumnDefinitions><ColumnDefinition Width="265"/><ColumnDefinition Width="305"/></Grid.ColumnDefinitions>
+    <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+    <ContentPresenter Grid.Column="0" MinHeight="55" MaxHeight="243"/>
+    <Border Grid.Column="1" Grid.RowSpan="2" BorderBrush="{DynamicResource SubtleLineBrush}" BorderThickness="1,0,0,0">
+     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+      <ContentControl Content="{Binding Documentation}" ContentTemplate="{StaticResource CodeApiCard}" />
+     </ScrollViewer>
+    </Border>
+    <ComboBox Grid.Row="1" ItemsSource="{Binding Filters}" SelectedItem="{Binding Selected}"
+      DisplayMemberPath="Label" AutomationProperties.Name="Фильтр подсказок" Margin="0,4,5,0" />
+   </Grid>
   </Border>
  </ControlTemplate>
 </ResourceDictionary>

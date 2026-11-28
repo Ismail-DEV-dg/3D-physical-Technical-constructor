@@ -25,7 +25,8 @@ internal static class CodeWorkspacePresentationChecks
         e.Wire(board,"D2",button,"1");e.Wire(button,"2",board,"GND");e.Project.Refresh();
         var templates=new JsonCodeTemplateRepository();var api=new JsonCodeCompletionRepository();var themes=new ThemeService(new WpfThemeResources(resources));
         var worker=new CodeAnalysisService(new ArduinoCodeAnalyzer(api,templates),new Core.Netlist.NetlistBuilder(new JsonElectricalLibraryRepository()));
-        using var code=new CodeViewModel(e.Project,api,templates,themes,analysisService:worker);
+        var intelligence = new ApiIntelligence(new EmbeddedApiCatalogRepository());
+        using var code=new CodeViewModel(e.Project,api,templates,themes,analysisService:worker,intelligence:intelligence);
         var nav=new NavigationService(e.Environment.Mockup,e.Environment.Schematic,new ChipViewModel(),code);
         using var main=new MainViewModel(nav,themes,new TestWindowService(),e.Environment.Session);
         var window=new CircuitEditor.App.MainWindow {DataContext=main,Left=-10000,Top=-10000,ShowInTaskbar=false};
@@ -53,6 +54,8 @@ internal static class CodeWorkspacePresentationChecks
             {
                 completion.Open(true);Assert.NotNull(completion.Popup);
                 Assert.Contains(completion.Popup!.CompletionList.CompletionData,d=>d.Text=="pinMode");
+                Assert.NotNull(completion.Popup.CompletionList.SelectedItem);
+                Assert.Contains("uint8_t", ((EditorCompletionData)completion.Popup.CompletionList.SelectedItem).Card.Signature);
                 completion.Popup.UpdateLayout();Save(completion.Popup,"CIRCUIT_EDITOR_COMPLETION_REVIEW");completion.Dismiss();
             }
             code.Text=original;window.UpdateLayout();

@@ -112,6 +112,7 @@
 | Источник | Версия | Лицензия исходных заголовков |
 |---|---|---|
 | [Arduino AVR Boards](https://github.com/arduino/ArduinoCore-avr/tree/1.8.8) | 1.8.8 | LGPL-2.1-or-later и лицензии отдельных файлов |
+| [Arduino Language Reference](https://github.com/arduino/reference-en/tree/b367b025a1eba4c78ec9ebe0f5766349f6d11c1c) | `b367b025` | [CC BY-SA 3.0](https://github.com/arduino/reference-en/blob/b367b025a1eba4c78ec9ebe0f5766349f6d11c1c/LICENSE.md). Сохранены названия, разделы и ссылки на статьи. Описания на русском написаны для Circuit Editor. |
 | [avr-libc](https://github.com/avrdudes/avr-libc/tree/avr-libc-2_0_0-release) | 2.0.0 из AVR GCC 7.3.0-atmel3.6.1-arduino7 | BSD-подобные лицензии отдельных файлов |
 | [Servo](https://github.com/arduino-libraries/Servo/tree/1.3.0), [Stepper](https://github.com/arduino-libraries/Stepper/tree/1.1.3) | 1.3.0, 1.1.3 | LGPL-2.1-or-later |
 | [LiquidCrystal](https://github.com/arduino-libraries/LiquidCrystal/tree/1.0.7) | 1.0.7 | В поставляемом заголовке лицензия не указана |
