@@ -1,0 +1,267 @@
+{
+  "sketch": {
+    "text": "#include <Wire.h>\n#include <Adafruit_GFX.h>\n#include <Adafruit_SSD1306.h>\n#include <DHT.h>\n\nDHT sensor(4, DHT22);\nAdafruit_SSD1306 oled(128, 64, &Wire, -1);\n\nvoid setup() {\n  Serial.begin(115200);\n  sensor.begin();\n  Wire.begin(21, 22);\n  if (!oled.begin(SSD1306_SWITCHCAPVCC, 0x3C, true, false)) {\n    return;\n  }\n  oled.setTextSize(1);\n  oled.setTextColor(SSD1306_WHITE);\n}\n\nvoid loop() {\n  const int temperature = sensor.readTemperature();\n  const int humidity = sensor.readHumidity();\n\n  oled.clearDisplay();\n  oled.setCursor(0, 0);\n  oled.print(\"WEATHER STATION\");\n  oled.setCursor(0, 16);\n  oled.print(\"Temp: \");\n  oled.print(temperature);\n  oled.print(\" C\");\n  oled.setCursor(0, 32);\n  oled.print(\"Humidity: \");\n  oled.print(humidity);\n  oled.print(\" %\");\n  oled.display();\n\n  Serial.println(\"Temperature (C)\");\n  Serial.println(temperature);\n  Serial.println(\"Humidity (%)\");\n  Serial.println(humidity);\n  delay(2000);\n}\n",
+    "board": "Esp32",
+    "name": "ESP32_Weather_Station",
+    "controllerComponentId": "869a1e25-b4a3-4301-9a6d-5788d5b4ad84",
+    "isValid": true
+  },
+  "simulationSetup": {
+    "scenario": null,
+    "instruments": {}
+  },
+  "schemaVersion": 4,
+  "libraryVersion": "1",
+  "components": [
+    {
+      "id": "869a1e25-b4a3-4301-9a6d-5788d5b4ad84",
+      "definitionId": "esp32-devkit",
+      "footprintId": "esp32-doit-v1-30",
+      "reference": "U1",
+      "value": "ESP32-WROOM"
+    },
+    {
+      "id": "a4a60438-82ae-4fbd-8afc-880fbf19e8b8",
+      "definitionId": "dht22",
+      "footprintId": "dht22-sip4",
+      "reference": "S1",
+      "value": "DHT22",
+      "inputs": {
+        "values": {
+          "Temperature": 25,
+          "Humidity": 50
+        }
+      }
+    },
+    {
+      "id": "cefc7bbd-f078-478b-837b-26289b4f4c90",
+      "definitionId": "resistor",
+      "footprintId": "resistor-axial",
+      "reference": "R1",
+      "value": "10 kΩ"
+    },
+    {
+      "id": "20000000-0000-4a11-8000-00000000000b",
+      "definitionId": "oled-ssd1306",
+      "footprintId": "oled-096-i2c-27x27",
+      "reference": "OLED1",
+      "value": "128 × 64 I2C",
+      "i2cAddress": "0x3C"
+    }
+  ],
+  "embeddedChips": [],
+  "counters": {
+    "U": 1,
+    "S": 1,
+    "R": 1,
+    "OLED": 1
+  },
+  "mockup": {
+    "869a1e25-b4a3-4301-9a6d-5788d5b4ad84": {
+      "x": 8,
+      "y": 10,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "a4a60438-82ae-4fbd-8afc-880fbf19e8b8": {
+      "x": 65,
+      "y": 14,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "cefc7bbd-f078-478b-837b-26289b4f4c90": {
+      "x": 59,
+      "y": 32,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "20000000-0000-4a11-8000-00000000000b": {
+      "x": 70,
+      "y": 72,
+      "rotation": 0,
+      "spanHoles": 0
+    }
+  },
+  "schematic": {
+    "869a1e25-b4a3-4301-9a6d-5788d5b4ad84": {
+      "x": 32,
+      "y": 50,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "a4a60438-82ae-4fbd-8afc-880fbf19e8b8": {
+      "x": 260,
+      "y": 70,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "cefc7bbd-f078-478b-837b-26289b4f4c90": {
+      "x": 236,
+      "y": 160,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "20000000-0000-4a11-8000-00000000000b": {
+      "x": 290,
+      "y": 270,
+      "rotation": 0,
+      "spanHoles": 0
+    }
+  },
+  "breadboards": [
+    {
+      "id": "20000000-0000-4a11-8000-000000000100",
+      "definitionId": "breadboard-half-400",
+      "x": 114,
+      "y": 14,
+      "rotation": 0
+    }
+  ],
+  "bindings": [],
+  "wires": [
+    {
+      "id": "00000001-1020-4300-8000-000000000001",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "869a1e25-b4a3-4301-9a6d-5788d5b4ad84",
+        "terminalId": "16"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "a4a60438-82ae-4fbd-8afc-880fbf19e8b8",
+        "terminalId": "1"
+      },
+      "color": "#FF3B5C",
+      "controlPoints": []
+    },
+    {
+      "id": "00000002-1020-4300-8000-000000000001",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "869a1e25-b4a3-4301-9a6d-5788d5b4ad84",
+        "terminalId": "14"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "a4a60438-82ae-4fbd-8afc-880fbf19e8b8",
+        "terminalId": "4"
+      },
+      "color": "#202530",
+      "controlPoints": []
+    },
+    {
+      "id": "00000003-1020-4300-8000-000000000001",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "869a1e25-b4a3-4301-9a6d-5788d5b4ad84",
+        "terminalId": "20"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "a4a60438-82ae-4fbd-8afc-880fbf19e8b8",
+        "terminalId": "2"
+      },
+      "color": "#307EFF",
+      "controlPoints": []
+    },
+    {
+      "id": "00000004-1020-4300-8000-000000000001",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "869a1e25-b4a3-4301-9a6d-5788d5b4ad84",
+        "terminalId": "16"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "cefc7bbd-f078-478b-837b-26289b4f4c90",
+        "terminalId": "lead-1"
+      },
+      "color": "#307EFF",
+      "controlPoints": []
+    },
+    {
+      "id": "00000005-1020-4300-8000-000000000001",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "cefc7bbd-f078-478b-837b-26289b4f4c90",
+        "terminalId": "lead-2"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "a4a60438-82ae-4fbd-8afc-880fbf19e8b8",
+        "terminalId": "2"
+      },
+      "color": "#307EFF",
+      "controlPoints": []
+    },
+    {
+      "id": "20000000-0000-4a11-8000-00000000000c",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "869a1e25-b4a3-4301-9a6d-5788d5b4ad84",
+        "terminalId": "14"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "20000000-0000-4a11-8000-00000000000b",
+        "terminalId": "1"
+      },
+      "color": "#202530",
+      "controlPoints": []
+    },
+    {
+      "id": "20000000-0000-4a11-8000-00000000000d",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "869a1e25-b4a3-4301-9a6d-5788d5b4ad84",
+        "terminalId": "16"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "20000000-0000-4a11-8000-00000000000b",
+        "terminalId": "2"
+      },
+      "color": "#FF3B5C",
+      "controlPoints": []
+    },
+    {
+      "id": "20000000-0000-4a11-8000-00000000000e",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "869a1e25-b4a3-4301-9a6d-5788d5b4ad84",
+        "terminalId": "29"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "20000000-0000-4a11-8000-00000000000b",
+        "terminalId": "3"
+      },
+      "color": "#FFD633",
+      "controlPoints": []
+    },
+    {
+      "id": "20000000-0000-4a11-8000-00000000000f",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "869a1e25-b4a3-4301-9a6d-5788d5b4ad84",
+        "terminalId": "26"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "20000000-0000-4a11-8000-00000000000b",
+        "terminalId": "4"
+      },
+      "color": "#307EFF",
+      "controlPoints": []
+    }
+  ],
+  "view": {
+    "active": "Mockup",
+    "mockupZoom": 1,
+    "mockupX": 30,
+    "mockupY": 30,
+    "schematicZoom": 0.9,
+    "schematicX": 40,
+    "schematicY": 40
+  }
+}

@@ -36,8 +36,10 @@ public sealed class ProjectSampleTests
         var project = ProjectDocumentResolver.Resolve(document, env.Project.Library, env.Project.StandardFootprints,
             new JsonBreadboardRepository().Load().Value!, new ComponentInsertionService(), families.Load().Value);
         var library = new JsonElectricalLibraryRepository();
+        if (file is "uno-lcd-clock.circ" or "uno-pedestrian-crossing.circ" or "esp32-weather-station.circ")
+            AssertNoErcErrors(project, library, new NetlistBuilder(library));
         var factory = new SimulationSessionFactory(new NetlistBuilder(library), new DcSolver(library), new JsonSimulationModelRepository(),
-            new ScenarioRunner(new JsonScenarioRepository()), [new LedBehavior(), new I2cLcdBehavior(),
+            new ScenarioRunner(new JsonScenarioRepository()), [new LedBehavior(), new I2cLcdBehavior(), new OledBehavior(),
                 new Dht22Behavior(), new ButtonBehavior(), new ChipBehavior(families, new ChipEvaluator())],
             sketches: new SketchRunner(new JsonCodeTemplateRepository()));
         var session = factory.CreateForSketch(project, document.Sketch);
@@ -50,8 +52,17 @@ public sealed class ProjectSampleTests
         var leds = project.Circuit.Components.Where(part => part.Definition.Id == "led").ToArray();
         var buttons = project.Circuit.Components.Where(part => part.Definition.Id == "button").ToArray();
         HashSet<string> patterns = [];
+        List<string> trafficPhases = [];
         List<double> brightness = [];
-        while (session.State.Microseconds < 850_000)
+        List<string> displayFrames = [];
+        var display = project.Circuit.Components.FirstOrDefault(part => part.Definition.Id is "lcd1602-i2c" or "oled-ssd1306");
+        var limit = file switch
+        {
+            "uno-lcd-clock.circ" or "esp32-weather-station.circ" => 2_500_000,
+            "uno-pedestrian-crossing.circ" => 6_000_000,
+            _ => 850_000
+        };
+        while (session.State.Microseconds < limit)
         {
             var time = session.State.Microseconds;
             if (file == "uno-button.circ" && time == 100_000) Press(session, buttons[0], true);
@@ -59,11 +70,24 @@ public sealed class ProjectSampleTests
             if (file == "decoder.circ" && time == 100_000) Press(session, buttons[0], true);
             if (file == "shift-register.circ" && time == 10_000) Press(session, buttons[0], true);
             if (file == "shift-register.circ" && time == 110_000) Press(session, buttons[0], false);
+            if (file == "uno-pedestrian-crossing.circ" && time == 100_000) Press(session, buttons[0], true);
+            if (file == "esp32-weather-station.circ" && time == 500_000)
+            {
+                var sensor = project.Circuit.Components.Single(part => part.Definition.Id == "dht22");
+                Assert.True(session.SetInput(sensor.Id, ComponentInput.Temperature, 31));
+                Assert.True(session.SetInput(sensor.Id, ComponentInput.Humidity, 65));
+            }
             var frame = session.Step();
             Assert.False(frame.IsHalted, frame.Failure);
             Assert.DoesNotContain(frame.Diagnostics, diagnostic => diagnostic.IsError);
-            patterns.Add(string.Concat(leds.Select(led => frame.Components[led.Id].Intensity > 0 ? '1' : '0')));
+            var pattern = string.Concat(leds.Select(led => frame.Components[led.Id].Intensity > 0 ? '1' : '0'));
+            patterns.Add(pattern);
+            if (file == "uno-pedestrian-crossing.circ" && (trafficPhases.Count == 0 || trafficPhases[^1] != pattern))
+                trafficPhases.Add(pattern);
             if (file == "uno-pwm.circ") brightness.Add(frame.Components[leds[0].Id].Intensity);
+            if (display is not null && frame.Components[display.Id].Text is { } text
+                && (displayFrames.Count == 0 || displayFrames[^1] != text))
+                displayFrames.Add(text);
         }
         switch (file)
         {
@@ -94,6 +118,20 @@ public sealed class ProjectSampleTests
             case "shift-register.circ":
                 Assert.Contains("10000000", patterns);
                 break;
+            case "uno-lcd-clock.circ":
+                Assert.Equal(new[] { "23:59:58", "23:59:59", "00:00:00" },
+                    displayFrames.Where(text => text.Contains("HH:MM:SS"))
+                        .SelectMany(text => text.Split(' ', '\r', '\n')).Where(text => text.Length == 8 && char.IsDigit(text[0])));
+                break;
+            case "uno-pedestrian-crossing.circ":
+                Assert.Equal(new[] { "001", "010", "100", "110", "001" }, trafficPhases);
+                break;
+            case "esp32-weather-station.circ":
+                Assert.Contains(displayFrames, text => text.Contains("Temp: 25") && text.Contains("Humidity: 50"));
+                Assert.Contains(displayFrames, text => text.Contains("Temp: 31") && text.Contains("Humidity: 65"));
+                Assert.Contains(session.State.Serial, line => line.Text == "31");
+                Assert.Contains(session.State.Serial, line => line.Text == "65");
+                break;
             default: throw new InvalidOperationException("У примера отсутствует проверка результата.");
         }
     }
@@ -120,12 +158,7 @@ public sealed class ProjectSampleTests
             new JsonBreadboardRepository().Load().Value!, new ComponentInsertionService(), families.Load().Value);
         var library = new JsonElectricalLibraryRepository();
         var nets = new NetlistBuilder(library);
-        IErcRule[] rules = [new SupplyShortRule(), new SourceConflictRule(), new BatteryShortRule(),
-            new EspOvervoltageRule(), new DisconnectedSupplyRule(), new ChipSupplyRule(), new RequiredPinRule(),
-            new I2cAddressRule(), new LedResistorRule(), new LedShortRule(), new PinDirectionRule()];
-        var errors = new ErcService(library, rules).Check(project, nets.Build(project))
-            .Where(issue => issue.Severity == ErcSeverity.Error);
-        Assert.Empty(errors);
+        AssertNoErcErrors(project, library, nets);
 
         var factory = new SimulationSessionFactory(nets, new DcSolver(library), new JsonSimulationModelRepository(),
             new ScenarioRunner(new JsonScenarioRepository()), [new LedBehavior(), new I2cLcdBehavior(),
@@ -170,6 +203,16 @@ public sealed class ProjectSampleTests
                 Assert.True(patterns.Distinct().Count() >= 6);
                 break;
         }
+    }
+
+    private static void AssertNoErcErrors(CircuitProject project, JsonElectricalLibraryRepository library, NetlistBuilder nets)
+    {
+        IErcRule[] rules = [new SupplyShortRule(), new SourceConflictRule(), new BatteryShortRule(),
+            new EspOvervoltageRule(), new DisconnectedSupplyRule(), new ChipSupplyRule(), new RequiredPinRule(),
+            new I2cAddressRule(), new LedResistorRule(), new LedShortRule(), new PinDirectionRule()];
+        var errors = new ErcService(library, rules).Check(project, nets.Build(project))
+            .Where(issue => issue.Severity == ErcSeverity.Error);
+        Assert.Empty(errors);
     }
 
     private static void Press(SimulationSession session, Component button, bool pressed) =>

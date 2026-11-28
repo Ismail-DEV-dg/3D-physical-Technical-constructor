@@ -1,0 +1,374 @@
+{
+  "sketch": {
+    "text": "const int button = 2;\nconst int red = 13;\nconst int amber = 9;\nconst int green = 8;\nbool armed = true;\n\nvoid setup() {\n  pinMode(button, INPUT_PULLUP);\n  pinMode(red, OUTPUT);\n  pinMode(amber, OUTPUT);\n  pinMode(green, OUTPUT);\n  digitalWrite(green, HIGH);\n}\n\nvoid loop() {\n  if (digitalRead(button) == HIGH) {\n    armed = true;\n    delay(20);\n    return;\n  }\n  if (!armed) {\n    delay(20);\n    return;\n  }\n  armed = false;\n\n  digitalWrite(green, LOW);\n  digitalWrite(amber, HIGH);\n  delay(1000);\n\n  digitalWrite(amber, LOW);\n  digitalWrite(red, HIGH);\n  delay(3000);\n\n  digitalWrite(amber, HIGH);\n  delay(1000);\n\n  digitalWrite(red, LOW);\n  digitalWrite(amber, LOW);\n  digitalWrite(green, HIGH);\n}\n",
+    "board": "Uno",
+    "name": "Uno_Pedestrian_Crossing",
+    "controllerComponentId": "9814fb79-5e2e-46cf-bb8e-d2684943f198",
+    "isValid": true
+  },
+  "simulationSetup": {
+    "scenario": null,
+    "instruments": {}
+  },
+  "schemaVersion": 4,
+  "libraryVersion": "1",
+  "components": [
+    {
+      "id": "9814fb79-5e2e-46cf-bb8e-d2684943f198",
+      "definitionId": "arduino-uno",
+      "footprintId": "arduino-uno-r3",
+      "reference": "U1",
+      "value": "ATmega328P"
+    },
+    {
+      "id": "198672a4-d43a-45b5-a2ad-bca600f162e0",
+      "definitionId": "resistor",
+      "footprintId": "resistor-axial",
+      "reference": "R1",
+      "value": "1 kΩ"
+    },
+    {
+      "id": "938e75d0-e8ee-48dc-99d3-12285311216d",
+      "definitionId": "led",
+      "footprintId": "led-5mm",
+      "reference": "LED1",
+      "value": "Red LED",
+      "color": "#FF3B5C"
+    },
+    {
+      "id": "24253028-3355-4699-8660-112000000001",
+      "definitionId": "button",
+      "footprintId": "button-tactile-6mm",
+      "reference": "SW1",
+      "value": "Momentary NO",
+      "inputs": {
+        "values": {
+          "ButtonPressed": 0
+        }
+      }
+    },
+    {
+      "id": "20000000-0000-4a11-8000-000000000001",
+      "definitionId": "resistor",
+      "footprintId": "resistor-axial",
+      "reference": "R2",
+      "value": "1 kΩ"
+    },
+    {
+      "id": "20000000-0000-4a11-8000-000000000002",
+      "definitionId": "led",
+      "footprintId": "led-5mm",
+      "reference": "LED2",
+      "value": "Amber LED",
+      "color": "#FFB647"
+    },
+    {
+      "id": "20000000-0000-4a11-8000-000000000006",
+      "definitionId": "resistor",
+      "footprintId": "resistor-axial",
+      "reference": "R3",
+      "value": "1 kΩ"
+    },
+    {
+      "id": "20000000-0000-4a11-8000-000000000007",
+      "definitionId": "led",
+      "footprintId": "led-5mm",
+      "reference": "LED3",
+      "value": "Green LED",
+      "color": "#39FF88"
+    }
+  ],
+  "embeddedChips": [],
+  "counters": {
+    "U": 1,
+    "R": 3,
+    "LED": 3,
+    "SW": 1
+  },
+  "mockup": {
+    "9814fb79-5e2e-46cf-bb8e-d2684943f198": {
+      "x": 8,
+      "y": 10,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "198672a4-d43a-45b5-a2ad-bca600f162e0": {
+      "x": 108,
+      "y": 42,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "938e75d0-e8ee-48dc-99d3-12285311216d": {
+      "x": 141,
+      "y": 42,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "24253028-3355-4699-8660-112000000001": {
+      "x": 115,
+      "y": 10,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "20000000-0000-4a11-8000-000000000001": {
+      "x": 108,
+      "y": 69,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "20000000-0000-4a11-8000-000000000002": {
+      "x": 141,
+      "y": 69,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "20000000-0000-4a11-8000-000000000006": {
+      "x": 108,
+      "y": 96,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "20000000-0000-4a11-8000-000000000007": {
+      "x": 141,
+      "y": 96,
+      "rotation": 0,
+      "spanHoles": 0
+    }
+  },
+  "schematic": {
+    "9814fb79-5e2e-46cf-bb8e-d2684943f198": {
+      "x": 32,
+      "y": 50,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "198672a4-d43a-45b5-a2ad-bca600f162e0": {
+      "x": 200,
+      "y": 70,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "938e75d0-e8ee-48dc-99d3-12285311216d": {
+      "x": 200,
+      "y": 150,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "24253028-3355-4699-8660-112000000001": {
+      "x": 115,
+      "y": 270,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "20000000-0000-4a11-8000-000000000001": {
+      "x": 310,
+      "y": 70,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "20000000-0000-4a11-8000-000000000002": {
+      "x": 310,
+      "y": 150,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "20000000-0000-4a11-8000-000000000006": {
+      "x": 420,
+      "y": 70,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "20000000-0000-4a11-8000-000000000007": {
+      "x": 420,
+      "y": 150,
+      "rotation": 0,
+      "spanHoles": 0
+    }
+  },
+  "breadboards": [
+    {
+      "id": "20000000-0000-4a11-8000-000000000100",
+      "definitionId": "breadboard-half-400",
+      "x": 180,
+      "y": 14,
+      "rotation": 0
+    }
+  ],
+  "bindings": [],
+  "wires": [
+    {
+      "id": "00000001-1020-4300-8000-000000000001",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "9814fb79-5e2e-46cf-bb8e-d2684943f198",
+        "terminalId": "D13"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "198672a4-d43a-45b5-a2ad-bca600f162e0",
+        "terminalId": "lead-1"
+      },
+      "color": "#307EFF",
+      "controlPoints": []
+    },
+    {
+      "id": "00000002-1020-4300-8000-000000000001",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "198672a4-d43a-45b5-a2ad-bca600f162e0",
+        "terminalId": "lead-2"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "938e75d0-e8ee-48dc-99d3-12285311216d",
+        "terminalId": "anode"
+      },
+      "color": "#307EFF",
+      "controlPoints": []
+    },
+    {
+      "id": "00000003-1020-4300-8000-000000000001",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "938e75d0-e8ee-48dc-99d3-12285311216d",
+        "terminalId": "cathode"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "9814fb79-5e2e-46cf-bb8e-d2684943f198",
+        "terminalId": "GND"
+      },
+      "color": "#202530",
+      "controlPoints": []
+    },
+    {
+      "id": "24253028-3355-4699-8660-112000000002",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "9814fb79-5e2e-46cf-bb8e-d2684943f198",
+        "terminalId": "D2"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "24253028-3355-4699-8660-112000000001",
+        "terminalId": "1a"
+      },
+      "color": "#307EFF",
+      "controlPoints": []
+    },
+    {
+      "id": "24253028-3355-4699-8660-112000000003",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "24253028-3355-4699-8660-112000000001",
+        "terminalId": "2a"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "9814fb79-5e2e-46cf-bb8e-d2684943f198",
+        "terminalId": "GND"
+      },
+      "color": "#202530",
+      "controlPoints": []
+    },
+    {
+      "id": "20000000-0000-4a11-8000-000000000003",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "9814fb79-5e2e-46cf-bb8e-d2684943f198",
+        "terminalId": "D9"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "20000000-0000-4a11-8000-000000000001",
+        "terminalId": "lead-1"
+      },
+      "color": "#FFD633",
+      "controlPoints": []
+    },
+    {
+      "id": "20000000-0000-4a11-8000-000000000004",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "20000000-0000-4a11-8000-000000000001",
+        "terminalId": "lead-2"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "20000000-0000-4a11-8000-000000000002",
+        "terminalId": "anode"
+      },
+      "color": "#FFD633",
+      "controlPoints": []
+    },
+    {
+      "id": "20000000-0000-4a11-8000-000000000005",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "20000000-0000-4a11-8000-000000000002",
+        "terminalId": "cathode"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "9814fb79-5e2e-46cf-bb8e-d2684943f198",
+        "terminalId": "GND"
+      },
+      "color": "#202530",
+      "controlPoints": []
+    },
+    {
+      "id": "20000000-0000-4a11-8000-000000000008",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "9814fb79-5e2e-46cf-bb8e-d2684943f198",
+        "terminalId": "D8"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "20000000-0000-4a11-8000-000000000006",
+        "terminalId": "lead-1"
+      },
+      "color": "#39FF88",
+      "controlPoints": []
+    },
+    {
+      "id": "20000000-0000-4a11-8000-000000000009",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "20000000-0000-4a11-8000-000000000006",
+        "terminalId": "lead-2"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "20000000-0000-4a11-8000-000000000007",
+        "terminalId": "anode"
+      },
+      "color": "#39FF88",
+      "controlPoints": []
+    },
+    {
+      "id": "20000000-0000-4a11-8000-00000000000a",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "20000000-0000-4a11-8000-000000000007",
+        "terminalId": "cathode"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "9814fb79-5e2e-46cf-bb8e-d2684943f198",
+        "terminalId": "GND"
+      },
+      "color": "#202530",
+      "controlPoints": []
+    }
+  ],
+  "view": {
+    "active": "Mockup",
+    "mockupZoom": 1,
+    "mockupX": 30,
+    "mockupY": 30,
+    "schematicZoom": 0.9,
+    "schematicX": 40,
+    "schematicY": 40
+  }
+}

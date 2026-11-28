@@ -81,8 +81,14 @@ function Confirm-Payload([string]$Path) {
     foreach ($item in $required) {
         if (-not (Test-Path -LiteralPath (Join-Path $Path $item) -PathType Leaf)) { throw "В публикации нет $item." }
     }
-    if (@(Get-ChildItem -LiteralPath (Join-Path $Path 'Samples') -Filter '*.circ' -File).Count -ne 9) {
-        throw 'Ожидалось девять учебных проектов.'
+    $samples = Join-Path $Path 'Samples'
+    $catalog = @(Get-Content -LiteralPath (Join-Path $samples 'index.json') -Raw | ConvertFrom-Json)
+    $sampleFiles = @(Get-ChildItem -LiteralPath $samples -Filter '*.circ' -File | Select-Object -ExpandProperty Name)
+    $catalogFiles = @($catalog | ForEach-Object { $_.file })
+    if ($catalogFiles.Count -eq 0 -or $sampleFiles.Count -eq 0 -or
+        $catalogFiles.Count -ne @($catalogFiles | Sort-Object -Unique).Count -or
+        (Compare-Object -ReferenceObject $catalogFiles -DifferenceObject $sampleFiles)) {
+        throw 'Файлы учебных проектов должны в точности соответствовать Samples/index.json.'
     }
     $config = Get-Content -LiteralPath (Join-Path $Path 'CircuitEditor.App.runtimeconfig.json') -Raw | ConvertFrom-Json
     if (@($config.runtimeOptions.frameworks | Where-Object { $_.name -eq 'Microsoft.WindowsDesktop.App' -and $_.version -match '^8\.' }).Count -ne 1) {

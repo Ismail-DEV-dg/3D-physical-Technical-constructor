@@ -68,7 +68,9 @@ internal sealed class SketchPeripheralParser(SimulationCircuit circuit, Guid con
     {
         var method = next();
         expect("(");
-        var result = displays.ParseExpression(receiver, method);
+        var result = sensors.TryGetValue(receiver.Text, out var sensor)
+            ? new(SketchExpressionKind.SensorRead, Value: (long)SensorInput(method), Device: sensor.Id)
+            : displays.ParseExpression(receiver, method);
         expect(")");
         return result;
     }
@@ -119,17 +121,18 @@ internal sealed class SketchPeripheralParser(SimulationCircuit circuit, Guid con
             return new(SketchOperation.SerialLine, Expression: expression());
         next();
         expect(".");
-        var call = next();
-        var input = call.Text switch
-        {
-            "readTemperature" => ComponentInput.Temperature,
-            "readHumidity" => ComponentInput.Humidity,
-            _ => throw Unsupported(call)
-        };
+        var input = SensorInput(next());
         expect("(");
         expect(")");
         return new(SketchOperation.SerialDht, Value: (long)input, Device: sensor.Id);
     }
+
+    private static ComponentInput SensorInput(CppToken method) => method.Text switch
+        {
+            "readTemperature" => ComponentInput.Temperature,
+            "readHumidity" => ComponentInput.Humidity,
+            _ => throw Unsupported(method)
+        };
 
     private static SketchSyntaxException Unsupported(CppToken token) =>
         new(token, $"Команда «{token.Text}» недоступна в учебном запуске.");

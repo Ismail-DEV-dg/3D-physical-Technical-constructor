@@ -155,6 +155,7 @@ internal sealed class SketchExecution(SketchProgram program, SimulationSession s
         SketchExpressionKind.DigitalRead => session.ReadSketchPin(new(program.Controller, expression.Pin)) == DigitalLevel.High ? 1 : 0,
         SketchExpressionKind.AnalogRead => session.ReadSketchAnalog(new(program.Controller, expression.Pin),
             expression.Value != 0, analogResolution),
+        SketchExpressionKind.SensorRead => (long)(session.ReadSketchSensor(expression.Device, (ComponentInput)expression.Value) ?? 0),
         SketchExpressionKind.Negate => -ValueOf(expression.Left!),
         SketchExpressionKind.Not => ValueOf(expression.Left!) == 0 ? 1 : 0,
         SketchExpressionKind.Add => ValueOf(expression.Left!) + ValueOf(expression.Right!),

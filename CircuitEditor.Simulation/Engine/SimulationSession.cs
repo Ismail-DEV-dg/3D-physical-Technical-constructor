@@ -155,13 +155,15 @@ public sealed class SimulationSession
         return echo.Powered && echo.Echo && echo.EchoStartedAt == ModelTime ? echo.EchoEndsAt - echo.EchoStartedAt : 0;
     }
 
-    internal void PrintSketchSensor(Guid id, ComponentInput input)
+    internal void PrintSketchSensor(Guid id, ComponentInput input) =>
+        AppendSerial(ReadSketchSensor(id, input)?.ToString("G", CultureInfo.InvariantCulture) ?? "NaN");
+
+    internal double? ReadSketchSensor(Guid id, ComponentInput input)
     {
         if (Circuit.IsDirty) Settle();
         var sensor = Circuit.Project.Circuit.Components.FirstOrDefault(part => part.Id == id);
-        var text = sensor is not null && context.Powered(sensor) && sensor.Inputs.Values.TryGetValue(input, out var value)
-            ? value.ToString("G", CultureInfo.InvariantCulture) : "NaN";
-        AppendSerial(text);
+        return sensor is not null && context.Powered(sensor) && sensor.Inputs.Values.TryGetValue(input, out var value)
+            ? value : null;
     }
 
     internal void RejectSketch(CircuitEditor.Core.Code.CodeProblem problem) =>
