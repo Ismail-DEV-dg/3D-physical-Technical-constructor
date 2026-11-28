@@ -94,6 +94,8 @@ dotnet run --project CircuitEditor.App
 
 ## Текущий статус
 
+- Генератор `tools/ApiCatalogGenerator` получает флаги Uno и Nano из Arduino CLI, сверяет SHA-256 архивов и читает объявления libclang. Семь gzip-пакетов содержат 2 591 запись ядра AVR, avr-libc и библиотек. Два запуска дали побайтово одинаковые пакеты. Release: 0 ошибок и предупреждений, 591/591 тест. [Пакеты и ограничения покрытия](docs/api-catalog-coverage.md#пакеты-uno-и-nano).
+
 - Пилот каталога API на `feature/code-editor-intellisense` пройден. ESP-Clang `esp-21.1.3_20260408` извлёк 908 объявлений и макросов из проверенных заголовков ESP32 DevKit на ядре Arduino-ESP32 4.0.0 и ESP-IDF 6.1.1. Uno и Nano подтвердили извлечение объектов `PROGMEM` и функций `ISR` при диагностике незнакомых атрибутов. Release: 0 ошибок и предупреждений, 588/588 тестов. [Границы и результаты проверки](docs/api-catalog-coverage.md#пилот-разбора-заголовков).
 
 - Для `1.0.0` собраны и проверены `start/setup.exe` и `artifacts/CircuitEditor-win-x64.zip`. Скрипт установщика проверяет девять примеров, SHA-512 и подпись Microsoft для Desktop Runtime 8.0.34. Uno Blink, 3D и версия подтверждены в установленной копии с последующим удалением. Размеры и контрольные суммы записаны в `docs/release-notes.md`.

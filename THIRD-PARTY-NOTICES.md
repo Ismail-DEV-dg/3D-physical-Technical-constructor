@@ -103,6 +103,20 @@
 | Инструмент | Версия | Лицензия и применение |
 |---|---|---|
 | ESP-Clang и libclang от Espressif | `esp-21.1.3_20260408`, согласно [манифесту ESP-IDF 6.1.1](https://github.com/espressif/esp-idf/blob/v6.1.1/tools/tools.json) | [Apache-2.0 с исключением LLVM](https://github.com/espressif/llvm-project/blob/esp-21.1.3_20260408/LICENSE.TXT). Внешний инструмент разбора заголовков для генерации каталога API ESP32. Бинарные файлы и заголовки самого инструмента не входят в приложение и не поставляются с ним. |
+| LLVM libclang | `23.1.6` | [Apache-2.0 с исключением LLVM](https://github.com/llvm/llvm-project/blob/llvmorg-23.1.6/LICENSE.TXT). Внешний инструмент генерации каталога AVR. |
+
+## Источники каталога API
+
+Из следующих источников извлечены имена, типы и сигнатуры. Комментарии заголовков и реализации не включены.
+
+| Источник | Версия | Лицензия исходных заголовков |
+|---|---|---|
+| [Arduino AVR Boards](https://github.com/arduino/ArduinoCore-avr/tree/1.8.8) | 1.8.8 | LGPL-2.1-or-later и лицензии отдельных файлов |
+| [avr-libc](https://github.com/avrdudes/avr-libc/tree/avr-libc-2_0_0-release) | 2.0.0 из AVR GCC 7.3.0-atmel3.6.1-arduino7 | BSD-подобные лицензии отдельных файлов |
+| [Servo](https://github.com/arduino-libraries/Servo/tree/1.3.0), [Stepper](https://github.com/arduino-libraries/Stepper/tree/1.1.3) | 1.3.0, 1.1.3 | LGPL-2.1-or-later |
+| [LiquidCrystal](https://github.com/arduino-libraries/LiquidCrystal/tree/1.0.7) | 1.0.7 | В поставляемом заголовке лицензия не указана |
+| [SD](https://github.com/arduino-libraries/SD/tree/1.3.0) | 1.3.0 | GPL-3.0 и уведомления отдельных файлов |
+| [Ethernet](https://github.com/arduino-libraries/Ethernet/tree/2.0.2) | 2.0.2 | MIT для Ethernet.h |
 
 ## Условия распространения
 

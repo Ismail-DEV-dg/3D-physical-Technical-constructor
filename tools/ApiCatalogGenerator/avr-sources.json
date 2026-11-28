@@ -1,0 +1,219 @@
+{
+  "generatedOn": "2026-11-28",
+  "packages": [
+    {
+      "id": "arduino-avr",
+      "archive": "avr-1.8.8.tar.bz2",
+      "source": {
+        "id": "arduino:avr",
+        "version": "1.8.8",
+        "sha256": "a234c2a43dcd01ce54be665806f183b8e6ec4e966d2e3e0c3358b63023d6390c",
+        "url": "https://github.com/arduino/ArduinoCore-avr/blob/1.8.8",
+        "license": "LGPL-2.1-or-later and per-file licenses"
+      },
+      "roots": [
+        {
+          "path": "data/packages/arduino/hardware/avr/1.8.8/cores/arduino",
+          "sourcePrefix": "cores/arduino"
+        },
+        {
+          "path": "data/packages/arduino/hardware/avr/1.8.8/variants/standard",
+          "sourcePrefix": "variants/standard"
+        },
+        {
+          "path": "data/packages/arduino/hardware/avr/1.8.8/variants/eightanaloginputs",
+          "sourcePrefix": "variants/eightanaloginputs"
+        },
+        {
+          "path": "data/packages/arduino/hardware/avr/1.8.8/libraries/Wire/src",
+          "sourcePrefix": "libraries/Wire/src",
+          "library": "Wire",
+          "requiresInclude": true,
+          "publicHeaders": [
+            "Wire.h"
+          ]
+        },
+        {
+          "path": "data/packages/arduino/hardware/avr/1.8.8/libraries/SPI/src",
+          "sourcePrefix": "libraries/SPI/src",
+          "library": "SPI",
+          "requiresInclude": true,
+          "publicHeaders": [
+            "SPI.h"
+          ]
+        },
+        {
+          "path": "data/packages/arduino/hardware/avr/1.8.8/libraries/EEPROM/src",
+          "sourcePrefix": "libraries/EEPROM/src",
+          "library": "EEPROM",
+          "requiresInclude": true,
+          "publicHeaders": [
+            "EEPROM.h"
+          ]
+        },
+        {
+          "path": "data/packages/arduino/hardware/avr/1.8.8/libraries/SoftwareSerial/src",
+          "sourcePrefix": "libraries/SoftwareSerial/src",
+          "library": "SoftwareSerial",
+          "requiresInclude": true,
+          "publicHeaders": [
+            "SoftwareSerial.h"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "avr-libc",
+      "archive": "avr-gcc-7.3.0-atmel3.6.1-arduino7-i686-w64-mingw32.zip",
+      "source": {
+        "id": "avr-libc",
+        "version": "2.0.0 (Arduino AVR GCC 7.3.0-atmel3.6.1-arduino7)",
+        "sha256": "a54f64755fff4cb792a1495e5defdd789902a2a3503982e81b898299cf39800e",
+        "url": "https://github.com/avrdudes/avr-libc/blob/avr-libc-2_0_0-release",
+        "license": "BSD-style per-file licenses"
+      },
+      "roots": [
+        {
+          "path": "data/packages/arduino/tools/avr-gcc/7.3.0-atmel3.6.1-arduino7/avr/include",
+          "sourcePrefix": "include",
+          "publicHeaders": [
+            "avr/io.h",
+            "avr/iom328p.h",
+            "avr/interrupt.h",
+            "avr/pgmspace.h",
+            "avr/sleep.h",
+            "avr/wdt.h",
+            "avr/eeprom.h",
+            "avr/sfr_defs.h",
+            "avr/version.h",
+            "util/delay.h",
+            "util/delay_basic.h",
+            "util/atomic.h",
+            "util/twi.h",
+            "stdint.h",
+            "inttypes.h",
+            "stdlib.h",
+            "string.h",
+            "stdio.h",
+            "math.h",
+            "ctype.h",
+            "time.h",
+            "stdbool.h",
+            "limits.h",
+            "assert.h"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "servo",
+      "archive": "Servo-1.3.0.zip",
+      "source": {
+        "id": "Servo",
+        "version": "1.3.0",
+        "sha256": "d25b0d77f10a810d24876c570410f32cc3129f9cc3d0370c861a278b969b4b38",
+        "url": "https://github.com/arduino-libraries/Servo/blob/1.3.0",
+        "license": "LGPL-2.1-or-later"
+      },
+      "roots": [
+        {
+          "path": "user/libraries/Servo/src",
+          "sourcePrefix": "src",
+          "library": "Servo",
+          "requiresInclude": true,
+          "publicHeaders": [
+            "Servo.h"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "stepper",
+      "archive": "Stepper-1.1.3.zip",
+      "source": {
+        "id": "Stepper",
+        "version": "1.1.3",
+        "sha256": "85e91305a7c2a853ce9201d8261f150241be8c840d05a9adaff78412dcf66f7e",
+        "url": "https://github.com/arduino-libraries/Stepper/blob/1.1.3",
+        "license": "LGPL-2.1-or-later"
+      },
+      "roots": [
+        {
+          "path": "user/libraries/Stepper/src",
+          "sourcePrefix": "src",
+          "library": "Stepper",
+          "requiresInclude": true,
+          "publicHeaders": [
+            "Stepper.h"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "liquidcrystal",
+      "archive": "LiquidCrystal-1.0.7.zip",
+      "source": {
+        "id": "LiquidCrystal",
+        "version": "1.0.7",
+        "sha256": "f7b14c42afbbdcfbe66073e6ef1e4cbaa03f5d11f52f9ab91c916b6ccac38434",
+        "url": "https://github.com/arduino-libraries/LiquidCrystal/blob/1.0.7",
+        "license": "Unspecified in distributed header"
+      },
+      "roots": [
+        {
+          "path": "user/libraries/LiquidCrystal/src",
+          "sourcePrefix": "src",
+          "library": "LiquidCrystal",
+          "requiresInclude": true,
+          "publicHeaders": [
+            "LiquidCrystal.h"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sd",
+      "archive": "SD-1.3.0.zip",
+      "source": {
+        "id": "SD",
+        "version": "1.3.0",
+        "sha256": "94b030f2ef4b55658e8505dc3043946878e6dc7644cbdcbf2b51bdea8bebff32",
+        "url": "https://github.com/arduino-libraries/SD/blob/1.3.0",
+        "license": "GPL-3.0 with additional notices"
+      },
+      "roots": [
+        {
+          "path": "user/libraries/SD/src",
+          "sourcePrefix": "src",
+          "library": "SD",
+          "requiresInclude": true,
+          "publicHeaders": [
+            "SD.h"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ethernet",
+      "archive": "Ethernet-2.0.2.zip",
+      "source": {
+        "id": "Ethernet",
+        "version": "2.0.2",
+        "sha256": "e8688e417039c79d547d005f4deecbdaffde965823cfa79f64a18d67df1112d6",
+        "url": "https://github.com/arduino-libraries/Ethernet/blob/2.0.2",
+        "license": "MIT (Ethernet.h)"
+      },
+      "roots": [
+        {
+          "path": "user/libraries/Ethernet/src",
+          "sourcePrefix": "src",
+          "library": "Ethernet",
+          "requiresInclude": true,
+          "publicHeaders": [
+            "Ethernet.h"
+          ]
+        }
+      ]
+    }
+  ]
+}
