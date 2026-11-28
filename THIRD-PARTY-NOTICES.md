@@ -98,6 +98,12 @@
 | Roslyn из SDK | Версия установленного SDK | [MIT](https://github.com/dotnet/roslyn/blob/main/License.txt), используется только отдельным генератором UML. Пакета Roslyn Scripting в приложении нет. |
 | Mermaid CLI | 12.2.0, отдельная утилита генерации изображений | [MIT](https://github.com/mermaid-js/mermaid-cli/blob/master/LICENSE), не является зависимостью поставки приложения. |
 
+## Инструменты генерации
+
+| Инструмент | Версия | Лицензия и применение |
+|---|---|---|
+| ESP-Clang и libclang от Espressif | `esp-21.1.3_20260408`, согласно [манифесту ESP-IDF 6.1.1](https://github.com/espressif/esp-idf/blob/v6.1.1/tools/tools.json) | [Apache-2.0 с исключением LLVM](https://github.com/espressif/llvm-project/blob/esp-21.1.3_20260408/LICENSE.TXT). Внешний инструмент разбора заголовков для генерации каталога API ESP32. Бинарные файлы и заголовки самого инструмента не входят в приложение и не поставляются с ним. |
+
 ## Условия распространения
 
 - MIT допускает использование и распространение с сохранением сведений об авторстве и текста лицензии. Тексты для поставляемых зависимостей находятся в [licenses/](licenses/).
