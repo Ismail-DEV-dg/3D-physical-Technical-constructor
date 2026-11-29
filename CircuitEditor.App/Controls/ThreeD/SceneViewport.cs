@@ -212,7 +212,7 @@ public sealed class SceneViewport : HelixViewport3D
     private void EnsureLabelScale()
     {
         if (workspace is null || Camera is not PerspectiveCamera camera) return;
-        const double labelHeightMm = 3;
+        const double labelHeightMm = 4.5;
         var visibleHeight = 2 * camera.LookDirection.Length * Math.Tan(camera.FieldOfView * Math.PI / 360);
         var readable = visibleHeight > 0 && labelHeightMm * ActualWidth / visibleHeight >= MinimumLabelHeight;
         if (readable == labelsReadable) return;

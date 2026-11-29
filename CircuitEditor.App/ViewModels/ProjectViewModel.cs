@@ -100,6 +100,7 @@ public sealed partial class ProjectViewModel : ObservableObject, IDisposable
 
     public void Select(ComponentViewModel? item, bool additive = false)
     {
+        if (item is not null) Wiring.SelectForInspection(null);
         if (!additive) foreach (var other in Components) if (other != item) other.IsSelected = false;
         if (item is not null) item.IsSelected = additive ? !item.IsSelected : true;
         Refresh();
@@ -145,7 +146,11 @@ public sealed partial class ProjectViewModel : ObservableObject, IDisposable
     private void OnComponentChanged(object? sender, PropertyChangedEventArgs args)
     {
         if (args.PropertyName == nameof(ComponentViewModel.MutationVersion)) { RecordChanges(); return; }
-        if (args.PropertyName == nameof(ComponentViewModel.IsSelected)) Refresh();
+        if (args.PropertyName == nameof(ComponentViewModel.IsSelected))
+        {
+            if (sender is ComponentViewModel { IsSelected: true }) Wiring.SelectForInspection(null);
+            Refresh();
+        }
         if (args.PropertyName is nameof(ComponentViewModel.ResistanceValue) or nameof(ComponentViewModel.AppearanceVersion))
         {
             PropertyError = "";

@@ -57,11 +57,13 @@
      </Style.Triggers></Style></TextBlock.Style>
     </TextBlock>
    </Grid>
+   <TextBlock Text="Источник" VerticalAlignment="Center" Margin="4,0,5,4"/>
    <ComboBox Width="105" MinHeight="32" FontSize="12" ItemsSource="{Binding Sources}" SelectedItem="{Binding Source}"
              ToolTip="Источник сообщения" AutomationProperties.Name="Источник сообщения" Margin="0,0,5,4"/>
+   <TextBlock Text="Уровень" VerticalAlignment="Center" Margin="4,0,5,4"/>
    <ComboBox Width="135" MinHeight="32" FontSize="12" ItemsSource="{Binding Severities}" SelectedItem="{Binding Severity}"
              ToolTip="Уровень сообщения" AutomationProperties.Name="Уровень сообщения" Margin="0,0,5,4"/>
-   <Button Style="{StaticResource QuietAction}" Content="Копировать список" Command="{Binding CopyAllCommand}"
+   <Button Content="Копировать список" Command="{Binding CopyAllCommand}"
            MinHeight="32" Padding="8,5" FontSize="11" Margin="0,0,0,4"/>
    <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,4">
     <TextBlock Text="{Binding Summary}" FontSize="11" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}"/>

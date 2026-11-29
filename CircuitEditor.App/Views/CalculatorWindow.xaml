@@ -1,59 +1,79 @@
 <Window x:Class="CircuitEditor.App.Views.CalculatorWindow"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Icon="pack://application:,,,/CircuitEditor.App;component/Branding/logo.ico"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:input="clr-namespace:CircuitEditor.App.Interaction"
  xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
- UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display" WindowStyle="SingleBorderWindow" Title="Калькулятор" Width="840" Height="540" MinWidth="650" MinHeight="490" WindowStartupLocation="CenterOwner"
+ UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display" WindowStyle="None" Title="Калькулятор" Width="840" Height="540" MinWidth="650" MinHeight="490" WindowStartupLocation="CenterOwner"
  Background="{DynamicResource BackgroundBrush}" Foreground="{DynamicResource TextBrush}" FontFamily="{StaticResource UiFont}">
+ <Window.Resources>
+  <input:ResistorColorNameConverter x:Key="ColorName"/>
+  <Style x:Key="ExampleInput" TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}">
+   <Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="TextBox">
+     <Border Style="{StaticResource InteractiveFrame}" Padding="{TemplateBinding Padding}">
+      <Grid>
+       <ScrollViewer x:Name="PART_ContentHost" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Hidden"/>
+       <TextBlock x:Name="Example" Text="{TemplateBinding Tag}" Visibility="Collapsed" VerticalAlignment="Center"
+                  IsHitTestVisible="False" Foreground="{DynamicResource MutedBrush}"/>
+      </Grid>
+     </Border>
+     <ControlTemplate.Triggers>
+      <Trigger Property="Text" Value=""><Setter TargetName="Example" Property="Visibility" Value="Visible"/></Trigger>
+     </ControlTemplate.Triggers>
+    </ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
+ </Window.Resources>
  <shell:WindowChrome.WindowChrome><shell:WindowChrome CaptionHeight="39" ResizeBorderThickness="6" GlassFrameThickness="0" UseAeroCaptionButtons="False"/></shell:WindowChrome.WindowChrome>
  <Border Background="{DynamicResource ChromeBrush}" BorderBrush="{DynamicResource SubtleLineBrush}" BorderThickness="1">
  <Grid Margin="14,0,14,14">
  <Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition/></Grid.RowDefinitions>
  <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="220"/></Grid.ColumnDefinitions>
  <DockPanel Grid.ColumnSpan="2" Margin="6,0,0,4">
-  <Button DockPanel.Dock="Right" Content="×" Margin="0,0,-4,0" ToolTip="Закрыть" AutomationProperties.Name="Закрыть"
-          Style="{DynamicResource CloseCaptionButton}" Command="{Binding CloseCommand}" shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+  <Button DockPanel.Dock="Right" Margin="0,0,-4,0" ToolTip="Закрыть" AutomationProperties.Name="Закрыть"
+          Style="{DynamicResource CloseCaptionButton}" Command="{Binding CloseCommand}" shell:WindowChrome.IsHitTestVisibleInChrome="True"><Path Data="M2,2 L12,12 M12,2 L2,12" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4"/></Button>
   <TextBlock Text="Калькулятор цепей" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
  </DockPanel>
- <TabControl Grid.Row="1" Margin="0,0,10,0">
+ <TabControl Grid.Row="1" Margin="0,0,10,0" SelectedIndex="{Binding ActiveTab}">
  <TabItem Header="Закон Ома"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="12">
  <TextBlock Text="Заполните ровно два поля. Например: 5 В, 20 мА, 1 кОм, 0,25 Вт." TextWrapping="Wrap" Margin="0,0,0,10"/>
- <UniformGrid Columns="2"><TextBlock Text="Напряжение U" VerticalAlignment="Center"/><TextBox Text="{Binding U}"/>
- <TextBlock Text="Ток I" VerticalAlignment="Center"/><TextBox Text="{Binding I}"/>
+ <UniformGrid Columns="2" Width="350" MaxWidth="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ScrollContentPresenter}}" HorizontalAlignment="Left"><TextBlock Text="Напряжение U" VerticalAlignment="Center"/><TextBox Text="{Binding U}"/>
+ <TextBlock Text="Ток I" VerticalAlignment="Center"/><TextBox Text="{Binding I}" Style="{StaticResource ExampleInput}" Tag="Например, 20 мА" AutomationProperties.Name="Ток I, например 20 мА"/>
  <TextBlock Text="Сопротивление R" VerticalAlignment="Center"/><TextBox Text="{Binding R}"/>
- <TextBlock Text="Мощность P" VerticalAlignment="Center"/><TextBox Text="{Binding P}"/></UniformGrid>
- <Button Content="Рассчитать U / I / R / P" Command="{Binding OhmCommand}" Margin="0,12"/>
+ <TextBlock Text="Мощность P" VerticalAlignment="Center"/><TextBox Text="{Binding P}" Style="{StaticResource ExampleInput}" Tag="Например, 0,25 Вт" AutomationProperties.Name="Мощность P, например 0,25 Вт"/></UniformGrid>
+ <Button Content="Рассчитать U / I / R / P" Command="{Binding OhmCommand}" Margin="0,12" HorizontalAlignment="Left"/>
  </StackPanel></ScrollViewer></TabItem>
  <TabItem Header="Делитель"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="12">
  <TextBlock Text="Ненагруженный делитель: Uout = U × R2 / (R1 + R2)" TextWrapping="Wrap" Margin="0,0,0,10"/>
- <UniformGrid Columns="2"><TextBlock Text="Питание"/><TextBox Text="{Binding DividerSupply}"/>
- <TextBlock Text="Верхний R1"/><TextBox Text="{Binding Upper}"/>
- <TextBlock Text="Нижний R2"/><TextBox Text="{Binding Lower}"/></UniformGrid>
- <Button Content="Рассчитать делитель" Command="{Binding DividerCommand}" Margin="0,12"/>
+ <UniformGrid Columns="2" Width="350" MaxWidth="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ScrollContentPresenter}}" HorizontalAlignment="Left"><TextBlock Text="Питание" VerticalAlignment="Center"/><TextBox Text="{Binding DividerSupply}"/>
+ <TextBlock Text="Верхний R1" VerticalAlignment="Center"/><TextBox Text="{Binding Upper}"/>
+ <TextBlock Text="Нижний R2" VerticalAlignment="Center"/><TextBox Text="{Binding Lower}"/></UniformGrid>
+ <Button Content="Рассчитать делитель" Command="{Binding DividerCommand}" Margin="0,12" HorizontalAlignment="Left"/>
  </StackPanel></ScrollViewer></TabItem>
  <TabItem Header="Светодиод"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="12">
  <TextBlock Text="Прямое напряжение зависит от цвета или настроек выбранного светодиода." TextWrapping="Wrap" Margin="0,0,0,10"/>
- <UniformGrid Columns="2"><TextBlock Text="Цвет светодиода"/><ComboBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}" DisplayMemberPath="Name"/>
- <TextBlock Text="Питание"/><TextBox Text="{Binding LedSupply}"/>
- <TextBlock Text="Желаемый ток"/><TextBox Text="{Binding LedCurrent}"/>
- <TextBlock Text="Ряд номиналов"/><ComboBox ItemsSource="{Binding SeriesOptions}" SelectedItem="{Binding Series}"/></UniformGrid>
- <Button Content="Подобрать резистор вверх" Command="{Binding LedCommand}" Margin="0,12"/>
+ <UniformGrid Columns="2" Width="350" MaxWidth="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ScrollContentPresenter}}" HorizontalAlignment="Left"><TextBlock Text="Цвет светодиода" VerticalAlignment="Center"/><ComboBox ItemsSource="{Binding Profiles}" SelectedItem="{Binding SelectedProfile}" DisplayMemberPath="Name"/>
+ <TextBlock Text="Питание" VerticalAlignment="Center"/><TextBox Text="{Binding LedSupply}"/>
+ <TextBlock Text="Желаемый ток" VerticalAlignment="Center"/><TextBox Text="{Binding LedCurrent}"/>
+ <TextBlock Text="Ряд номиналов" VerticalAlignment="Center"/><ComboBox ItemsSource="{Binding SeriesOptions}" SelectedItem="{Binding Series}"/></UniformGrid>
+ <Button Content="Подобрать резистор вверх" Command="{Binding LedCommand}" Margin="0,12" HorizontalAlignment="Left"/>
  </StackPanel></ScrollViewer></TabItem>
  <TabItem Header="Полосы"><ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"><StackPanel Margin="12">
- <UniformGrid Columns="2"><TextBlock Text="Номинал"/><TextBox Text="{Binding BandResistance}"/>
- <TextBlock Text="Количество полос"/><ComboBox ItemsSource="{Binding BandCounts}" SelectedItem="{Binding BandCount}"/></UniformGrid>
+ <UniformGrid Columns="2" Width="350" MaxWidth="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=ScrollContentPresenter}}" HorizontalAlignment="Left"><TextBlock Text="Номинал" VerticalAlignment="Center"/><TextBox Text="{Binding BandResistance}"/>
+ <TextBlock Text="Количество полос" VerticalAlignment="Center"/><ComboBox ItemsSource="{Binding BandCounts}" SelectedItem="{Binding BandCount}"/></UniformGrid>
  <ItemsControl ItemsSource="{Binding VisibleBands}" Margin="0,10"><ItemsControl.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ItemsControl.ItemsPanel>
  <ItemsControl.ItemTemplate><DataTemplate><Border Background="{Binding}" Width="18" Height="36" CornerRadius="3" Margin="3"/></DataTemplate></ItemsControl.ItemTemplate></ItemsControl>
  <TextBlock Text="Обратный расчёт: выберите цвета слева направо. Для 4 полос пятое поле игнорируется." TextWrapping="Wrap"/>
- <UniformGrid Columns="5"><UniformGrid.Resources>
- <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}"><Setter Property="ItemTemplate"><Setter.Value>
- <DataTemplate><Border Background="{Binding}" Width="18" Height="14" CornerRadius="3" ToolTip="{Binding}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"/></DataTemplate>
- </Setter.Value></Setter></Style></UniformGrid.Resources>
+ <WrapPanel><WrapPanel.Resources>
+ <Style TargetType="ComboBox" BasedOn="{StaticResource {x:Type ComboBox}}"><Setter Property="Width" Value="130"/><Setter Property="Margin" Value="0,6,6,0"/><Setter Property="ItemTemplate"><Setter.Value>
+ <DataTemplate><StackPanel Orientation="Horizontal"><Border Background="{Binding}" Width="14" Height="14" CornerRadius="3" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"/><TextBlock Text="{Binding Converter={StaticResource ColorName}}" Margin="5,0,0,0"/></StackPanel></DataTemplate>
+ </Setter.Value></Setter></Style></WrapPanel.Resources>
  <ComboBox ItemsSource="{Binding Colors}" SelectedItem="{Binding Bands[0]}"/>
  <ComboBox ItemsSource="{Binding Colors}" SelectedItem="{Binding Bands[1]}"/>
  <ComboBox ItemsSource="{Binding Colors}" SelectedItem="{Binding Bands[2]}"/>
  <ComboBox ItemsSource="{Binding Colors}" SelectedItem="{Binding Bands[3]}"/>
- <ComboBox ItemsSource="{Binding Colors}" SelectedItem="{Binding Bands[4]}"/>
- </UniformGrid>
+ <ComboBox ItemsSource="{Binding Colors}" SelectedItem="{Binding Bands[4]}" IsEnabled="{Binding HasFifthBand}"/>
+ </WrapPanel>
  <WrapPanel Margin="0,12"><Button Content="Номинал → полосы" Command="{Binding EncodeBandsCommand}" Margin="0,0,10,0"/>
  <Button Content="Полосы → номинал" Command="{Binding DecodeBandsCommand}"/></WrapPanel>
  </StackPanel></ScrollViewer></TabItem>

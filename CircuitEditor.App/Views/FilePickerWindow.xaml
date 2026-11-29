@@ -8,7 +8,7 @@
         WindowStartupLocation="CenterOwner" ShowInTaskbar="False"
         Background="{DynamicResource ChromeBrush}" Foreground="{DynamicResource TextBrush}"
         FontFamily="{StaticResource UiFont}" UseLayoutRounding="True" SnapsToDevicePixels="True"
-        TextOptions.TextFormattingMode="Display">
+        TextOptions.TextFormattingMode="Display" WindowStyle="None">
     <Window.Resources><BooleanToVisibilityConverter x:Key="VisibleIf"/></Window.Resources>
     <shell:WindowChrome.WindowChrome>
         <shell:WindowChrome CaptionHeight="39" ResizeBorderThickness="6" GlassFrameThickness="0" UseAeroCaptionButtons="False"/>
@@ -26,9 +26,9 @@
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
             <DockPanel Margin="4,0,0,4">
-                <Button DockPanel.Dock="Right" Content="×" Style="{DynamicResource CloseCaptionButton}"
+                <Button DockPanel.Dock="Right" Style="{DynamicResource CloseCaptionButton}"
                         Command="{Binding CancelCommand}" AutomationProperties.Name="Закрыть" ToolTip="Закрыть · Esc"
-                        shell:WindowChrome.IsHitTestVisibleInChrome="True"/>
+                        shell:WindowChrome.IsHitTestVisibleInChrome="True"><Path Data="M2,2 L12,12 M12,2 L2,12" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4"/></Button>
                 <TextBlock Text="{Binding Title}" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
             </DockPanel>
             <StackPanel Grid.Row="1" Margin="0,4,0,10">

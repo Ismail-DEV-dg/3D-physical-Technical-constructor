@@ -12,7 +12,7 @@
     <SolidColorBrush x:Key="TextBrush" Color="{DynamicResource TextColor}"/>
     <Color x:Key="MutedColor">#526580</Color>
     <SolidColorBrush x:Key="MutedBrush" Color="{DynamicResource MutedColor}"/>
-    <Color x:Key="LineColor">#CDD7EC</Color>
+    <Color x:Key="LineColor">#A9B9D1</Color>
     <SolidColorBrush x:Key="LineBrush" Color="{DynamicResource LineColor}"/>
     <Color x:Key="AccentColor">#007E98</Color>
     <SolidColorBrush x:Key="AccentBrush" Color="{DynamicResource AccentColor}"/>
@@ -78,8 +78,8 @@
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="NavigationGlassActiveBrush" StartPoint="0,0" EndPoint="1,1">
         <GradientStop Color="#FFFFFFFF" Offset="0"/>
-        <GradientStop Color="#F5B9D7F8" Offset=".58"/>
-        <GradientStop Color="#F6AFCCEE" Offset="1"/>
+        <GradientStop Color="#EDACCDF2" Offset=".58"/>
+        <GradientStop Color="#F39ABDE5" Offset="1"/>
     </LinearGradientBrush>
     <LinearGradientBrush x:Key="NavigationGlassGlintBrush" StartPoint="0,0" EndPoint="1,0">
         <GradientStop Color="#00FFFFFF" Offset=".08"/>
@@ -98,5 +98,5 @@
         <GradientStop Color="#AD6892C6" Offset="1"/>
     </LinearGradientBrush>
     <SolidColorBrush x:Key="NavigationGlassInnerEdgeBrush" Color="#ACFFFFFF"/>
-    <SolidColorBrush x:Key="NavigationGlassActiveEdgeBrush" Color="#CE5386C0"/>
+    <SolidColorBrush x:Key="NavigationGlassActiveEdgeBrush" Color="#FF386DAD"/>
 </ResourceDictionary>

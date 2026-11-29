@@ -63,7 +63,7 @@
       </Style.Triggers></Style></CheckBox.Style>
      </CheckBox>
     </WrapPanel>
-    <views:PropertiesView DataContext="{Binding Project}" MaxHeight="195">
+    <views:PropertiesView DataContext="{Binding Project}" MaxHeight="115">
      <views:PropertiesView.Style><Style TargetType="views:PropertiesView">
       <Setter Property="Visibility" Value="Collapsed"/>
       <Style.Triggers><DataTrigger Binding="{Binding IsChecked, ElementName=Details}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>

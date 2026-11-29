@@ -105,7 +105,14 @@ public sealed partial class BreadboardViewModel : WorkspaceViewModel, IDisposabl
             CursorY = PhysicalSettings.ToMillimeters((input.Y - OffsetY) / Zoom);
             if (simulationInput.Handle(input, new(CursorX, CursorY), simulation)) return;
         }
-        if(input.Action==CanvasAction.Resize){ViewportWidth=input.X;ViewportHeight=input.Y;return;}
+        if (input.Action == CanvasAction.Resize)
+        {
+            if (input.Y < ViewportHeight && !Project.InGesture)
+                WorkspaceViewport.KeepBoardsVisible(this, input.X, input.Y);
+            ViewportWidth = input.X;
+            ViewportHeight = input.Y;
+            return;
+        }
         if (input.Action == CanvasAction.DropLeave) { ClearPalettePreview(); return; }
         if (input.Action == CanvasAction.Cancel) { BoardInteraction.Handle(input,new(CursorX,CursorY)); Project.Wiring.Exit(); Cancel(); Revision++; return; }
         if (input.Action == CanvasAction.Rotate) { RotateSelected(); return; }

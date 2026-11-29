@@ -35,7 +35,13 @@ public sealed class SchematicSurface : FrameworkElement
     public int Revision { get => (int)GetValue(RevisionProperty); set => SetValue(RevisionProperty, value); }
     public Brush Background { get => (Brush)GetValue(BackgroundProperty); set => SetValue(BackgroundProperty, value); }
 
-    public SchematicSurface(){AddVisualChild(hover);Unloaded += (_, _) => {hover.Update(null);pinTip.IsOpen=false;};}
+    public SchematicSurface()
+    {
+        AddVisualChild(hover);
+        pinTip.SetResourceReference(Control.BackgroundProperty, "PanelBrush");
+        pinTip.SetResourceReference(Control.ForegroundProperty, "TextBrush");
+        Unloaded += (_, _) => { hover.Update(null); pinTip.IsOpen = false; };
+    }
 
     protected override void OnRender(DrawingContext context)
     {
@@ -50,6 +56,13 @@ public sealed class SchematicSurface : FrameworkElement
         context.PushTransform(new MatrixTransform(scene.Zoom, 0, 0, scene.Zoom, scene.OffsetX, scene.OffsetY));
         SchematicConnectionsDrawing.Draw(context,scene.Project);
         foreach (var item in scene.Components) DrawComponent(context, item);
+        if (scene.WireStartPosition is { } start)
+        {
+            var elbow = new Point(scene.CursorX, start.Y);
+            var pen = new Pen(Brush("AccentHoverBrush"), 2 / scene.Zoom);
+            context.DrawLine(pen, new Point(start.X, start.Y), elbow);
+            context.DrawLine(pen, elbow, new Point(scene.CursorX, scene.CursorY));
+        }
         AnalysisDrawing.Draw(context,scene.Project,false);
         VoltageDrawing.Draw(context,scene.Project,false);
         if (scene.IsSelecting)
@@ -88,7 +101,7 @@ public sealed class SchematicSurface : FrameworkElement
         var layout = item.Layout;
         context.PushTransform(new TranslateTransform(item.SchematicPlacement.X, item.SchematicPlacement.Y));
         context.PushTransform(new RotateTransform(item.SchematicPlacement.Rotation, layout.Width / 2, layout.Height / 2));
-        var ink = new SolidColorBrush((Color)ColorConverter.ConvertFromString(model.Color ?? model.Definition.DefaultColor));
+        var ink = Brush("TextBrush");
         var body = Rect(layout.Body);
         if (selection && item.IsSelected)
         {

@@ -28,10 +28,12 @@
                         <TextBlock x:Name="Arrow" Grid.Column="3" Text="›" Margin="8,0,0,0" Visibility="Collapsed" Foreground="{DynamicResource MutedBrush}"/>
                     </Grid>
                 </Border>
-                <Popup x:Name="PART_Popup" IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}" Placement="Right" AllowsTransparency="True" Focusable="False" PopupAnimation="None">
+                <Popup x:Name="PART_Popup" IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
+                       PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
+                       Placement="Right" AllowsTransparency="True" Focusable="False" PopupAnimation="None">
                     <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
-                            CornerRadius="8" Padding="5" MinWidth="210" Margin="4">
-                        <ScrollViewer MaxHeight="360" VerticalScrollBarVisibility="Auto">
+                            CornerRadius="8" Padding="5" MinWidth="210">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
                             <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" KeyboardNavigation.TabNavigation="Cycle"/>
                         </ScrollViewer>
                     </Border>
@@ -53,7 +55,7 @@
                 </Trigger>
                 <Trigger Property="IsHighlighted" Value="True"><Setter TargetName="Frame" Property="Background" Value="{DynamicResource HoverBrush}"/><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/></Trigger>
                 <Trigger Property="IsSubmenuOpen" Value="True"><Setter TargetName="Frame" Property="Background" Value="{DynamicResource SelectedBrush}"/><Setter Property="Foreground" Value="{DynamicResource TextBrush}"/></Trigger>
-                <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Frame" Property="Opacity" Value="0.4"/></Trigger>
+                <Trigger Property="IsEnabled" Value="False"><Setter Property="Foreground" Value="{DynamicResource MutedBrush}"/></Trigger>
             </ControlTemplate.Triggers>
         </ControlTemplate></Setter.Value></Setter>
     </Style>
@@ -66,7 +68,7 @@
                 <ControlTemplate TargetType="ContextMenu">
                     <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}"
                             BorderThickness="1" CornerRadius="8" Padding="5" MinWidth="164">
-                        <ScrollViewer MaxHeight="360" VerticalScrollBarVisibility="Auto">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
                             <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" KeyboardNavigation.TabNavigation="Cycle"/>
                         </ScrollViewer>
                     </Border>

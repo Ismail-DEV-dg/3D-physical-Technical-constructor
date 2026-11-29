@@ -104,8 +104,6 @@ internal static class RealComponentDrawing
             var body = ContactGeometry.Body(item.Footprint, pose, pitch);
             var outline = PhysicalDrawing.Ink(invalidPreview ? "#FF3B5C" : "#70D9EE");
             dc.DrawRoundedRectangle(null, new Pen(outline, .35), PhysicalDrawing.Rect(body), .7, .7);
-            var label = item.Footprint.Renderer == "axial-resistor" ? $"{item.Reference}  {item.Model.Value}" : item.Reference;
-            PhysicalDrawing.Text(dc, label, body.X, body.Y - 2.5, ReferenceFontSizeMm, outline);
             if (item.Footprint.IsFlexible)
             {
                 var localPose = new ComponentPlacement(spanHoles: pose.SpanHoles);

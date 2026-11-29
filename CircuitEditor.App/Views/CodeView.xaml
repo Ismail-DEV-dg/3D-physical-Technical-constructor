@@ -6,6 +6,7 @@
   <WrapPanel VerticalAlignment="Center">
    <TextBlock Text="Скетч Arduino" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,16,4"/>
    <ComboBox MinWidth="96" AutomationProperties.Name="Семейство платы" ItemsSource="{Binding Boards}" SelectedItem="{Binding Board}" ToolTip="Семейство платы" Margin="0,0,6,4"/>
+   <TextBlock Text="Экземпляр платы" VerticalAlignment="Center" Margin="3,0,6,4"/>
    <Grid Width="100" Margin="0,0,6,4">
     <ComboBox AutomationProperties.Name="Экземпляр платы" ItemsSource="{Binding Controllers}" DisplayMemberPath="Reference" SelectedValuePath="Id" SelectedValue="{Binding ControllerId}" ToolTip="Экземпляр платы. Авто — единственная плата выбранного семейства."/>
     <TextBlock Text="{Binding ControllerHint}" FontSize="11" Margin="12,0,24,0" VerticalAlignment="Center" IsHitTestVisible="False">
@@ -14,6 +15,8 @@
    </Grid>
    <Button Content="Экспорт .ino" Command="{Binding ExportCommand}" Padding="9,7" Margin="0,0,6,4" ToolTip="Экспортировать скетч в одноимённую папку"/>
    <Button Content="Поиск" Command="{Binding FindCommand}" Padding="9,7" Margin="0,0,6,4" ToolTip="Найти текст в скетче"/>
+   <Button Content="Проверить скетч" Command="{Binding DataContext.CheckSketchCommand, RelativeSource={RelativeSource AncestorType=Window}}" Margin="0,0,6,4" ToolTip="Проверить структуру и команды скетча"/>
+   <Button Content="Монитор Serial" Command="{Binding DataContext.ShowSerialCommand, RelativeSource={RelativeSource AncestorType=Window}}" Margin="0,0,6,4" ToolTip="Показать вывод учебного запуска"/>
    <CheckBox Content="Автоподсказки" IsChecked="{Binding AutomaticCompletion}" VerticalAlignment="Center" Margin="8,0,0,4"
      ToolTip="Открывать подсказки при вводе. Ctrl+Space доступно всегда." />
   </WrapPanel>

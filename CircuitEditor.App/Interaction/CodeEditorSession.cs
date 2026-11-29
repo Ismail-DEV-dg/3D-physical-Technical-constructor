@@ -95,6 +95,8 @@ internal sealed class CodeEditorSession : IDisposable
             case "Undo": editor.Undo(); break;
             case "Redo": editor.Redo(); break;
             case "Copy": editor.Copy(); break;
+            case "Cut": editor.Cut(); break;
+            case "SelectAll": editor.SelectAll(); break;
             case "Paste": editor.Paste(); break;
             case "Completion": completion.Open(true); break;
             case "SignatureHelp": completion.Dismiss(); hints.ShowSignatureHelp(); break;

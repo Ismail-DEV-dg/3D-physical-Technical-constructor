@@ -8,8 +8,13 @@ internal static class BreadboardDrawing
 {
     public static void DrawBase(DrawingContext dc, BreadboardDefinition data, bool showAvailable, bool markingsOnly = false)
     {
-        if (!markingsOnly) dc.DrawRoundedRectangle(new LinearGradientBrush(Colors.WhiteSmoke, Color.FromRgb(220, 225, 231), 0),
-            new Pen(PhysicalDrawing.Ink("#9AA5B5"), .2), new Rect(0, 0, data.Width, data.Height), 1.4, 1.4);
+        if (!markingsOnly)
+        {
+            dc.DrawRoundedRectangle(PhysicalDrawing.Ink("#30405469"), null,
+                new Rect(.3, .65, data.Width, data.Height), 1.5, 1.5);
+            dc.DrawRoundedRectangle(new LinearGradientBrush(Colors.WhiteSmoke, Color.FromRgb(220, 225, 231), 0),
+                new Pen(PhysicalDrawing.Ink("#77869A"), .32), new Rect(0, 0, data.Width, data.Height), 1.4, 1.4);
+        }
         var rows = data.Groups.Where(group => group.Id.Contains("/row/", StringComparison.Ordinal)).ToArray();
         var columns = data.Holes.Where(hole => hole.GroupId.Contains("/row/", StringComparison.Ordinal))
             .GroupBy(hole => hole.Id.Split('/')[1]).Select(group => group.First()).OrderBy(hole => hole.Position.X).ToArray();

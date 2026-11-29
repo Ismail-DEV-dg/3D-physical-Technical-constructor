@@ -2,6 +2,9 @@
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:views="clr-namespace:CircuitEditor.App.Views" xmlns:vm="clr-namespace:CircuitEditor.App.ViewModels">
  <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+ <StackPanel>
+  <Button Content="Старт схемы" Command="{Binding StartCircuitCommand}" HorizontalAlignment="Left" Margin="8,3"
+          ToolTip="Запустить выбранный сценарий или ручную симуляцию"/>
   <WrapPanel Margin="8">
    <Border Style="{StaticResource Panel}" Padding="10" Width="240" Margin="0,0,8,8">
    <StackPanel  DataContext="{Binding Scenario}" IsEnabled="{Binding DataContext.CanConfigure, RelativeSource={RelativeSource AncestorType=views:SimulationInspectorView}}">
@@ -64,5 +67,6 @@
    </Border>
    <views:ComponentInputsView Width="240" DataContext="{Binding RuntimeInputs}"/>
   </WrapPanel>
+ </StackPanel>
  </ScrollViewer>
 </UserControl>

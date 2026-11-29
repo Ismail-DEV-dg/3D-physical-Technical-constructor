@@ -4,13 +4,19 @@
     <StackPanel>
         <TextBlock Text="Шаблоны и пользовательская библиотека" FontWeight="SemiBold" FontSize="14" Margin="0,0,0,8"/>
         <WrapPanel>
-            <ComboBox ItemsSource="{Binding Templates}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedTemplate}"
-                      MinWidth="146" AutomationProperties.Name="Встроенный шаблон" Margin="0,0,6,4"/>
+            <StackPanel Margin="0,0,6,4">
+                <TextBlock Text="Встроенный шаблон" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,3"/>
+                <ComboBox ItemsSource="{Binding Templates}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedTemplate}"
+                          MinWidth="146" AutomationProperties.Name="Встроенный шаблон"/>
+            </StackPanel>
             <Button Content="Открыть шаблон" Command="{Binding UseTemplateCommand}" Margin="0,0,6,4"/>
-            <ComboBox ItemsSource="{Binding Saved}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedChip}"
-                      MinWidth="146" AutomationProperties.Name="Сохранённая микросхема" Margin="0,0,6,4"/>
+            <StackPanel Margin="0,0,6,4">
+                <TextBlock Text="Сохранённая микросхема" Foreground="{DynamicResource MutedBrush}" Margin="0,0,0,3"/>
+                <ComboBox ItemsSource="{Binding Saved}" DisplayMemberPath="Name" SelectedItem="{Binding SelectedChip}"
+                          MinWidth="146" AutomationProperties.Name="Сохранённая микросхема"/>
+            </StackPanel>
             <Button Content="Редактировать" Command="{Binding EditSavedCommand}" Margin="0,0,6,4"/>
-            <Button Content="Удалить" Command="{Binding DeleteCommand}" Style="{DynamicResource DangerQuietAction}" Margin="0,0,6,4"/>
+            <Button Content="Удалить" Command="{Binding DeleteCommand}" Foreground="{DynamicResource DangerBrush}" Margin="0,0,6,4"/>
             <Button Content="Обновить список" Command="{Binding ReloadLibraryCommand}" Margin="0,0,6,4"/>
         </WrapPanel>
         <TextBlock Text="{Binding SelectedTemplate.Description}" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" Margin="0,2,0,6"/>
@@ -18,7 +24,18 @@
             <Button Content="Сохранить в библиотеку" Command="{Binding SaveCommand}" Margin="0,0,6,4"/>
             <Button Content="Импорт .chip" Command="{Binding ImportCommand}" Margin="0,0,6,4"/>
             <Button Content="Экспорт .chip" Command="{Binding ExportCommand}" Margin="0,0,6,4"/>
-            <TextBox Text="{Binding CopyName, UpdateSourceTrigger=PropertyChanged}" Width="130" ToolTip="Имя дубликата" Margin="0,0,6,4"/>
+            <Grid Width="145" Margin="0,0,6,4">
+                <TextBox Text="{Binding CopyName, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Имя дубликата"/>
+                <TextBlock Text="Имя дубликата" Margin="9,0" IsHitTestVisible="False" VerticalAlignment="Center"
+                           Foreground="{DynamicResource MutedBrush}">
+                    <TextBlock.Style><Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding CopyName}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                        </Style.Triggers>
+                    </Style></TextBlock.Style>
+                </TextBlock>
+            </Grid>
             <Button Content="Сохранить дубликат" Command="{Binding DuplicateCommand}" Margin="0,0,6,4"/>
         </WrapPanel>
     </StackPanel>

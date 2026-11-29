@@ -27,7 +27,7 @@ public sealed class ChipFootprintPreview : FrameworkElement
         dc.PushTransform(new TranslateTransform(ActualWidth / 2 - (bounds.X + bounds.Width / 2) * scale,
             ActualHeight / 2 - (bounds.Y + bounds.Height / 2) * scale));
         dc.PushTransform(new ScaleTransform(scale, scale));
-        ChipPackageDrawing.Draw(dc, footprint, chip.Name);
+        ChipPackageDrawing.Draw(dc, footprint, chip.Package.ToString());
         dc.Pop();
         dc.Pop();
     }

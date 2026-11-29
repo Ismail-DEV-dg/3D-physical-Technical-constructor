@@ -7,14 +7,15 @@ namespace CircuitEditor.App.ViewModels;
 
 public sealed partial class BreadboardViewModel
 {
-    private const double NoteEditorRoom = 340;
+    private const double NoteEditorRoom = 425;
     private const double NoteEditorHeight = 40;
     private const double WrappedNoteEditorHeight = 76;
-    [ObservableProperty] private bool isNoteToolActive;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsNoteModeHighlighted))] private bool isNoteToolActive;
     private MockupNote? editedNote;
     private double noteX, noteY;
     [ObservableProperty] private string noteText = "";
-    [ObservableProperty] private bool isEditingNote;
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(IsNoteModeHighlighted))] private bool isEditingNote;
+    public bool IsNoteModeHighlighted => IsNoteToolActive || IsEditingNote;
     [ObservableProperty] private bool canDeleteNote;
     [ObservableProperty] private double noteEditorX;
     [ObservableProperty] private double noteEditorY;

@@ -21,8 +21,9 @@ public static class ShortcutCatalog
         Add("Undo",Key.Z,Ctrl,"Ctrl+Z","Правка","Отменить действие");
         Add("Redo",Key.Y,Ctrl,"Ctrl+Y","Правка","Повторить действие");
         Add("Redo",Key.Z,Ctrl|Shift,"Ctrl+Shift+Z","Правка","Повторить действие");
+        Add("Cut",Key.X,Ctrl,"Ctrl+X","Правка","Вырезать выбранные компоненты",true);
         Add("Copy",Key.C,Ctrl,"Ctrl+C","Правка","Копировать выбранные компоненты");
-        Add("Paste",Key.V,Ctrl,"Ctrl+V","Правка","Вставить копию вне breadboard");
+        Add("Paste",Key.V,Ctrl,"Ctrl+V","Правка","Вставить копию вне макетной платы");
         Add("Duplicate",Key.D,Ctrl,"Ctrl+D","Правка","Дублировать выбранные компоненты",true);
         Add("SelectAll",Key.A,Ctrl,"Ctrl+A","Холст","Выделить все компоненты",true);
         Add("Rotate",Key.R,0,"R","Холст","Повернуть компонент или выбранную breadboard",true);
@@ -51,7 +52,7 @@ public static class ShortcutCatalog
         Add("NextTab",Key.Tab,Ctrl,"Ctrl+Tab","Навигация","Следующая вкладка",text:true);
         Add("PreviousTab",Key.Tab,Ctrl|Shift,"Ctrl+Shift+Tab","Навигация","Предыдущая вкладка",text:true);
         var tabs = new[] { "Макет", "Схема", "Код", "Микросхема", "3D" };
-        for(var i=0;i<tabs.Length;i++)Add("Tab"+i,(Key)((int)Key.D0+i),Ctrl,"Ctrl+"+i,"Навигация",tabs[i],text:true);
+        for(var i=0;i<tabs.Length;i++)Add("Tab"+i,(Key)((int)Key.D1+i),Ctrl,"Ctrl+"+(i+1),"Навигация",tabs[i],text:true);
         Add("Png",Key.P,Ctrl|Alt,"Ctrl+Alt+P","Экспорт","Экспорт PNG активного вида");
         Add("Svg",Key.S,Ctrl|Alt,"Ctrl+Alt+S","Экспорт","Экспорт SVG схемы");
         Add("Bom",Key.B,Ctrl|Alt,"Ctrl+Alt+B","Экспорт","Экспорт ведомости CSV");

@@ -51,6 +51,50 @@ internal static class WorkspaceViewport
         canvas.Revision++;
     }
 
+    internal static void KeepBoardsVisible(BreadboardViewModel canvas, double width, double height)
+    {
+        if (width <= 2 * MarginPixels || height <= 2 * MarginPixels) return;
+        var corners = canvas.Project.Model.Breadboards.SelectMany(board => new LayoutPoint[]
+        {
+            new(0, 0), new(board.Definition.Width, 0),
+            new(0, board.Definition.Height), new(board.Definition.Width, board.Definition.Height)
+        }.Select(point => BreadboardGeometry.World(board, point))).ToArray();
+        if (corners.Length == 0) return;
+        var scale = PhysicalSettings.PixelsPerMillimeter;
+        var topEdge = corners.Min(point => point.Y) * scale;
+        var bottomEdge = corners.Max(point => point.Y) * scale;
+        var bottom = canvas.OffsetY + bottomEdge * canvas.Zoom;
+        if (bottom <= height || bottom > canvas.ViewportHeight) return;
+        var pitch = canvas.Board?.Definition.HolePitch ?? PhysicalSettings.FreeGridMm;
+        foreach (var component in canvas.Project.Components)
+        {
+            var pose = component.MockupPlacement;
+            var bounds = ContactGeometry.Bounds(component.Footprint, pose, pitch);
+            var topOfPart = (pose.Y + bounds.Y) * scale;
+            var bottomOfPart = (pose.Y + bounds.Bottom) * scale;
+            if (canvas.OffsetY + topOfPart * canvas.Zoom < 0 ||
+                canvas.OffsetY + bottomOfPart * canvas.Zoom > canvas.ViewportHeight) continue;
+            topEdge = Math.Min(topEdge, topOfPart);
+            bottomEdge = Math.Max(bottomEdge, bottomOfPart);
+        }
+        bottom = canvas.OffsetY + bottomEdge * canvas.Zoom;
+        var top = canvas.OffsetY + topEdge * canvas.Zoom;
+        const double padding = 8;
+        var shift = bottom - height + padding;
+        if (top - shift >= padding) canvas.OffsetY -= shift;
+        else if (top >= 0)
+        {
+            var zoomThatFits = (height - 2 * padding) / Math.Max(bottomEdge - topEdge, 1);
+            var nextZoom = Math.Max(.25, Math.Min(canvas.Zoom, zoomThatFits));
+            var centerX = width / 2;
+            canvas.OffsetX = centerX + (canvas.OffsetX - centerX) * nextZoom / canvas.Zoom;
+            canvas.Zoom = nextZoom;
+            canvas.OffsetY = (height - (topEdge + bottomEdge) * nextZoom) / 2;
+        }
+        else return;
+        canvas.Revision++;
+    }
+
     internal static void Fit(MainViewModel vm)
     {
         var mock=vm.SelectedWorkspace.Kind==WorkspaceKind.Mockup;var points=new List<LayoutPoint>();

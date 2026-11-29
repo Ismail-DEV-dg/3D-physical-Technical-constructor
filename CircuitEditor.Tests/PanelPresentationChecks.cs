@@ -129,11 +129,7 @@ internal static class PanelPresentationChecks
             vm.Mockup.ShowNetColors = true;
             window.UpdateLayout();
             vm.FitViewCommand.Execute(null);
-            var frame = new System.Windows.Threading.DispatcherFrame();
-            var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(4150) };
-            timer.Tick += (_, _) => { timer.Stop(); frame.Continue = false; };
-            timer.Start();
-            System.Windows.Threading.Dispatcher.PushFrame(frame);
+            Descendants<StartupView>(window).Single().Visibility = Visibility.Collapsed;
             window.UpdateLayout();
             Capture(window, file);
             var compact=Environment.GetEnvironmentVariable("CIRCUIT_EDITOR_COMPACT_REVIEW");
@@ -142,6 +138,24 @@ internal static class PanelPresentationChecks
                 window.Width = 1000; window.Height = 600; window.UpdateLayout();
                 vm.FitViewCommand.Execute(null); window.UpdateLayout();
                 Capture(window, compact);
+            }
+            var light = Environment.GetEnvironmentVariable("CIRCUIT_EDITOR_LIGHT_REVIEW");
+            if (!string.IsNullOrWhiteSpace(light))
+            {
+                Application.Current.Resources.MergedDictionaries.Add(new ResourceDictionary
+                {
+                    Source = new Uri("pack://application:,,,/CircuitEditor.App;component/Resources/Themes/LightTech.xaml")
+                });
+                try
+                {
+                    vm.Panels.Inspector.IsOpen = true;
+                    window.UpdateLayout();
+                    Capture(window, light);
+                }
+                finally
+                {
+                    Application.Current.Resources.MergedDictionaries.RemoveAt(Application.Current.Resources.MergedDictionaries.Count - 1);
+                }
             }
         }
         } finally { window.Close(); }
@@ -239,10 +253,13 @@ internal static class PanelPresentationChecks
         vm.Mockup.IsSimulationSettingsOpen = true;
         window.UpdateLayout();
         Assert.True(flyout.IsVisible);
-        Assert.Equal(height, viewport.ActualHeight, 2);
+        Assert.True(viewport.ActualHeight < height);
+        Assert.True(flyout.TranslatePoint(new Point(0, flyout.ActualHeight), mockup).Y
+                    <= viewport.TranslatePoint(new Point(), mockup).Y);
         Assert.Equal(width, viewport.ActualWidth, 2);
         Assert.True(flyout.ActualWidth <= width);
-        Assert.True(flyout.ActualHeight <= height);
+         Assert.True(viewport.ActualHeight > 0 && flyout.ActualHeight <= height,
+             $"Settings {flyout.ActualHeight:F1}, viewport {height:F1} → {viewport.ActualHeight:F1}");
         vm.Mockup.IsSimulationSettingsOpen = false;
     }
 

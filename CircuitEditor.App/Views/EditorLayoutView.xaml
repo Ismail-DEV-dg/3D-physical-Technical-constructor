@@ -26,7 +26,7 @@
        <DataTrigger Binding="{Binding Panels.Components.IsVisible}" Value="False">
         <Setter Property="Width" Value="0"/><Setter Property="MinWidth" Value="0"/>
        </DataTrigger>
-       <DataTrigger Binding="{Binding IsMockup}" Value="False">
+       <DataTrigger Binding="{Binding IsCanvas}" Value="False">
         <Setter Property="Width" Value="0"/><Setter Property="MinWidth" Value="0"/>
        </DataTrigger>
       </Style.Triggers>
@@ -81,17 +81,17 @@
    <GridSplitter.Style>
     <Style TargetType="GridSplitter" BasedOn="{StaticResource {x:Type GridSplitter}}">
      <Style.Triggers>
-      <DataTrigger Binding="{Binding IsMockup}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+      <DataTrigger Binding="{Binding IsCanvas}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
       <DataTrigger Binding="{Binding Panels.Components.IsVisible}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
      </Style.Triggers>
     </Style>
    </GridSplitter.Style>
   </GridSplitter>
-  <controls:DockPane Grid.Column="2" x:Name="PalettePane" Pane="{Binding Panels.Components}" Badge="{Binding LibraryCount}">
+  <controls:DockPane Grid.Column="2" x:Name="PalettePane" Pane="{Binding Panels.Components}" Badge="{Binding PaletteCount}">
    <controls:DockPane.Style>
     <Style TargetType="controls:DockPane" BasedOn="{StaticResource {x:Type controls:DockPane}}">
      <Style.Triggers>
-      <DataTrigger Binding="{Binding IsMockup}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+      <DataTrigger Binding="{Binding IsCanvas}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
       <DataTrigger Binding="{Binding Panels.Components.IsVisible}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
      </Style.Triggers>
     </Style>
@@ -175,15 +175,8 @@
       </TextBlock.Style>
      </TextBlock>
     </Grid>
-    <Border Grid.Row="2" BorderBrush="{DynamicResource SubtleLineBrush}" BorderThickness="0,1,0,0" Padding="2,7,0,2">
+    <Border Grid.Row="2" Padding="2,7,0,2"><Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Project.CanEdit}" Value="False"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></Border.Style>
      <Grid>
-      <TextBlock Text="Перетащите компонент или выберите его двойным щелчком." Foreground="{DynamicResource MutedBrush}" FontSize="11" TextWrapping="Wrap">
-       <TextBlock.Style>
-        <Style TargetType="TextBlock"><Style.Triggers>
-         <DataTrigger Binding="{Binding Project.CanEdit}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
-        </Style.Triggers></Style>
-       </TextBlock.Style>
-      </TextBlock>
       <StackPanel>
        <StackPanel.Style>
         <Style TargetType="StackPanel">

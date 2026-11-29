@@ -16,7 +16,7 @@ public sealed class StartupLettering : FrameworkElement
         CreateStroke("M 46,41 C 45,45 41,52 45,54 C 48,55 53,50 57,45"),
         CreateStroke("M 49,34 L 49.5,33"),
         CreateStroke("M 55,49 Q 58,44 59,39 Q 61,40 61,44 C 65,40 67,39 69,42 C 71,45 66,50 65,52 Q 67,57 76,46"),
-        CreateStroke("M 76,46 C 84,39 84,35 80,37 C 74,40 69,53 77,54 C 82,55 87,50 91,45"),
+        CreateStroke("M 76,46 C 79,40 84,37 86,39 C 82,36 75,42 74,49 C 72,55 80,57 86,51 L 91,45"),
         CreateStroke("M 91,45 Q 94,40 96,39 C 93,46 88,53 92,55 C 95,57 101,50 105,41 C 102,47 100,55 104,55 Q 109,54 114,45"),
         CreateStroke("M 114,45 L 117,40 C 115,47 110,54 114,55 Q 120,55 125,46"),
         CreateStroke("M 120,33 L 120.4,32.5"),

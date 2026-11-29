@@ -13,7 +13,7 @@ namespace CircuitEditor.Tests;
 public sealed class SketchLaunchTests
 {
     [Fact]
-    public void GlobalShortcutOpensMockupAndCircuitStartUsesSeparateSession()
+    public void GlobalShortcutKeepsWorkspaceAndCircuitStartUsesSeparateSession()
     {
         using var design = new ElectricalTestCircuit();
         var uno = design.Add("arduino-uno");
@@ -26,9 +26,10 @@ public sealed class SketchLaunchTests
             new TestWindowService(), simulation: sim);
 
         env.Project.UpdateSketch(new("void setup() { pinMode(13, OUTPUT); digitalWrite(13, HIGH); } void loop() {}"));
-        main.SelectedWorkspace = main.Code;
+        var threeD = main.Workspaces.Single(workspace => workspace.Kind == WorkspaceKind.ThreeD);
+        main.SelectedWorkspace = threeD;
         ShortcutCommands.Execute(main, "RunSketch");
-        Assert.Same(main.Mockup, main.SelectedWorkspace);
+        Assert.Same(threeD, main.SelectedWorkspace);
         Assert.True(sim.IsSketchSession);
         Assert.True(Wait(() => sim.State.Components.GetValueOrDefault(uno.Model.Id)?.Intensity == 1));
         Assert.StartsWith("Код", sim.Status);

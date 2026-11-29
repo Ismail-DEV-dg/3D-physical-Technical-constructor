@@ -24,6 +24,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     [ObservableProperty]
     [NotifyPropertyChangedFor(nameof(Palette))]
+    [NotifyPropertyChangedFor(nameof(PaletteCount))]
     private string paletteFilter = "";
 
     private IReadOnlyList<PaletteItemViewModel> library = [];
@@ -37,7 +38,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         if (Simulation is not null)
         {
             Simulation.ConfigurationRequested += OpenSimulationPanel;
-            Simulation.SketchStarted += ObserveSketch;
         }
         this.errorHelp=errorHelp;
         this.shortcutGuide=shortcutGuide;
@@ -70,11 +70,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     public ProjectAnalysisViewModel? Analysis { get; }
     public PanelLayoutViewModel Panels { get; } = new();
     public DiagnosticsViewModel Diagnostics {get;}
-    private void ObserveSketch(object? sender, EventArgs e)
-    {
-        navigation.Navigate(WorkspaceKind.Mockup);
-    }
-
     private void OnSimulationFrame(object? sender, Core.Simulation.SimulationState state)
     {
         Code.Output.ReceiveSerial(state);
@@ -88,6 +83,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private void OnInspectRequested(object? sender, EventArgs e) => OnCodeTools(sender,Analysis?.InspectorTabIndex==2?1:0);
     [RelayCommand] private void Documentation(string? section) => errorHelp?.ShowSection(section ?? "home");
     [RelayCommand] private void ShowProblems(){Diagnostics.Source="Все";Diagnostics.Severity="Все";Diagnostics.Search="";OnCodeTools(this,0);}
+    [RelayCommand] private void CheckSketch() { Code.RequestAnalysis(); ShowProblems(); }
+    [RelayCommand] private void ShowCalculation() => Analysis?.ShowResults();
+    [RelayCommand] private void ShowSerial() => OnCodeTools(this, 2);
     public ProjectSessionViewModel? Session { get; }
     public ExportViewModel? Exports { get; }
     public IReadOnlyList<WorkspaceViewModel> Workspaces => navigation.Workspaces;
@@ -104,6 +102,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     public bool IsMockup => SelectedWorkspace.Kind == WorkspaceKind.Mockup;
     public bool IsCanvas => SelectedWorkspace.Kind is WorkspaceKind.Mockup or WorkspaceKind.Schematic;
+    public bool IsDarkTheme => SelectedTheme == ThemeKind.NeonDark;
+    public bool IsLightTheme => SelectedTheme == ThemeKind.LightTech;
 
     public ThemeKind SelectedTheme
     {
@@ -137,7 +137,35 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private void RedoActive(){if(SelectedWorkspace.Kind==WorkspaceKind.Code)Code.EditorActionCommand.Execute("Redo");else if (SelectedWorkspace.Kind==WorkspaceKind.Chip) Chip.RedoCommand.Execute(null);else Project.RedoCommand.Execute(null);}
     [RelayCommand] private void CopyActive(){if(SelectedWorkspace.Kind==WorkspaceKind.Code)Code.EditorActionCommand.Execute("Copy");else Project.CopyCommand.Execute(null);}
     [RelayCommand] private void PasteActive(){if(SelectedWorkspace.Kind==WorkspaceKind.Code)Code.EditorActionCommand.Execute("Paste");else Project.PasteCommand.Execute(null);}
+    [RelayCommand] private void CutActive()
+    {
+        if (SelectedWorkspace.Kind == WorkspaceKind.Code) Code.EditorActionCommand.Execute("Cut");
+        else if (IsCanvas && Project.CanEdit && !Project.InGesture && Project.SelectedCount > 0)
+        {
+            Project.CopyCommand.Execute(null);
+            Project.RemoveSelected();
+        }
+    }
+    [RelayCommand] private void DuplicateActive()
+    {
+        if (SelectedWorkspace.Kind == WorkspaceKind.Code) Code.EditorActionCommand.Execute("DuplicateLine");
+        else if (IsCanvas && Project.CanEdit && !Project.InGesture && Project.SelectedCount > 0)
+        {
+            Project.CopyCommand.Execute(null);
+            Project.PasteCommand.Execute(null);
+        }
+    }
+    [RelayCommand] private void SelectAllActive()
+    {
+        if (SelectedWorkspace.Kind == WorkspaceKind.Code) Code.EditorActionCommand.Execute("SelectAll");
+        else if (IsCanvas && !Project.InGesture)
+        {
+            var command = IsMockup ? Mockup.InputCommand : Schematic.InputCommand;
+            command.Execute(new Interaction.CanvasInput(Interaction.CanvasAction.SelectAll));
+        }
+    }
     public int LibraryCount => library.Count;
+    public int PaletteCount => Palette.Count;
 
     public bool HasPaletteSelection => SelectedPaletteItem is not null;
     public double CursorX => SelectedWorkspace.Kind == WorkspaceKind.Mockup ? Mockup.CursorX : Schematic.CursorX;
@@ -161,6 +189,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             SelectedPaletteItem = library.FirstOrDefault(item => item.Definition.Id == current.Definition.Id);
         OnPropertyChanged(nameof(Palette));
         OnPropertyChanged(nameof(LibraryCount));
+        OnPropertyChanged(nameof(PaletteCount));
     }
 
     private void OnProjectChanged(object? sender, PropertyChangedEventArgs args)
@@ -185,6 +214,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     private void PlaceComponent(PaletteItemViewModel? item)
     {
         if (item is null || !Project.CanEdit) return;
+        if (SelectedWorkspace.Kind == WorkspaceKind.Schematic)
+        {
+            Schematic.AddComponent(item.Definition, (Schematic.ViewportWidth / 2 - Schematic.OffsetX) / Schematic.Zoom,
+                (Schematic.ViewportHeight / 2 - Schematic.OffsetY) / Schematic.Zoom);
+            return;
+        }
         navigation.Navigate(WorkspaceKind.Mockup);
         Mockup.ArmPlacement(item.Definition.Id);
     }
@@ -241,6 +276,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         if (args.PropertyName == nameof(INavigationService.Current))
         {
+            if (!IsMockup && !Project.InGesture) Project.Wiring.Cancel();
+            if (SelectedWorkspace.Kind != WorkspaceKind.Schematic) Schematic.IsWiring = false;
+            Project.Wiring.SelectForInspection(null);
+            Project.StatusMessage = "";
+            StatusMessage = "";
             if (SelectedWorkspace.Kind == WorkspaceKind.Code) Code.EnsureEntryPoints();
             OnPropertyChanged(nameof(SelectedWorkspace));
             OnPropertyChanged(nameof(IsMockup));
@@ -256,8 +296,10 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         if (args.PropertyName == nameof(IThemeService.CurrentTheme))
         {
             OnPropertyChanged(nameof(SelectedTheme));
+            OnPropertyChanged(nameof(IsDarkTheme));
+            OnPropertyChanged(nameof(IsLightTheme));
             StatusMessage = SelectedTheme == ThemeKind.NeonDark
-                ? "Тема: Neon Dark" : "Тема: Light Tech";
+                ? "Тёмная тема" : "Светлая тема";
         }
     }
 
@@ -267,7 +309,6 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         if (Simulation is not null)
         {
             Simulation.ConfigurationRequested -= OpenSimulationPanel;
-            Simulation.SketchStarted -= ObserveSketch;
             Simulation.FrameChanged -= OnSimulationFrame;
         }
         Code.ShowCodeRequested-=OnShowCode;Code.PropertyChanged-=OnCodeChanged;

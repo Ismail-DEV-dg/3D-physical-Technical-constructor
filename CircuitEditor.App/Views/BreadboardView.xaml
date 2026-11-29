@@ -37,7 +37,7 @@
             <Setter Property="StrokeEndLineCap" Value="Round"/>
             <Setter Property="StrokeLineJoin" Value="Round"/>
         </Style>
-        <Style x:Key="CanvasAction" TargetType="Button" BasedOn="{StaticResource QuietAction}">
+        <Style x:Key="CanvasAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Height" Value="28"/>
             <Setter Property="Padding" Value="7,0"/>
             <Setter Property="Margin" Value="0,2"/>
@@ -89,13 +89,14 @@
     </UserControl.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="52"/>
+            <ColumnDefinition Width="58"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
         <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource SubtleLineBrush}"
                 BorderThickness="1" Margin="0,0,7,0" Padding="3" CornerRadius="8"
                 VerticalAlignment="Top">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
             <StackPanel>
                 <Grid>
                     <Button Command="{Binding BeginNoteCommand}" ToolTip="{input:ShortcutHint Note}" IsEnabled="{Binding Project.CanEdit}"
@@ -103,7 +104,7 @@
                         <Button.Style>
                             <Style TargetType="Button" BasedOn="{StaticResource ToolRailButton}">
                                 <Style.Triggers>
-                                    <DataTrigger Binding="{Binding IsNoteToolActive}" Value="True">
+                                    <DataTrigger Binding="{Binding IsNoteModeHighlighted}" Value="True">
                                         <Setter Property="Background" Value="{DynamicResource SelectedBrush}"/>
                                         <Setter Property="Foreground" Value="{DynamicResource AccentHoverBrush}"/>
                                     </DataTrigger>
@@ -113,7 +114,7 @@
                         <Path Style="{StaticResource ToolRailSymbol}" Data="M3,4 H17 M10,4 V16 M7,16 H13"/>
                     </Button>
                     <Border Style="{StaticResource ToolRailMarker}" IsHitTestVisible="False"
-                            Visibility="{Binding IsNoteToolActive, Converter={StaticResource VisibleIf}}"/>
+                            Visibility="{Binding IsNoteModeHighlighted, Converter={StaticResource VisibleIf}}"/>
                 </Grid>
                 <Grid Margin="0,3,0,0">
                     <Button Command="{Binding ToggleRulerCommand}" ToolTip="{input:ShortcutHint Measure}" AutomationProperties.Name="Линейка">
@@ -153,6 +154,7 @@
                     <Path Style="{StaticResource ToolRailSymbol}" Data="M2,2 H16 V16 H2 Z M2,7 H16 M2,11 H16 M7,2 V16 M11,2 V16"/>
                 </ToggleButton>
                 <Border Height="1" Margin="6,5" Background="{DynamicResource SubtleLineBrush}"/>
+                <TextBlock Text="Детали" FontSize="8" HorizontalAlignment="Center" Foreground="{DynamicResource MutedBrush}" Margin="0,2"/>
                 <Button Style="{StaticResource ToolRailButton}" Command="{Binding ArmQuickPlacementCommand}" CommandParameter="splitter"
                         input:PaletteDragBehavior.QuickItem="splitter" IsEnabled="{Binding Project.CanEdit}"
                         ToolTip="Разветвитель" AutomationProperties.Name="Разветвитель">
@@ -169,11 +171,13 @@
                     <Path Style="{StaticResource ToolRailSymbol}" Data="M3,3 H15 L18,6 V16 H3 Z M1,7 H5 V11 H1 Z M8,7 H14 V12 H8 Z M7,5 H15 M7,14 H15"/>
                 </Button>
             </StackPanel>
+            </ScrollViewer>
         </Border>
 
         <Border Grid.Column="1" Style="{StaticResource Panel}" ClipToBounds="True" Background="{DynamicResource WorkSurfaceBrush}">
-            <Grid>
+            <Grid x:Name="CanvasHost">
                 <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition/>
                     <RowDefinition Height="Auto"/>
@@ -193,10 +197,10 @@
                         </ToggleButton>
                         <WrapPanel VerticalAlignment="Center" IsEnabled="{Binding Project.CanEdit}">
                             <StackPanel Orientation="Horizontal">
-                                <Button Style="{StaticResource CanvasAction}" Content="↶" Width="28" Padding="0" FontSize="16"
+                                <Button Style="{StaticResource CanvasAction}" Content="↶ Отменить"
                                         Command="{Binding Project.UndoCommand}" ToolTip="{input:ShortcutHint Undo}"
                                         AutomationProperties.Name="Отменить"/>
-                                <Button Style="{StaticResource CanvasAction}" Content="↷" Width="28" Padding="0" FontSize="16"
+                                <Button Style="{StaticResource CanvasAction}" Content="↷ Повторить"
                                         Command="{Binding Project.RedoCommand}" ToolTip="{input:ShortcutHint Redo}"
                                         AutomationProperties.Name="Повторить"/>
                                 <Border Style="{StaticResource ToolbarSeparator}"/>
@@ -232,7 +236,8 @@
                                     Command="{Binding RotateSelectedCommand}" ToolTip="{input:ShortcutHint Rotate}"/>
                             <Button Content="Удалить" Command="{Binding DeleteSelectedCommand}" ToolTip="{input:ShortcutHint Delete}">
                                 <Button.Style>
-                                    <Style TargetType="Button" BasedOn="{StaticResource DangerQuietAction}">
+                                    <Style TargetType="Button" BasedOn="{StaticResource CanvasAction}">
+                                        <Setter Property="Foreground" Value="{DynamicResource DangerBrush}"/>
                                         <Setter Property="Height" Value="28"/>
                                         <Setter Property="Padding" Value="7,0"/>
                                         <Setter Property="Margin" Value="0,2"/>
@@ -274,26 +279,16 @@
                     </DockPanel>
                 </Border>
 
-                <Grid Grid.Row="1" x:Name="CanvasViewport" ClipToBounds="True">
-                    <controls:BreadboardSurface Simulation="{Binding Simulation.State}" ShowVoltage="{Binding Simulation.ShowVoltage}"
-                        ShowCurrent="{Binding Simulation.ShowCurrent}" Scene="{Binding}" Revision="{Binding Revision}"
-                        AllowDrop="{Binding Project.CanEdit}" input:CanvasInputBehavior.Command="{Binding InputCommand}"
-                        AutomationProperties.Name="Макет электрической цепи">
-                        <controls:BreadboardSurface.Style>
-                            <Style TargetType="controls:BreadboardSurface">
-                                <Setter Property="Background" Value="{DynamicResource CanvasFieldBrush}"/>
-                                <Style.Triggers>
-                                    <DataTrigger Binding="{Binding ShowGrid}" Value="False">
-                                        <Setter Property="Background" Value="{DynamicResource WorkSurfaceBrush}"/>
-                                    </DataTrigger>
-                                </Style.Triggers>
-                            </Style>
-                        </controls:BreadboardSurface.Style>
-                    </controls:BreadboardSurface>
-                    <views:InstrumentDeckView DataContext="{Binding Simulation.Instruments}"/>
-                    <Border x:Name="SimulationBody" HorizontalAlignment="Right" VerticalAlignment="Top" MaxWidth="455"
+                    <Border x:Name="SimulationBody" Grid.Row="1"
                             Margin="7" Padding="10,8" Style="{StaticResource Panel}"
                             Visibility="{Binding IsSimulationSettingsOpen, Converter={StaticResource VisibleIf}}">
+                        <Border.MaxHeight>
+                            <MultiBinding Converter="{StaticResource PaneLimit}" ConverterParameter="InlineSimulation">
+                                <Binding ElementName="CanvasHost" Path="ActualHeight"/>
+                                <Binding ElementName="CanvasToolbar" Path="ActualHeight"/>
+                                <Binding ElementName="CanvasFooter" Path="ActualHeight"/>
+                            </MultiBinding>
+                        </Border.MaxHeight>
                         <DockPanel>
                             <DockPanel DockPanel.Dock="Top" Margin="5,0,0,4">
                                 <Button DockPanel.Dock="Right" Style="{StaticResource CanvasAction}" Content="×"
@@ -312,27 +307,46 @@
                         </DockPanel>
                     </Border>
 
+                <Grid Grid.Row="2" x:Name="CanvasViewport" ClipToBounds="True">
+                    <controls:BreadboardSurface Simulation="{Binding Simulation.State}" ShowVoltage="{Binding Simulation.ShowVoltage}"
+                        ShowCurrent="{Binding Simulation.ShowCurrent}" Scene="{Binding}" Revision="{Binding Revision}"
+                        AllowDrop="{Binding Project.CanEdit}" input:CanvasInputBehavior.Command="{Binding InputCommand}"
+                        AutomationProperties.Name="Макет электрической цепи">
+                        <controls:BreadboardSurface.Style>
+                            <Style TargetType="controls:BreadboardSurface">
+                                <Setter Property="Background" Value="{DynamicResource CanvasFieldBrush}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding ShowGrid}" Value="False">
+                                        <Setter Property="Background" Value="{DynamicResource WorkSurfaceBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </controls:BreadboardSurface.Style>
+                    </controls:BreadboardSurface>
+                    <views:InstrumentDeckView DataContext="{Binding Simulation.Instruments}"/>
+
                     <Canvas Panel.ZIndex="3">
                         <Border Canvas.Left="{Binding NoteEditorX}" Canvas.Top="{Binding NoteEditorY}" Style="{StaticResource Panel}" Padding="5"
                                 MaxWidth="{Binding ActualWidth, ElementName=CanvasViewport}"
                                 Visibility="{Binding IsEditingNote, Converter={StaticResource VisibleIf}}">
                             <WrapPanel>
-                                <TextBox Width="170" MaxLength="160" Text="{Binding NoteText, UpdateSourceTrigger=PropertyChanged}"
+                                <Grid><TextBox x:Name="NoteInput" Width="155" MaxLength="160" Text="{Binding NoteText, UpdateSourceTrigger=PropertyChanged}"
                                          AutomationProperties.Name="Текст заметки" ToolTip="Enter — сохранить. Esc — закрыть."
                                          input:FocusWhenVisible.Enabled="True">
                                     <TextBox.InputBindings>
                                         <KeyBinding Key="Enter" Command="{Binding SaveNoteCommand}"/>
                                         <KeyBinding Key="Escape" Command="{Binding CancelNoteCommand}"/>
                                     </TextBox.InputBindings>
-                                </TextBox>
+                                </TextBox><TextBlock Text="Введите подпись…" Margin="9,0" VerticalAlignment="Center" IsHitTestVisible="False" Foreground="{DynamicResource MutedBrush}"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=NoteInput}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock></Grid>
                                 <Button Content="Сохранить" Command="{Binding SaveNoteCommand}" Margin="5,0,0,0"/>
+                                <Button Content="Отмена" Command="{Binding CancelNoteCommand}" Margin="5,0,0,0"/>
                                 <Button Content="Удалить" Command="{Binding DeleteNoteCommand}" Margin="5,0,0,0"
                                         Visibility="{Binding CanDeleteNote, Converter={StaticResource VisibleIf}}"/>
                             </WrapPanel>
                         </Border>
                     </Canvas>
                 </Grid>
-                <Border Grid.Row="2" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource SubtleLineBrush}"
+                <Border Grid.Row="3" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource SubtleLineBrush}"
                         BorderThickness="0,1,0,0" Padding="10,6">
                     <TextBlock x:Name="CanvasFooter" TextTrimming="CharacterEllipsis" FontSize="11"
                                ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}">

@@ -1,3 +1,4 @@
+using CircuitEditor.App.Services;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
@@ -5,6 +6,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using CircuitEditor.App.ViewModels;
 using CircuitEditor.Core.Physical;
+using CircuitEditor.Core.Layout;
 using CircuitEditor.Core.Simulation;
 
 namespace CircuitEditor.App.Controls;
@@ -44,7 +46,13 @@ public sealed class BreadboardSurface : FrameworkElement
     public BreadboardViewModel? Scene { get => (BreadboardViewModel?)GetValue(SceneProperty); set => SetValue(SceneProperty, value); }
     public int Revision { get => (int)GetValue(RevisionProperty); set => SetValue(RevisionProperty, value); }
     public Brush Background { get => (Brush)GetValue(BackgroundProperty); set => SetValue(BackgroundProperty, value); }
-    public BreadboardSurface() {AddVisualChild(hover);Unloaded += (_, _) => { tip.IsOpen = false; hover.Update(null);ClearDrawings(); };}
+    public BreadboardSurface()
+    {
+        AddVisualChild(hover);
+        tip.SetResourceReference(Control.BackgroundProperty, "PanelBrush");
+        tip.SetResourceReference(Control.ForegroundProperty, "TextBrush");
+        Unloaded += (_, _) => { tip.IsOpen = false; hover.Update(null); ClearDrawings(); };
+    }
     private void ClearDrawings() { hover.Update(null); components.Clear(); displays.Clear(); breadboard.Clear(); }
     public string? GetPinToolTip(Point point) => GetPinToolTip(point, out _);
 
@@ -105,6 +113,20 @@ public sealed class BreadboardSurface : FrameworkElement
             RealComponentDrawing.DrawSelection(dc, item, pose, pitch,
                 scene.Preview is { Success: false } && item.IsSelected, signal?.Angle);
             dc.Pop();
+            if (item.IsSelected)
+            {
+                var label = item.Footprint.Renderer == "axial-resistor" ? $"{item.Reference}  {item.Model.Value}" : item.Reference;
+                DrawBadge(dc, label, new(bounds.X, bounds.Y - 3), RealComponentDrawing.ReferenceFontSizeMm);
+            }
+            if (scene.ShowWireLabels && item.Footprint.Contacts.Count <= 8)
+            {
+                foreach (var contact in item.Footprint.Contacts)
+                {
+                    var position = ContactGeometry.World(item.Footprint, contact, pose, pitch);
+                    var label = item.Model.Definition.Pins.FirstOrDefault(pin => pin.Id == contact.ElectricalPinId)?.Name;
+                    DrawBadge(dc, label ?? contact.Id, new(position.X + .45, position.Y + .4), 1.25);
+                }
+            }
         }
         WireDrawing.Draw(dc, scene, simulation: Simulation, showVoltage: ShowVoltage, showCurrent: ShowCurrent, cache: wires,
             viewport: viewport);
@@ -119,14 +141,27 @@ public sealed class BreadboardSurface : FrameworkElement
         if (scene.RulerStart is { } start && scene.RulerEnd is { } end)
         {
             var ink = PhysicalDrawing.Ink("#FFD47A");
+            dc.DrawLine(new Pen(PhysicalDrawing.Ink("#222632"), .85), new Point(start.X, start.Y), new Point(end.X, end.Y));
             dc.DrawLine(new Pen(ink, .4) { DashStyle = DashStyles.Dash }, new Point(start.X, start.Y), new Point(end.X, end.Y));
             var dx = end.X - start.X;
             var dy = end.Y - start.Y;
-            PhysicalDrawing.Text(dc, $"{Math.Sqrt(dx * dx + dy * dy):0.##} мм", end.X + 1.5, end.Y - 4, 2.8, ink);
+            DrawBadge(dc, $"{Math.Sqrt(dx * dx + dy * dy):0.##} мм", new(end.X + 1.5, end.Y - 4), 2.3);
         }
         AnalysisDrawing.Draw(dc,scene.Project,true);
         VoltageDrawing.Draw(dc,scene.Project,true);
         dc.Pop(); dc.Pop();
+    }
+
+    private void DrawBadge(DrawingContext dc, string label, Point position, double size)
+    {
+        const double padding = .42;
+        var foreground = TryFindResource("TextBrush") as Brush ?? Brushes.White;
+        var background = TryFindResource("PanelBrush") as Brush ?? Brushes.Black;
+        var border = TryFindResource("LineBrush") as Brush ?? Brushes.Gray;
+        var text = WpfTextMeasurer.Format(label, size, foreground);
+        dc.DrawRoundedRectangle(background, new Pen(border, .18),
+            new Rect(position.X - padding, position.Y - padding, text.Width + 2 * padding, text.Height + 2 * padding), .45, .45);
+        dc.DrawText(text, position);
     }
     private void RefreshHover()
     {
@@ -157,8 +192,7 @@ public sealed class BreadboardSurface : FrameworkElement
         var x = PhysicalSettings.ToMillimeters((point.X - scene.OffsetX) / scene.Zoom);
         var y = PhysicalSettings.ToMillimeters((point.Y - scene.OffsetY) / scene.Zoom);
         var item = scene.Project.Components.LastOrDefault(item => scene.Hit(item, x, y));
-        string? text = pinText ?? (item is null ? null : $"{item.Reference} · {item.Name}\n{item.Model.Value}" +
-            (item.Footprint.Renderer == "placeholder" ? "\nВременная заглушка корпуса." : ""));
+        string? text = pinText ?? (item is null ? null : $"{item.Reference} · {item.Name}");
         if (text is null && scene.Board is { } board)
         {
             var hole = board.Definition.Holes.FirstOrDefault(hole =>
@@ -167,12 +201,10 @@ public sealed class BreadboardSurface : FrameworkElement
             if (hole is not null)
             {
                 var occupied = scene.Project.Model.Bindings.Any(binding => binding.BoardId == board.Id && binding.HoleId == hole.Id);
-                text = $"{hole.Id}\nГруппа: {hole.GroupId}\n{(occupied ? "Занято" : "Свободно")}";
+                text = $"{hole.Id} · {hole.GroupId} · {(occupied ? "занято" : "свободно")}";
             }
         }
         if (text is null) { tip.IsOpen = false; return; }
-        if (!isSplitter) text+=item is not null ? "\nR — поворот · Del — удалить · Ctrl+D — копия\nW — перемычки · V / Esc — перемещение · F1 — справка"
-            : "\nW — перемычки · край платы: перетащить, R — повернуть · F1 — справка";
         tip.PlacementTarget = this;
         if (!Equals(tip.Content, text)) tip.Content = text;
         if (!tip.IsOpen) tip.IsOpen = true;

@@ -9,7 +9,8 @@ namespace CircuitEditor.App.Controls.ThreeD;
 internal static class SceneShadow
 {
     private const int TextureSize = 64;
-    private static readonly Lazy<Material> Ink = new(CreateMaterial);
+    private static readonly Lazy<Material> Ink = new(() => CreateMaterial(103));
+    private static readonly Lazy<Material> BreadboardInk = new(() => CreateMaterial(142));
 
     internal static GeometryModel3D? Create(SceneNode node)
     {
@@ -36,10 +37,10 @@ internal static class SceneShadow
             TextureCoordinates = new([new(0, 0), new(0, 1), new(1, 1), new(1, 0)])
         };
         mesh.Freeze();
-        return SceneMeshes.Model(mesh, Ink.Value);
+        return SceneMeshes.Model(mesh, node.Layer == SceneLayer.Breadboard ? BreadboardInk.Value : Ink.Value);
     }
 
-    private static Material CreateMaterial()
+    private static Material CreateMaterial(byte peakOpacity)
     {
         var pixels = new byte[TextureSize * TextureSize * 4];
         for (var y = 0; y < TextureSize; y++)
@@ -48,7 +49,7 @@ internal static class SceneShadow
                 var dx = Math.Max(Math.Abs((x + .5) / TextureSize - .5) - .31, 0);
                 var dy = Math.Max(Math.Abs((y + .5) / TextureSize - .5) - .31, 0);
                 var ramp = Math.Clamp(1 - Math.Sqrt(dx * dx + dy * dy) / .17, 0, 1);
-                pixels[(y * TextureSize + x) * 4 + 3] = (byte)Math.Round(103 * ramp * ramp * (3 - 2 * ramp));
+                pixels[(y * TextureSize + x) * 4 + 3] = (byte)Math.Round(peakOpacity * ramp * ramp * (3 - 2 * ramp));
             }
         var texture = BitmapSource.Create(TextureSize, TextureSize, 96, 96, PixelFormats.Pbgra32, null, pixels, TextureSize * 4);
         texture.Freeze();

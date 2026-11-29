@@ -5,7 +5,7 @@
  xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
  UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display"
  Title="Горячие клавиши" Width="850" Height="700" MinWidth="700" MinHeight="480" WindowStartupLocation="CenterOwner"
- Background="{DynamicResource BackgroundBrush}" Foreground="{DynamicResource TextBrush}" FontFamily="{StaticResource UiFont}">
+ Background="{DynamicResource BackgroundBrush}" Foreground="{DynamicResource TextBrush}" FontFamily="{StaticResource UiFont}" WindowStyle="None">
  <shell:WindowChrome.WindowChrome><shell:WindowChrome CaptionHeight="39" ResizeBorderThickness="6" GlassFrameThickness="0" UseAeroCaptionButtons="False"/></shell:WindowChrome.WindowChrome>
  <Window.InputBindings><KeyBinding Key="Escape" Command="{Binding CloseCommand}"/></Window.InputBindings>
  <Window.Resources><CollectionViewSource x:Key="GroupedShortcuts" Source="{Binding Entries}">
@@ -14,7 +14,7 @@
  <Border Style="{StaticResource Panel}" Padding="14,0,14,12"><Grid>
  <Grid.RowDefinitions><RowDefinition Height="40"/><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
  <DockPanel Margin="4,0,0,0">
- <Button DockPanel.Dock="Right" Content="×" AutomationProperties.Name="Закрыть" Style="{DynamicResource CloseCaptionButton}" Command="{Binding CloseCommand}" shell:WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Закрыть · Esc"/>
+ <Button DockPanel.Dock="Right" AutomationProperties.Name="Закрыть" Style="{DynamicResource CloseCaptionButton}" Command="{Binding CloseCommand}" shell:WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Закрыть · Esc"><Path Data="M2,2 L12,12 M12,2 L2,12" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4"/></Button>
  <TextBlock Text="Горячие клавиши" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
  </DockPanel>
  <TextBlock Grid.Row="1" Text="Дважды щёлкните по текущим клавишам в списке и нажмите новое сочетание. Esc отменяет запись." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,12"/>
@@ -25,7 +25,6 @@
    <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers>
     <MultiDataTrigger><MultiDataTrigger.Conditions>
      <Condition Binding="{Binding Search}" Value=""/>
-     <Condition Binding="{Binding IsKeyboardFocused, ElementName=HelpSearch}" Value="False"/>
     </MultiDataTrigger.Conditions><Setter Property="Visibility" Value="Visible"/></MultiDataTrigger>
    </Style.Triggers></Style></TextBlock.Style>
   </TextBlock>

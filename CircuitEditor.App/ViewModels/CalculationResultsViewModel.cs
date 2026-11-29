@@ -6,6 +6,7 @@ public sealed partial class CalculationResultsViewModel(ProjectViewModel project
 {
     public DcResult? Result {get;private set;}
     public bool IsStale {get;private set;}=true;
+    public bool HasErrors => !IsStale && Result is { Success: false };
     public IReadOnlyList<CalculationRowViewModel> Entries {get;private set;}=[];
     public IReadOnlyList<string> Rows => Entries.Select(e=>$"{e.Title}: {e.Value} {e.Detail}").ToArray();
     public string Summary=>IsStale ? "Результаты устарели — рассчитайте цепь." : Result?.Success==true ? "DC-расчёт выполнен. Напряжения относительно земли своего острова." : "Расчёт содержит ошибки; неопределённые величины не заменены нулями.";
@@ -42,7 +43,7 @@ public sealed partial class CalculationResultsViewModel(ProjectViewModel project
                         $"I = {QuantityFormatter.Format(b.Current,"А")}   P = {QuantityFormatter.Format(b.Power,"Вт")}","Деталь")))
                 .ToArray();
         }
-        OnPropertyChanged(nameof(Result));OnPropertyChanged(nameof(IsStale));OnPropertyChanged(nameof(Entries));
+        OnPropertyChanged(nameof(Result));OnPropertyChanged(nameof(IsStale));OnPropertyChanged(nameof(HasErrors));OnPropertyChanged(nameof(Entries));
         OnPropertyChanged(nameof(Rows));OnPropertyChanged(nameof(Summary));OnPropertyChanged(nameof(HasEntries));
         OnPropertyChanged(nameof(EmptyMessage));project.InvalidatePresentation();
     }

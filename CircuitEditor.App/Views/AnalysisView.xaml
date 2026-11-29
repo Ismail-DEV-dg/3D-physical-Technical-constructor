@@ -3,8 +3,8 @@
  xmlns:views="clr-namespace:CircuitEditor.App.Views" xmlns:input="clr-namespace:CircuitEditor.App.Interaction">
  <Grid Margin="9,7"><Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
   <Border Background="{DynamicResource ToolRailBrush}" CornerRadius="8" Padding="6,3" Margin="3,0,3,2"><WrapPanel>
-   <Button Style="{StaticResource PrimaryAction}" Content="Проверить схему" Command="{Binding CheckCommand}" Padding="9,5" Margin="0,0,6,0" ToolTip="{input:ShortcutHint Check}"/>
-   <Button Style="{StaticResource QuietAction}" Content="Рассчитать DC" Command="{Binding CalculateCommand}" Padding="9,5" Margin="0,0,10,0" ToolTip="{input:ShortcutHint Calculate}"/>
+   <Button Content="Проверить схему" Command="{Binding CheckCommand}" Padding="9,5" Margin="0,0,6,0" ToolTip="{input:ShortcutHint Check}"/>
+   <Button Content="Рассчитать DC" Command="{Binding CalculateCommand}" Padding="9,5" Margin="0,0,10,0" ToolTip="{input:ShortcutHint Calculate}"/>
    <CheckBox Content="Напряжения на холсте" IsChecked="{Binding Results.ShowVoltages}"/>
   </WrapPanel></Border>
   <TabControl Grid.Row="1" Style="{StaticResource PaneTabs}" SelectedIndex="{Binding DataContext.Panels.ToolTabIndex, RelativeSource={RelativeSource AncestorType=views:EditorLayoutView}}">

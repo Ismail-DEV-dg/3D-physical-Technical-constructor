@@ -14,7 +14,9 @@ public sealed partial class CalculatorViewModel : ObservableObject
     {
         this.project=project;var data=repository.Load();catalog=data.Value;Profiles=new ObservableCollection<LedProfile>(catalog?.LedProfiles??[]);
         Bands.CollectionChanged+=(_,_)=>OnPropertyChanged(nameof(VisibleBands));
-        selectedProfile=Profiles.FirstOrDefault();Result=data.Error??"Введите значения с единицами; для закона Ома заполните ровно два поля.";
+        selectedProfile=Profiles.FirstOrDefault();
+        if (data.Error is { } error) Result = error;
+        else Ohm();
     }
     public event EventHandler? CloseRequested;
     [RelayCommand] private void Close()=>CloseRequested?.Invoke(this,EventArgs.Empty);
@@ -25,20 +27,36 @@ public sealed partial class CalculatorViewModel : ObservableObject
     public ObservableCollection<string> Bands {get;}=new(ResistorMarking.GetBands("220 Ω",5,4).Append(ResistorMarking.Colors[^2]));
     [ObservableProperty] private string u="5 В";
     [ObservableProperty] private string i="";
-    [ObservableProperty] private string r="1 kΩ";
+    [ObservableProperty] private string r="1 кОм";
     [ObservableProperty] private string p="";
     [ObservableProperty] private string dividerSupply="5 В";
-    [ObservableProperty] private string upper="1 kΩ";
-    [ObservableProperty] private string lower="1 kΩ";
+    [ObservableProperty] private string upper="1 кОм";
+    [ObservableProperty] private string lower="1 кОм";
     [ObservableProperty] private string ledSupply="5 В";
     [ObservableProperty] private string ledCurrent="15 мА";
     [ObservableProperty] private LedProfile? selectedProfile;
     [ObservableProperty] private ResistorSeriesKind series=ResistorSeriesKind.E12;
     [ObservableProperty] private string bandResistance="220 Ω";
     [ObservableProperty] private int bandCount=4;
+    [ObservableProperty] private int activeTab;
     [ObservableProperty] private string result="";
     public IReadOnlyList<string> VisibleBands=>Bands.Take(BandCount).ToArray();
-    partial void OnBandCountChanged(int value)=>OnPropertyChanged(nameof(VisibleBands));
+    public bool HasFifthBand => BandCount == 5;
+    partial void OnBandCountChanged(int value)
+    {
+        OnPropertyChanged(nameof(VisibleBands));
+        OnPropertyChanged(nameof(HasFifthBand));
+    }
+    partial void OnActiveTabChanged(int value)
+    {
+        switch (value)
+        {
+            case 0: Ohm(); break;
+            case 1: Divider(); break;
+            case 2: Led(); break;
+            case 3: DecodeBands(); break;
+        }
+    }
     public void LoadSelectedLed()
     {
         if(project.SelectedComponent?.Model is { } c && c.Definition.Id=="led" && catalog is not null)

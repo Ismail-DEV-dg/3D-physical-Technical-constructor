@@ -138,14 +138,7 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
         {
             var end = WireGeometry.Nearest(project.Model, point);
             if (end is null) { project.StatusMessage = "Выберите контакт или отверстие; Esc — отмена."; return true; }
-            try
-            {
-                var wire = new Wire(first, end, color, isStraight: straightForNewWires);
-                if (WireGeometry.Validate(project.Model, wire) is { } error) { project.StatusMessage = error; return true; }
-                project.Model.Circuit.PutWire(wire); first = null; selectedId = wire.Id;
-                project.Refresh(); Refresh(); project.StatusMessage = "Перемычка создана.";
-            }
-            catch (ArgumentException e) { project.StatusMessage = e.Message; }
+            Connect(first, end);
             return true;
         }
         if (Selected is { } selected)
@@ -176,6 +169,29 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
     }
     public void Cancel()
     { first = null; draggingNode = null; original = null; project.CancelGesture(); Refresh(); }
+
+    internal bool Connect(WireEndpoint start, WireEndpoint end)
+    {
+        if (!project.CanEdit) return false;
+        try
+        {
+            var wire = new Wire(start, end, color, isStraight: straightForNewWires);
+            if (WireGeometry.Validate(project.Model, wire) is { } error)
+            {
+                project.StatusMessage = error;
+                return false;
+            }
+            var own = project.BeginGesture("Соединение выводов");
+            if (first == start) first = null;
+            project.Model.Circuit.PutWire(wire);
+            if (own) project.EndGesture();
+            project.Select(null);
+            SelectForInspection(wire.Id);
+            project.StatusMessage = "Перемычка создана.";
+            return true;
+        }
+        catch (ArgumentException error) { project.StatusMessage = error.Message; return false; }
+    }
     private void BeginDrag(Wire wire, int index)
     { original = wire; draggingNode = index; Pointer = Points(wire)[index+1]; project.BeginGesture("Изменение перемычки"); }
     private void Drag(LayoutPoint point)

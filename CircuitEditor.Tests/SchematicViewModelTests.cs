@@ -12,6 +12,36 @@ public sealed class SchematicViewModelTests
     private static SchematicViewModel Create() => TestProjectFactory.Schematic();
 
     [Fact]
+    public void WireToolConnectsPhysicalContactsAndComponentSelectionClearsWireInspector()
+    {
+        using var model = Create();
+        var resistor = model.Library.Single(item => item.Id == "resistor");
+        var first = model.AddComponent(resistor, 80, 100);
+        var second = model.AddComponent(resistor, 320, 100);
+        model.IsWiring = true;
+
+        SelectPin(first);
+        SelectPin(second);
+        Assert.Single(model.Project.Model.Circuit.Wires);
+        Assert.True(model.Project.Wiring.HasSelection);
+        Assert.Null(model.SelectedComponent);
+
+        model.Project.Select(first);
+        Assert.Same(first, model.SelectedComponent);
+        Assert.False(model.Project.Wiring.HasSelection);
+        model.Project.UndoCommand.Execute(null);
+        Assert.Empty(model.Project.Model.Circuit.Wires);
+
+        void SelectPin(ComponentViewModel component)
+        {
+            var pin = component.Layout.Pins[0];
+            var point = LayoutTransform.ToWorld(component.SchematicPlacement, component.Layout, pin.Position);
+            model.InputCommand.Execute(new CanvasInput(CanvasAction.Down,
+                point.X * model.Zoom + model.OffsetX, point.Y * model.Zoom + model.OffsetY));
+        }
+    }
+
+    [Fact]
     public void DropConvertsViewportPositionSnapsAndSelectsNewComponent()
     {
         var model = Create();

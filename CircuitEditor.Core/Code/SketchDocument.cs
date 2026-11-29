@@ -4,7 +4,7 @@ public sealed record SketchDocument(string Text = SketchDocument.StarterText, Bo
     Guid? ControllerComponentId = null, string? GeneratedCircuitSignature = null)
 {
     /// <summary>Пустой исполняемый скетч Arduino.</summary>
-    public const string StarterText = "// -Abd IL-\n\nvoid setup() {\n\n}\n\nvoid loop() {\n\n}\n";
+    public const string StarterText = "void setup() {\n\n}\n\nvoid loop() {\n\n}\n";
 
     /// <summary>Дополняет открываемый или запускаемый черновик, сохраняя написанный код.</summary>
     public SketchDocument WithEntryPoints()

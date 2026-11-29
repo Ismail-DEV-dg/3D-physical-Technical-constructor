@@ -5,7 +5,7 @@
  xmlns:controls="clr-namespace:CircuitEditor.App.Controls"
  xmlns:input="clr-namespace:CircuitEditor.App.Interaction">
     <UserControl.Resources>
-        <Style x:Key="CanvasAction" TargetType="Button" BasedOn="{StaticResource QuietAction}">
+        <Style x:Key="CanvasAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Height" Value="28"/>
             <Setter Property="Padding" Value="8,0"/>
             <Setter Property="Margin" Value="0,2"/>
@@ -20,9 +20,7 @@
             <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource SubtleLineBrush}"
                     BorderThickness="0,0,0,1" CornerRadius="7,7,0,0" Padding="7,3">
                 <WrapPanel>
-                    <Button Style="{StaticResource CanvasAction}" Content="Соединения в макете"
-                            Command="{Binding DataContext.NavigateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
-                            CommandParameter="{x:Static vm:WorkspaceKind.Mockup}"/>
+                    <ToggleButton Content="Провод" IsChecked="{Binding IsWiring}" IsEnabled="{Binding Project.CanEdit}" ToolTip="{input:ShortcutHint Wire}" AutomationProperties.Name="Провод на схеме"/>
                     <Border Style="{StaticResource ToolbarSeparator}"/>
                     <Button Style="{StaticResource CanvasAction}" Content="Повернуть"
                             Command="{Binding RotateSelectedCommand}" ToolTip="{input:ShortcutHint Rotate}"/>

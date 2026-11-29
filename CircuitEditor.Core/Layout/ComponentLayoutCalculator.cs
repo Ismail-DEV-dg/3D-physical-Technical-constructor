@@ -91,7 +91,7 @@ public sealed class ComponentLayoutCalculator(ITextMeasurer measurer) : ICompone
     private static int Group(Pin pin) => pin.Type switch
     {
         PinType.Power or PinType.Ground => 0,
-        PinType.DigitalIO or PinType.PWM or PinType.UART_TX or PinType.UART_RX => 1,
+        PinType.DigitalIO or PinType.PWM or PinType.UART_TX or PinType.UART_RX or PinType.SPI => 1,
         PinType.AnalogIn => 2,
         _ => 3
     };

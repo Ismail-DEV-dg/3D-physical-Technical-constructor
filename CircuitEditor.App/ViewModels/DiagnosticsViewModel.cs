@@ -60,7 +60,8 @@ public sealed partial class DiagnosticsViewModel : ObservableObject,IDisposable
         foreach(var message in analysis?.Results.Result?.Diagnostics??[])
         {
             var id=message.Contains("Плавающий",StringComparison.OrdinalIgnoreCase)?"DC_FLOATING":message.Contains("не поддерж",StringComparison.OrdinalIgnoreCase)?"DC_UNSUPPORTED":"GENERAL";
-            rows.Add(new("Расчёт",id,message,"Warning",()=>analysis!.ShowResults(),clipboard,documentation,help));
+            var severity = analysis!.Results.HasErrors && id != "DC_UNSUPPORTED" ? "Error" : "Warning";
+            rows.Add(new("Расчёт",id,message,severity,()=>analysis.ShowResults(),clipboard,documentation,help));
         }
         foreach (var issue in simulationProblems)
         {

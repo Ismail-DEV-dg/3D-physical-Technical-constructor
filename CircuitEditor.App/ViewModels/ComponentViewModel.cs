@@ -98,10 +98,24 @@ public sealed partial class ComponentViewModel : ObservableObject
     public string PinSummary => string.Join("\n", Model.Definition.Pins.Select(DescribePin));
     private static string DescribePin(Pin pin)
     {
-        var alternatives = string.Join(", ", pin.Capabilities.Where(type => type != pin.Type));
-        return $"{pin.Name}: {pin.Type}{(alternatives.Length > 0 ? " + " + alternatives : "")}" +
-            (pin.IsInputOnly ? " / IN only" : "") + (pin.IsNoConnect ? " / NC: не подключён" : "") + (!pin.IsExposed ? " / не выведен" : "");
+        var alternatives = string.Join(", ", pin.Capabilities.Where(type => type != pin.Type).Select(PinRole));
+        return $"{pin.Name}: {PinRole(pin.Type)}{(alternatives.Length > 0 ? " + " + alternatives : "")}" +
+            (pin.IsInputOnly ? " / только вход" : "") + (pin.IsNoConnect ? " / NC: не подключён" : "") + (!pin.IsExposed ? " / не выведен" : "");
     }
+    private static string PinRole(PinType type) => type switch
+    {
+        PinType.Power => "питание",
+        PinType.Ground => "земля",
+        PinType.DigitalIO => "цифровой",
+        PinType.AnalogIn => "аналоговый вход",
+        PinType.Passive => "пассивный",
+        PinType.PWM => "ШИМ",
+        PinType.I2C_SDA => "I²C SDA",
+        PinType.I2C_SCL => "I²C SCL",
+        PinType.UART_TX => "UART TX",
+        PinType.UART_RX => "UART RX",
+        _ => type.ToString()
+    };
     [ObservableProperty] private bool isSelected;
     [ObservableProperty] private string editValue;
     [ObservableProperty] private string editColor;

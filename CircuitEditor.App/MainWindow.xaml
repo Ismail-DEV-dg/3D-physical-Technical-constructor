@@ -43,10 +43,10 @@
                     </StackPanel>
                     <Menu Grid.Column="1" FontSize="12" VerticalAlignment="Center" shell:WindowChrome.IsHitTestVisibleInChrome="True">
                     <MenuItem Header="_Файл">
-                        <MenuItem Header="Новый проект" Command="{Binding Session.NewCommand}" ToolTip="{input:ShortcutHint New}"/>
-                        <MenuItem Header="Открыть…" Command="{Binding Session.OpenCommand}" ToolTip="{input:ShortcutHint Open}"/>
-                        <MenuItem Header="Сохранить" Command="{Binding Session.SaveCommand}" ToolTip="{input:ShortcutHint Save}"/>
-                        <MenuItem Header="Сохранить как…" Command="{Binding Session.SaveAsCommand}" ToolTip="{input:ShortcutHint SaveAs}"/>
+                        <MenuItem Header="Новый проект" Command="{Binding Session.NewCommand}" ToolTip="{input:ShortcutHint New}" InputGestureText="{input:ShortcutHint New, KeysOnly=True}"/>
+                        <MenuItem Header="Открыть…" Command="{Binding Session.OpenCommand}" ToolTip="{input:ShortcutHint Open}" InputGestureText="{input:ShortcutHint Open, KeysOnly=True}"/>
+                        <MenuItem Header="Сохранить" Command="{Binding Session.SaveCommand}" ToolTip="{input:ShortcutHint Save}" InputGestureText="{input:ShortcutHint Save, KeysOnly=True}"/>
+                        <MenuItem Header="Сохранить как…" Command="{Binding Session.SaveAsCommand}" ToolTip="{input:ShortcutHint SaveAs}" InputGestureText="{input:ShortcutHint SaveAs, KeysOnly=True}"/>
                         <MenuItem Header="Примеры" ItemsSource="{Binding Session.Samples}" ItemContainerStyle="{StaticResource ExampleItem}"/>
                         <MenuItem Header="Последние файлы" ItemsSource="{Binding Session.RecentFiles}">
                             <MenuItem.ItemContainerStyle><Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
@@ -55,25 +55,28 @@
                             </Style></MenuItem.ItemContainerStyle>
                         </MenuItem>
                         <Separator/>
-                        <MenuItem Header="Экспорт PNG…" Command="{Binding Exports.PngCommand}" ToolTip="{input:ShortcutHint Png}"/>
+                        <MenuItem Header="Экспорт PNG…" Command="{Binding Exports.PngCommand}" ToolTip="{input:ShortcutHint Png}" InputGestureText="{input:ShortcutHint Png, KeysOnly=True}"/>
                         <MenuItem Header="Экспорт OBJ сцены 3D…" Command="{Binding Exports.ObjCommand}"/>
-                        <MenuItem Header="Экспорт SVG схемы…" Command="{Binding Exports.SvgCommand}" ToolTip="{input:ShortcutHint Svg}"/>
-                        <MenuItem Header="Ведомость деталей CSV…" Command="{Binding Exports.BomCommand}" ToolTip="{input:ShortcutHint Bom}"/>
+                        <MenuItem Header="Экспорт SVG схемы…" Command="{Binding Exports.SvgCommand}" ToolTip="{input:ShortcutHint Svg}" InputGestureText="{input:ShortcutHint Svg, KeysOnly=True}"/>
+                        <MenuItem Header="Ведомость деталей CSV…" Command="{Binding Exports.BomCommand}" ToolTip="{input:ShortcutHint Bom}" InputGestureText="{input:ShortcutHint Bom, KeysOnly=True}"/>
                         <Separator/><MenuItem Header="Выход" Command="{Binding CloseCommand}"/>
                     </MenuItem>
                     <MenuItem Header="_Правка">
-                        <MenuItem Header="Отменить" Command="{Binding UndoActiveCommand}" ToolTip="{input:ShortcutHint Undo}"/>
-                        <MenuItem Header="Повторить" Command="{Binding RedoActiveCommand}" ToolTip="{input:ShortcutHint Redo}"/>
+                        <MenuItem Header="Отменить" Command="{Binding UndoActiveCommand}" ToolTip="{input:ShortcutHint Undo}" InputGestureText="{input:ShortcutHint Undo, KeysOnly=True}"/>
+                        <MenuItem Header="Повторить" Command="{Binding RedoActiveCommand}" ToolTip="{input:ShortcutHint Redo}" InputGestureText="{input:ShortcutHint Redo, KeysOnly=True}"/>
                         <Separator/>
-                        <MenuItem Header="Копировать" Command="{Binding CopyActiveCommand}" ToolTip="{input:ShortcutHint Copy}"/>
-                        <MenuItem Header="Вставить" Command="{Binding PasteActiveCommand}" ToolTip="{input:ShortcutHint Paste}"/>
+                        <MenuItem Header="Вырезать" Command="{Binding CutActiveCommand}" InputGestureText="{input:ShortcutHint Cut, KeysOnly=True}"/>
+                        <MenuItem Header="Копировать" Command="{Binding CopyActiveCommand}" ToolTip="{input:ShortcutHint Copy}" InputGestureText="{input:ShortcutHint Copy, KeysOnly=True}"/>
+                        <MenuItem Header="Вставить" Command="{Binding PasteActiveCommand}" ToolTip="{input:ShortcutHint Paste}" InputGestureText="{input:ShortcutHint Paste, KeysOnly=True}"/>
+                        <MenuItem Header="Дублировать" Command="{Binding DuplicateActiveCommand}" InputGestureText="{input:ShortcutHint Duplicate, KeysOnly=True}"/>
+                        <MenuItem Header="Выделить всё" Command="{Binding SelectAllActiveCommand}" InputGestureText="{input:ShortcutHint SelectAll, KeysOnly=True}"/>
                     </MenuItem>
                     <MenuItem Header="_Вид">
-                        <MenuItem Header="Макет" ToolTip="{input:ShortcutHint Tab0}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:WorkspaceKind.Mockup}"/>
-                        <MenuItem Header="Схема" ToolTip="{input:ShortcutHint Tab1}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:WorkspaceKind.Schematic}"/>
-                        <MenuItem Header="Микросхема" ToolTip="{input:ShortcutHint Tab3}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:WorkspaceKind.Chip}"/>
-                        <MenuItem Header="3D" ToolTip="{input:ShortcutHint Tab4}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:WorkspaceKind.ThreeD}"/>
-                        <MenuItem Header="Код" ToolTip="{input:ShortcutHint Tab2}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:WorkspaceKind.Code}"/>
+                        <MenuItem Header="Макет" ToolTip="{input:ShortcutHint Tab0}" InputGestureText="{input:ShortcutHint Tab0, KeysOnly=True}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:WorkspaceKind.Mockup}"/>
+                        <MenuItem Header="Схема" ToolTip="{input:ShortcutHint Tab1}" InputGestureText="{input:ShortcutHint Tab1, KeysOnly=True}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:WorkspaceKind.Schematic}"/>
+                        <MenuItem Header="Код" ToolTip="{input:ShortcutHint Tab2}" InputGestureText="{input:ShortcutHint Tab2, KeysOnly=True}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:WorkspaceKind.Code}"/>
+                        <MenuItem Header="Микросхема" ToolTip="{input:ShortcutHint Tab3}" InputGestureText="{input:ShortcutHint Tab3, KeysOnly=True}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:WorkspaceKind.Chip}"/>
+                        <MenuItem Header="3D" ToolTip="{input:ShortcutHint Tab4}" InputGestureText="{input:ShortcutHint Tab4, KeysOnly=True}" Command="{Binding NavigateCommand}" CommandParameter="{x:Static vm:WorkspaceKind.ThreeD}"/>
                         <Separator/>
                         <MenuItem Header="Панели">
                             <MenuItem Header="Компоненты" Command="{Binding Panels.Components.ShowCommand}"/>
@@ -82,21 +85,21 @@
                             <Separator/><MenuItem Header="Восстановить расположение панелей" Command="{Binding Panels.ResetCommand}"/>
                         </MenuItem>
                         <MenuItem Header="Тема">
-                            <MenuItem Header="Neon Dark" Command="{Binding SetThemeCommand}" CommandParameter="{x:Static services:ThemeKind.NeonDark}"/>
-                            <MenuItem Header="Light Tech" Command="{Binding SetThemeCommand}" CommandParameter="{x:Static services:ThemeKind.LightTech}"/>
+                            <MenuItem Header="Тёмная" IsCheckable="True" IsChecked="{Binding IsDarkTheme, Mode=OneWay}" Command="{Binding SetThemeCommand}" CommandParameter="{x:Static services:ThemeKind.NeonDark}"/>
+                            <MenuItem Header="Светлая" IsCheckable="True" IsChecked="{Binding IsLightTheme, Mode=OneWay}" Command="{Binding SetThemeCommand}" CommandParameter="{x:Static services:ThemeKind.LightTech}"/>
                         </MenuItem>
                     </MenuItem>
                     <MenuItem Header="_Схема">
-                        <MenuItem Header="Калькулятор…" Command="{Binding CalculatorCommand}" ToolTip="{input:ShortcutHint Calculator}"/>
-                        <MenuItem Header="Рассчитать цепь" Command="{Binding Analysis.CalculateCommand}" ToolTip="{input:ShortcutHint Calculate}"/>
-                        <MenuItem Header="Проверить соединения" Command="{Binding Analysis.CheckCommand}" ToolTip="{input:ShortcutHint Check}"/>
-                        <MenuItem Header="{Binding Simulation.SketchPlaybackAction}" Command="{Binding Simulation.ToggleSketchCommand}" ToolTip="{input:ShortcutHint RunSketch}"/>
+                        <MenuItem Header="Калькулятор…" Command="{Binding CalculatorCommand}" ToolTip="{input:ShortcutHint Calculator}" InputGestureText="{input:ShortcutHint Calculator, KeysOnly=True}"/>
+                        <MenuItem Header="Рассчитать цепь" Command="{Binding Analysis.CalculateCommand}" ToolTip="{input:ShortcutHint Calculate}" InputGestureText="{input:ShortcutHint Calculate, KeysOnly=True}"/>
+                        <MenuItem Header="Проверить соединения" Command="{Binding Analysis.CheckCommand}" ToolTip="{input:ShortcutHint Check}" InputGestureText="{input:ShortcutHint Check, KeysOnly=True}"/>
+                        <MenuItem Header="{Binding Simulation.SketchPlaybackAction}" Command="{Binding Simulation.ToggleSketchCommand}" ToolTip="{input:ShortcutHint RunSketch}" InputGestureText="{input:ShortcutHint RunSketch, KeysOnly=True}"/>
                     </MenuItem>
                     <MenuItem Header="_Справка">
                         <MenuItem Header="Документация…" Command="{Binding DocumentationCommand}"/>
                         <MenuItem Header="Учебные примеры" ItemsSource="{Binding Session.Samples}" ItemContainerStyle="{StaticResource ExampleItem}"/>
                         <Separator/>
-                        <MenuItem Header="Горячие клавиши…" ToolTip="{input:ShortcutHint Help}" Command="{Binding ShortcutHelpCommand}"/>
+                        <MenuItem Header="Горячие клавиши…" ToolTip="{input:ShortcutHint Help}" InputGestureText="{input:ShortcutHint Help, KeysOnly=True}" Command="{Binding ShortcutHelpCommand}"/>
                         <MenuItem Header="Показать все компоненты" Command="{Binding ShowAllComponentsCommand}"/>
                         <MenuItem Header="О приложении…" Command="{Binding AboutCommand}"/>
                     </MenuItem>
@@ -125,8 +128,9 @@
             <Grid Margin="10,0">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
                 <TabControl x:Name="WorkspaceChooser" Grid.ColumnSpan="3" HorizontalAlignment="Center" VerticalAlignment="Center" ItemsSource="{Binding Workspaces}" SelectedItem="{Binding SelectedWorkspace,Mode=TwoWay}"
-                            Style="{StaticResource WorkspaceTabs}" ItemContainerStyle="{StaticResource GlassWorkspaceTab}"
+                            Style="{StaticResource WorkspaceTabs}"
                             AutomationProperties.Name="Рабочие пространства">
+                    <TabControl.ItemContainerStyle><Style TargetType="TabItem" BasedOn="{StaticResource GlassWorkspaceTab}"><Setter Property="AutomationProperties.Name" Value="{Binding Title}"/></Style></TabControl.ItemContainerStyle>
                     <TabControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding Title}"/></DataTemplate></TabControl.ItemTemplate>
                 </TabControl>
                 <StackPanel x:Name="SimulationTransport" Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -152,21 +156,26 @@
                 <Grid x:Name="StatusArea" Margin="10,0">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
                     <DockPanel Margin="0,0,8,0">
-                        <Ellipse DockPanel.Dock="Left" Width="7" Height="7" Fill="{DynamicResource SuccessBrush}" Margin="0,0,7,0"/>
+                        <Ellipse DockPanel.Dock="Left" Width="7" Height="7" Margin="0,0,7,0">
+                            <Ellipse.Style><Style TargetType="Ellipse">
+                                <Setter Property="Fill" Value="{DynamicResource MutedBrush}"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Analysis.HasWarnings}" Value="True"><Setter Property="Fill" Value="{DynamicResource WarningBrush}"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding Analysis.HasErrors}" Value="True"><Setter Property="Fill" Value="{DynamicResource DangerBrush}"/></DataTrigger>
+                                    <DataTrigger Binding="{Binding Analysis.Results.HasErrors}" Value="True"><Setter Property="Fill" Value="{DynamicResource DangerBrush}"/></DataTrigger>
+                                </Style.Triggers>
+                            </Style></Ellipse.Style>
+                        </Ellipse>
                         <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource MutedBrush}" FontSize="11"
                                    TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding StatusMessage}"/>
                     </DockPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" TextElement.FontFamily="{StaticResource ReadoutFont}">
-                        <TextBlock Text="{Binding Code.CursorStatus}" Foreground="{DynamicResource AccentHoverBrush}" FontSize="11" Margin="0,0,9,0">
-                            <TextBlock.Style>
-                                <Style TargetType="TextBlock">
-                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                    <Style.Triggers><DataTrigger Binding="{Binding SelectedWorkspace.Kind}" Value="{x:Static vm:WorkspaceKind.Code}">
-                                        <Setter Property="Visibility" Value="Visible"/>
-                                    </DataTrigger></Style.Triggers>
-                                </Style>
-                            </TextBlock.Style>
-                        </TextBlock>
+                        <Button Content="Ошибка DC" Command="{Binding ShowCalculationCommand}" Foreground="{DynamicResource DangerBrush}" Padding="6,2">
+                            <Button.Style><Style TargetType="Button" BasedOn="{StaticResource QuietAction}">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers><DataTrigger Binding="{Binding Analysis.Results.HasErrors}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
+                            </Style></Button.Style>
+                        </Button>
                         <Button x:Name="ErcStatus" AutomationProperties.Name="Проблемы и расчёты" Command="{Binding Panels.ToggleAnalysisCommand}"
                                 ToolTip="Показать или свернуть проблемы и расчёты" Padding="7,2" Style="{StaticResource QuietAction}">
                             <StackPanel Orientation="Horizontal">

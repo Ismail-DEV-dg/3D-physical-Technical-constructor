@@ -3,7 +3,7 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework" xmlns:views="clr-namespace:CircuitEditor.App.Views"
  UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display" Title="{Binding Heading}" Width="1060" Height="750" MinWidth="760" MinHeight="520" WindowStartupLocation="CenterOwner"
- Background="{DynamicResource BackgroundBrush}" Foreground="{DynamicResource TextBrush}" FontFamily="{StaticResource UiFont}">
+ Background="{DynamicResource BackgroundBrush}" Foreground="{DynamicResource TextBrush}" FontFamily="{StaticResource UiFont}" WindowStyle="None">
   <Window.Resources>
   <BooleanToVisibilityConverter x:Key="VisibleIf"/>
   <Style x:Key="GuideTile" TargetType="Button" BasedOn="{StaticResource QuietAction}">
@@ -19,7 +19,7 @@
  <Border Style="{StaticResource Panel}" Padding="14,0,14,14" Background="{DynamicResource ChromeBrush}"><Grid>
   <Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
   <DockPanel>
-   <Button DockPanel.Dock="Right" Content="×" Command="{Binding CloseCommand}" Style="{DynamicResource CloseCaptionButton}" AutomationProperties.Name="Закрыть" shell:WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Закрыть"/>
+   <Button DockPanel.Dock="Right" Command="{Binding CloseCommand}" Style="{DynamicResource CloseCaptionButton}" AutomationProperties.Name="Закрыть" shell:WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Закрыть"><Path Data="M2,2 L12,12 M12,2 L2,12" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4"/></Button>
    <Button DockPanel.Dock="Left" Content="‹ Назад" Command="{Binding BackCommand}" Margin="0,0,12,5" Padding="10,4"
            shell:WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Назад · Esc">
     <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers>
@@ -29,7 +29,11 @@
    <TextBlock Text="{Binding Heading}" FontWeight="SemiBold" FontSize="15" VerticalAlignment="Center" TextWrapping="Wrap"/>
   </DockPanel>
   <WrapPanel Grid.Row="1" Margin="0,0,0,6">
-   <Button Content="Оглавление" Command="{Binding OpenSectionCommand}" CommandParameter="home" Margin="0,0,5,4"/>
+   <Button Content="Оглавление" Command="{Binding OpenSectionCommand}" CommandParameter="home" Margin="0,0,5,4">
+    <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}"><Style.Triggers>
+     <DataTrigger Binding="{Binding IsHome}" Value="True"><Setter Property="Background" Value="{DynamicResource SelectedBrush}"/><Setter Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></DataTrigger>
+    </Style.Triggers></Style></Button.Style>
+   </Button>
    <Button Content="Первые шаги" Command="{Binding OpenSectionCommand}" CommandParameter="application" Margin="0,0,5,4"/>
    <Button Content="Уроки с кодом" Command="{Binding OpenSectionCommand}" CommandParameter="lessons" Margin="0,0,5,4"/>
    <Button Content="Uno" Command="{Binding OpenSectionCommand}" CommandParameter="uno" Margin="0,0,5,4"/>
@@ -43,7 +47,7 @@
   <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" Visibility="{Binding IsHome, Converter={StaticResource VisibleIf}}">
    <StackPanel Margin="0,18,5,0">
     <DockPanel>
-     <Border DockPanel.Dock="Left" Width="235" Style="{StaticResource Panel}" Background="{DynamicResource PanelBrush}" Margin="0,0,16,0" Padding="16">
+     <Border DockPanel.Dock="Left" Width="200" VerticalAlignment="Top" Style="{StaticResource Panel}" Background="{DynamicResource PanelBrush}" Margin="0,0,16,0" Padding="16">
       <StackPanel>
        <TextBlock Text="Документация" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,10"/>
        <TextBlock Text="Найдите инструкцию по монтажу, работе редактора или сообщению об ошибке." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="13"/>
@@ -52,37 +56,37 @@
      <StackPanel>
      <Button Style="{StaticResource GuideTile}" Command="{Binding OpenSectionCommand}" CommandParameter="application">
       <StackPanel>
-       <TextBlock Text="Начать с первого проекта" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
+       <TextBlock Text="Начать с первого проекта ›" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
        <TextBlock Text="Откройте готовую схему, запустите код, измените паузу и сохраните свою копию." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,0"/>
       </StackPanel>
      </Button>
      <Button Style="{StaticResource GuideTile}" Command="{Binding OpenSectionCommand}" CommandParameter="lessons">
       <StackPanel>
-       <TextBlock Text="Уроки с кодом" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
+       <TextBlock Text="Уроки с кодом ›" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
        <TextBlock Text="Светодиод, кнопка, яркость и таймер. Для каждого урока есть скетч и подсказки для проверки." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,0"/>
       </StackPanel>
      </Button>
      <Button Style="{StaticResource GuideTile}" Command="{Binding OpenSectionCommand}" CommandParameter="errors">
       <StackPanel>
-       <TextBlock Text="Ошибки и исправления" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
+       <TextBlock Text="Ошибки и исправления ›" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
        <TextBlock Text="Найдите сообщение из редактора по коду или словам из текста." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,0"/>
       </StackPanel>
      </Button>
      <Button Style="{StaticResource GuideTile}" Command="{Binding OpenSectionCommand}" CommandParameter="nano">
       <StackPanel>
-       <TextBlock Text="Arduino Nano" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
+       <TextBlock Text="Arduino Nano ›" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
        <TextBlock Text="Монтаж на макетной плате и скетчи для компонентов." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,0"/>
       </StackPanel>
      </Button>
      <Button Style="{StaticResource GuideTile}" Command="{Binding OpenSectionCommand}" CommandParameter="uno">
       <StackPanel>
-       <TextBlock Text="Arduino Uno" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
+       <TextBlock Text="Arduino Uno ›" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
        <TextBlock Text="Подключение деталей, номиналы и примеры скетчей." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,0"/>
       </StackPanel>
      </Button>
      <Button Style="{StaticResource GuideTile}" Command="{Binding OpenSectionCommand}" CommandParameter="esp32">
       <StackPanel>
-       <TextBlock Text="ESP32 DevKit" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
+       <TextBlock Text="ESP32 DevKit ›" FontSize="17" FontWeight="SemiBold" TextWrapping="Wrap"/>
        <TextBlock Text="Подключение деталей с учётом логики 3,3 В." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,5,0,0"/>
       </StackPanel>
      </Button>

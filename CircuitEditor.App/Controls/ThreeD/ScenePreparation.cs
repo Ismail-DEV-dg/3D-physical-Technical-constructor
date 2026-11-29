@@ -55,8 +55,9 @@ internal sealed class ScenePreparation(ISceneMeshFactory meshes)
     {
         var b = node.Body;
         SceneMeshes m = new();
-        m.Text(new(b.X, b.Y - 3.5, Math.Max(8, b.Width), 3), node.Profile.Clearance + node.Profile.Height + node.Profile.DetailHeight,
-            node.Label + (node.Family == "unknown" ? " " + node.Name : ""), "#66C8DF");
+        m.Text(new(b.X, b.Y - 5, Math.Max(13, node.Label.Length * 2.4), 4.5),
+            node.Profile.Clearance + node.Profile.Height + node.Profile.DetailHeight,
+            node.Label, "#F1F5FF", "#192338");
         return m.Finish();
     }
 
@@ -74,7 +75,8 @@ internal sealed class ScenePreparation(ISceneMeshFactory meshes)
     {
         const string outline = "#28DCF3";
         if (node.Layer == SceneLayer.Wire)
-            return parts.Length == 0 ? null : SceneMeshes.Model(parts[0].Model.Geometry, SceneMaterials.Glow(outline, outline, 6));
+            return parts.Length == 0 ? null : SceneMeshes.Model(parts[0].Model.Geometry,
+                SceneMaterials.Glow(parts[0].MaterialKey, parts[0].MaterialKey, 3));
 
         const double margin = .48;
         Rect3D bounds = Rect3D.Empty;

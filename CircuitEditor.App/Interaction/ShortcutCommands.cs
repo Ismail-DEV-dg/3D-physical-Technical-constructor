@@ -15,7 +15,8 @@ public static class ShortcutCommands
             "Help"=>vm.ShortcutHelpCommand,"New"=>vm.Session?.NewCommand,"Open"=>vm.Session?.OpenCommand,
             "Documentation"=>vm.DocumentationCommand,
             "Save"=>vm.Session?.SaveCommand,"SaveAs"=>vm.Session?.SaveAsCommand,
-            "Undo"=>vm.UndoActiveCommand,"Redo"=>vm.RedoActiveCommand,"Copy"=>vm.CopyActiveCommand,"Paste"=>vm.PasteActiveCommand,
+            "Undo"=>vm.UndoActiveCommand,"Redo"=>vm.RedoActiveCommand,"Cut"=>vm.CutActiveCommand,"Copy"=>vm.CopyActiveCommand,"Paste"=>vm.PasteActiveCommand,
+            "Duplicate"=>vm.DuplicateActiveCommand,"SelectAll"=>vm.SelectAllActiveCommand,
             "Check"=>vm.Analysis?.CheckCommand,"Calculate"=>vm.Analysis?.CalculateCommand,"Calculator"=>vm.CalculatorCommand,
             "RunSketch"=>vm.Simulation?.ToggleSketchCommand,
             "SimulationPanel"=>vm.Simulation?.ShowConfigurationCommand,
@@ -42,15 +43,16 @@ public static class ShortcutCommands
                 case "Cancel":case "Select":Input(CanvasAction.Cancel);break;
                 case "Rotate":Input(CanvasAction.Rotate);break;
                 case "Delete":Input(CanvasAction.Delete);break;
-                case "SelectAll":Input(CanvasAction.SelectAll);break;
-                case "Wire":if(vm.IsMockup)vm.Mockup.SelectToolCommand.Execute(vm.Project.Wiring.IsWiring ? "Select" : "Wire");break;
+                case "Wire":
+                    if(vm.IsMockup)vm.Mockup.SelectToolCommand.Execute(vm.Project.Wiring.IsWiring ? "Select" : "Wire");
+                    else vm.Schematic.IsWiring = !vm.Schematic.IsWiring;
+                    break;
                 case "Note":if(vm.IsMockup)vm.Mockup.BeginNoteCommand.Execute(null);break;
                 case "Measure":if(vm.IsMockup)vm.Mockup.ToggleRulerCommand.Execute(null);break;
                 case "WireLabels":if(vm.IsMockup)vm.Mockup.ToggleWireLabelsCommand.Execute(null);break;
                 case "Grid":if(vm.IsMockup)vm.Mockup.ShowGrid=!vm.Mockup.ShowGrid;break;
                 case "InspectNet":if(vm.IsMockup)vm.Mockup.IsNetInspectionActive=!vm.Mockup.IsNetInspectionActive;break;
                 case "FocusSelection":if(vm.IsMockup)vm.Mockup.FocusSelectionCommand.Execute(null);break;
-                case "Duplicate":if(vm.Project.SelectedCount>0){vm.Project.CopyCommand.Execute(null);vm.Project.PasteCommand.Execute(null);}break;
                 case "Fit":WorkspaceViewport.Fit(vm);break;
                 case "Reset":(vm.SelectedWorkspace.Kind==WorkspaceKind.Mockup?vm.Mockup.ResetViewCommand:vm.Schematic.ResetViewCommand).Execute(null);break;
                 case "ZoomIn":case "ZoomOut":
