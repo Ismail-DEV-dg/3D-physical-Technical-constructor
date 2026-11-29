@@ -123,7 +123,13 @@ public sealed class SimulationCircuit
     }
 
 
-    public double? PulseWidth(PinReference input)
+    public double? PulseWidth(PinReference input) =>
+        PulseTiming(input) is { } timing ? timing.Duty * timing.Period : null;
+
+    internal double? PulseFrequency(PinReference input) =>
+        PulseTiming(input) is { } timing ? 1_000_000d / timing.Period : null;
+
+    private (double Duty, long Period)? PulseTiming(PinReference input)
     {
         var drivers = Nets.Find(input.ComponentId, input.PinId)?.Pins
             .Where(p => controllers.GetValueOrDefault(p.ComponentId)?.Get(p.PinId).Mode == GpioMode.Pwm).ToArray();
@@ -131,7 +137,7 @@ public sealed class SimulationCircuit
         var driver = drivers[0];
         var board = controllers[driver.ComponentId];
         var duty = board.Get(driver.PinId).Duty;
-        return duty is > 0 and < 1 ? duty * board.Period(driver.PinId) : null;
+        return duty is > 0 and < 1 ? (duty, board.Period(driver.PinId)) : null;
     }
 
     private IEnumerable<DcBranch> Drivers(PwmPhasePlan plan, PwmPhase phase)

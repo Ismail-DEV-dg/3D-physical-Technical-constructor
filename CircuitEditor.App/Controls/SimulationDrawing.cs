@@ -73,6 +73,8 @@ internal static class SimulationDrawing
             case "buzzer" when signal.Active:
                 dc.DrawEllipse(null, new Pen(Brushes.Gold, .4), center, body.Width * .42, body.Height * .42);
                 dc.DrawEllipse(null, new Pen(Brushes.Gold, .26), center, body.Width * .28, body.Height * .28);
+                if (signal.Text is { } frequency)
+                    PhysicalDrawing.Text(dc, frequency, body.Left, body.Top - 3, 2.2, Brushes.Gold);
                 break;
             case "relay" when signal.Active:
                 dc.DrawEllipse(Brushes.SpringGreen, null, body.TopRight + new Vector(-1.5, 1.5), .6, .6);

@@ -11,6 +11,7 @@ internal sealed class SketchExecution(SketchProgram program, SimulationSession s
     private const int MicrosecondsPerMillisecond = 1_000;
     private readonly long[] variables = program.Variables.ToArray();
     private readonly Dictionary<string, string> servoPins = new(StringComparer.Ordinal);
+    private readonly SketchToneOutput tone = new(session, program.Controller);
     private bool inSetup = true;
     private int instruction;
     private long iterationStart;
@@ -62,6 +63,14 @@ internal sealed class SketchExecution(SketchProgram program, SimulationSession s
                     break;
                 case SketchOperation.AnalogResolution:
                     analogResolution = (int)command.Value;
+                    break;
+                case SketchOperation.Tone:
+                    var frequency = ValueOf(command.Expression!);
+                    var duration = command.Duration is { } time ? ValueOf(time) : 0;
+                    if (!session.HasHalted) tone.Start(command.Pin, frequency, duration, command.Source!);
+                    break;
+                case SketchOperation.NoTone:
+                    tone.Stop(command.Pin);
                     break;
                 case SketchOperation.Jump:
                     instruction = command.Target;

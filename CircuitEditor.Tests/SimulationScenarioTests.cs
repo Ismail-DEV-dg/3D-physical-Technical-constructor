@@ -178,7 +178,7 @@ public sealed class SimulationScenarioTests
             [new LedBehavior(), new RgbLedBehavior(), new RelayBehavior(), new ServoBehavior(), new ButtonBehavior(),
                 new SwitchBehavior(), new PotentiometerBehavior(), new Dht11Behavior(), new Dht22Behavior(), new LcdBehavior(),
                 new I2cLcdBehavior(), new OledBehavior(), new NpnBehavior(), new DiodeBehavior(), new SevenSegmentBehavior(),
-                new UltrasonicBehavior(), new PirBehavior()], sketches: new SketchRunner(new JsonCodeTemplateRepository()));
+                new UltrasonicBehavior(), new PirBehavior(), new BuzzerBehavior()], sketches: new SketchRunner(new JsonCodeTemplateRepository()));
         return sketch is null ? factory.Create(design.Project.Model, scenario) : factory.CreateForSketch(design.Project.Model, sketch);
     }
 }

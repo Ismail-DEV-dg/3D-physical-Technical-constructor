@@ -60,6 +60,7 @@ public sealed class BehaviorContext(SimulationCircuit circuit, SimulationModelCa
     public double? Voltage(Component c, string a, string b) => circuit.Voltage(new(c.Id, a)) - circuit.Voltage(new(c.Id, b));
     public DigitalLevel Level(Component c, string pin) => circuit.ReadDigital(new(c.Id, pin), Now);
     public double? PulseWidth(Component c, string pin) => circuit.PulseWidth(new(c.Id, pin));
+    internal double? PulseFrequency(Component c, string pin) => circuit.PulseFrequency(new(c.Id, pin));
     public bool Powered(Component c, string supply = "VCC", string ground = "GND") =>
         Voltage(c, supply, ground) >= Parameter(c, "minimumVolts");
 

@@ -11,6 +11,13 @@ public sealed class BuzzerBehavior : IComponentBehavior
     public IEnumerable<DcBranch> Branches(BehaviorContext context, Component c) =>
         context.Branch(c, "пьезо", "+", "-", "R", context.Parameter(c, "resistanceOhms"));
 
-    public ComponentSignal Observe(BehaviorContext context, Component c) =>
-        new(Active: context.Powered(c, "+", "-"));
+    public ComponentSignal Observe(BehaviorContext context, Component c)
+    {
+        if (context.PulseFrequency(c, "+") is not { } frequency)
+            return new(Active: context.Powered(c, "+", "-"));
+
+        var minimum = context.Parameter(c, "minimumVolts");
+        var active = context.PhaseCurrents(c).Any(branch => branch.Voltage >= minimum);
+        return new(Active: active, Text: active ? $"{frequency:0} Гц" : null);
+    }
 }

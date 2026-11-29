@@ -190,8 +190,13 @@ internal sealed class SketchParser
             body.Add(new(SketchOperation.AnalogResolution, Value: bits));
             return;
         }
+        if (command.Text is "tone" or "noTone")
+        {
+            body.Add(ParseTone(command));
+            return;
+        }
         if (command.Text is not ("pinMode" or "digitalWrite" or "analogWrite"))
-            throw Error(command, $"«{command.Text}» не поддерживается при запуске. Доступны pinMode, digitalWrite, analogWrite, delay и if с digitalRead.");
+            throw Error(command, $"«{command.Text}» не поддерживается при запуске. Доступны pinMode, digitalWrite, analogWrite, tone, noTone, delay и if с digitalRead.");
 
         Expect("(");
         var pinToken = Next();
@@ -217,6 +222,25 @@ internal sealed class SketchParser
         Expect(")");
         Expect(";");
         body.Add(new(operation, pin.Id, value, Expression: expression));
+    }
+
+    private SketchInstruction ParseTone(CppToken command)
+    {
+        Expect("(");
+        var pinToken = Next();
+        var pin = Pin(pinToken);
+        if (pin.IsInputOnly) throw Error(pinToken, $"Пин {pin.Id} работает только на вход.");
+        var instruction = new SketchInstruction(SketchOperation.NoTone, pin.Id);
+        if (command.Text == "tone")
+        {
+            Expect(",");
+            var frequency = expressions.Parse();
+            var duration = Take(",") ? expressions.Parse() : null;
+            instruction = new(SketchOperation.Tone, pin.Id, Expression: frequency, Duration: duration, Source: command);
+        }
+        Expect(")");
+        Expect(";");
+        return instruction;
     }
 
     private void Conditional(List<SketchInstruction> body, int depth)
