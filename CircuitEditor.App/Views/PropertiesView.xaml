@@ -6,7 +6,9 @@
  input:PropertyGestureBehavior.Project="{Binding}"
  xmlns:models="clr-namespace:CircuitEditor.Core.Models;assembly=CircuitEditor.Core">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="8,3">
+        <StackPanel Margin="14">
+
+            <TextBlock Text="{Binding SelectedCount, StringFormat=Выбрано: {0}}" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,0,0,12"/>
             <TextBlock Text="Выберите деталь или перемычку на холсте."
                        TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" FontSize="12" LineHeight="19">
                 <TextBlock.Style><Style TargetType="TextBlock">
@@ -14,14 +16,13 @@
                     <Style.Triggers><DataTrigger Binding="{Binding SelectedComponent}" Value="{x:Null}"><Setter Property="Visibility" Value="Visible"/></DataTrigger><DataTrigger Binding="{Binding Wiring.HasSelection}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
                 </Style></TextBlock.Style>
             </TextBlock>
-            <StackPanel Margin="0,0,0,5">
+            <StackPanel Margin="0,0,0,14">
                 <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers>
                     <DataTrigger Binding="{Binding Wiring.Selected}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                 </Style.Triggers></Style></StackPanel.Style>
                 <TextBlock Text="ПЕРЕМЫЧКА" Foreground="{DynamicResource AccentBrush}" Margin="0,10"/>
                 <TextBlock Text="Цвет изоляции" Style="{StaticResource MutedText}" Margin="0,0,0,7"/>
-                <ComboBox ItemsSource="{Binding Wiring.Colors}" SelectedItem="{Binding Wiring.Color}"
-                          Width="144" HorizontalAlignment="Left" AutomationProperties.Name="Цвет изоляции">
+                <ComboBox ItemsSource="{Binding Wiring.Colors}" SelectedItem="{Binding Wiring.Color}">
                     <ComboBox.ItemTemplate><DataTemplate><Border Background="{Binding}" Height="18" Width="90" BorderBrush="Gray" BorderThickness="1"/></DataTemplate></ComboBox.ItemTemplate>
                 </ComboBox>
                 <TextBlock Text="Потяните конец или узел. Чтобы добавить изгиб, потяните выбранную линию. Del — удалить." TextWrapping="Wrap" FontSize="10" Margin="0,10"/>
@@ -31,9 +32,8 @@
                     <Setter Property="Visibility" Value="Visible"/>
                     <Style.Triggers><DataTrigger Binding="{Binding SelectedComponent}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
                 </Style></StackPanel.Style>
-                <Grid>
-                <Grid.ColumnDefinitions><ColumnDefinition Width="3*"/><ColumnDefinition Width="2*"/></Grid.ColumnDefinitions>
-                <StackPanel HorizontalAlignment="Left" MaxWidth="345" Margin="0,0,12,0">
+                <TextBlock Text="{Binding SelectedComponent.Reference}" FontFamily="{StaticResource MonoFont}" Foreground="{DynamicResource AccentBrush}" FontSize="22" FontWeight="SemiBold"/>
+                <TextBlock Text="{Binding SelectedComponent.Name}" Margin="0,6,0,12" TextWrapping="Wrap"/>
                 <TextBlock Text="{Binding SelectedComponent.Voltage, StringFormat=Питание: {0} В}">
                     <TextBlock.Style><Style TargetType="TextBlock" BasedOn="{StaticResource MutedText}">
                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -112,13 +112,9 @@
                     </Style></Button.Style>
                 </Button>
                 <TextBlock Text="{Binding PropertyError}" Foreground="{DynamicResource RedBrush}" TextWrapping="Wrap" FontSize="10"/>
-                </StackPanel>
-                <StackPanel Grid.Column="1" Margin="0,6,0,0">
-                    <TextBlock Text="Выводы" Style="{StaticResource MutedText}"/>
-                    <TextBlock Text="{Binding SelectedComponent.PinSummary}" FontSize="11" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                    <TextBlock Text="{Binding SelectedComponent.Description}" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" FontSize="11" Margin="0,6,0,0"/>
-                </StackPanel>
-                </Grid>
+                <TextBlock Text="{Binding SelectedComponent.Description}" TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" FontSize="12" LineHeight="19" Margin="0,16,0,16"/>
+                <TextBlock Text="ВЫВОДЫ" Style="{StaticResource MutedText}"/>
+                <TextBlock Text="{Binding SelectedComponent.PinSummary}" FontSize="9" TextWrapping="Wrap" LineHeight="17" Margin="0,8,0,0"/>
             </StackPanel>
         </StackPanel>
     </ScrollViewer>

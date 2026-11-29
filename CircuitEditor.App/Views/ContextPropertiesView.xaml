@@ -63,7 +63,12 @@
       </Style.Triggers></Style></CheckBox.Style>
      </CheckBox>
     </WrapPanel>
-    <views:PropertiesView DataContext="{Binding Project}" MaxHeight="115">
+    <views:PropertiesView DataContext="{Binding Project}">
+     <views:PropertiesView.MaxHeight>
+      <MultiBinding Converter="{StaticResource PaneLimit}" ConverterParameter="Inspector">
+       <Binding Path="ActualHeight" RelativeSource="{RelativeSource AncestorType=DockPanel, AncestorLevel=2}"/>
+      </MultiBinding>
+     </views:PropertiesView.MaxHeight>
      <views:PropertiesView.Style><Style TargetType="views:PropertiesView">
       <Setter Property="Visibility" Value="Collapsed"/>
       <Style.Triggers><DataTrigger Binding="{Binding IsChecked, ElementName=Details}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
