@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
@@ -112,6 +113,7 @@ internal static class PanelPresentationChecks
         Assert.Equal(Color.FromRgb(0xED,0xF2,0xF8),((SolidColorBrush)window.Background).Color);
         Application.Current.Resources.MergedDictionaries.RemoveAt(Application.Current.Resources.MergedDictionaries.Count-1);
         CheckCompactShell(window, vm);
+        CheckCursorReadout(window, vm);
         CheckLedColorFlyout(window, vm, layout);
         var file=Environment.GetEnvironmentVariable("CIRCUIT_EDITOR_PANELS_REVIEW");
         if(!string.IsNullOrWhiteSpace(file))
@@ -164,6 +166,29 @@ internal static class PanelPresentationChecks
         Application.Current.Resources.MergedDictionaries.Remove(navigation);
         Application.Current.Resources.MergedDictionaries.Remove(resources);
     }
+    private static void CheckCursorReadout(Window window, MainViewModel vm)
+    {
+        var readout = (FrameworkElement)window.FindName("CursorReadout");
+        var diagnostics = (Button)window.FindName("ErcStatus");
+        var count = vm.Analysis!.CountSummary;
+        vm.Mockup.CursorX = 1;
+        vm.Mockup.CursorY = 2;
+        window.UpdateLayout();
+        var diagnosticsPosition = diagnostics.TranslatePoint(new Point(), window);
+        var readoutPosition = readout.TranslatePoint(new Point(), window);
+        var width = readout.ActualWidth;
+        vm.Mockup.CursorX = -1234.56;
+        vm.Mockup.CursorY = 0.01;
+        window.UpdateLayout();
+        Assert.Equal(diagnosticsPosition, diagnostics.TranslatePoint(new Point(), window));
+        Assert.Equal(readoutPosition, readout.TranslatePoint(new Point(), window));
+        Assert.Equal(width, readout.ActualWidth);
+        Assert.Equal(count, vm.Analysis.CountSummary);
+        Assert.Contains(Descendants<TextBlock>(readout), text =>
+            double.TryParse(text.Text, NumberStyles.Float, text.Language.GetSpecificCulture(),
+                out var number) && number == vm.Mockup.CursorX);
+    }
+
     private static void CheckLedColorFlyout(Window window, MainViewModel vm, EditorLayoutView layout)
     {
         var picker = Descendants<ColorPaletteView>(layout).Single(view => Equals(view.Tag, "Цвет светодиода"));
