@@ -27,6 +27,8 @@ internal static class ResistorPresentationChecks
             Assert.True(nominal.IsVisible);
             Assert.DoesNotContain(Descendants(view).OfType<TextBox>(), box =>
                 box.IsVisible && AutomationProperties.GetName(box) is "Цвет" or "Номинал");
+            Assert.DoesNotContain(Descendants(view).OfType<Button>(), button =>
+                button.IsVisible && Equals(button.Content, "Цвет светодиода…"));
             series.SelectedItem = ResistorSeriesKind.E96;
             Assert.Equal(ResistorSeriesKind.E96, resistor.ResistorEditor!.SelectedSeries);
             nominal.SelectedItem = resistor.ResistorEditor.Options.Single(option => option.Ohms == 1020m);
@@ -53,7 +55,9 @@ internal static class ResistorPresentationChecks
             Arrange(view);
             Assert.Same(led, project.SelectedComponent);
             Assert.False(nominal.IsVisible);
-            Assert.Contains(Descendants(view).OfType<TextBox>(), box =>
+            Assert.Contains(Descendants(view).OfType<Button>(), button =>
+                button.IsVisible && Equals(button.Content, "Цвет светодиода…"));
+            Assert.DoesNotContain(Descendants(view).OfType<TextBox>(), box =>
                 box.IsVisible && AutomationProperties.GetName(box) == "Цвет");
         }
         finally { window.Close(); }

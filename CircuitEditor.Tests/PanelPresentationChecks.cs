@@ -50,9 +50,10 @@ internal static class PanelPresentationChecks
             Assert.Equal(Stretch.Uniform, image.Stretch);
             Assert.Null(image.Clip);
         });
-        Assert.Equal(28, vm.Palette.Count);
-        Assert.Equal(28, vm.Palette.Select(item => item.Thumbnail).Distinct().Count());
-        foreach (var item in vm.Palette)
+        Assert.Equal(29, vm.Palette.Count);
+        Assert.Single(vm.Palette, item => item.IsBreadboard);
+        Assert.Equal(28, vm.Palette.Where(item => !item.IsBreadboard).Select(item => item.Thumbnail).Distinct().Count());
+        foreach (var item in vm.Palette.Where(item => !item.IsBreadboard))
         {
             Assert.NotNull(item.Thumbnail);
             using var asset = Application.GetResourceStream(item.Thumbnail!)!.Stream;
@@ -111,6 +112,7 @@ internal static class PanelPresentationChecks
         Assert.Equal(Color.FromRgb(0xED,0xF2,0xF8),((SolidColorBrush)window.Background).Color);
         Application.Current.Resources.MergedDictionaries.RemoveAt(Application.Current.Resources.MergedDictionaries.Count-1);
         CheckCompactShell(window, vm);
+        CheckLedColorFlyout(window, vm, layout);
         var file=Environment.GetEnvironmentVariable("CIRCUIT_EDITOR_PANELS_REVIEW");
         if(!string.IsNullOrWhiteSpace(file))
         {
@@ -162,6 +164,49 @@ internal static class PanelPresentationChecks
         Application.Current.Resources.MergedDictionaries.Remove(navigation);
         Application.Current.Resources.MergedDictionaries.Remove(resources);
     }
+    private static void CheckLedColorFlyout(Window window, MainViewModel vm, EditorLayoutView layout)
+    {
+        var picker = Descendants<ColorPaletteView>(layout).Single(view => Equals(view.Tag, "Цвет светодиода"));
+        Assert.False(picker.IsVisible);
+        var led = vm.Project.Add(vm.Project.Library.Single(definition => definition.Id == "led"))!;
+        vm.Project.Select(led);
+        window.UpdateLayout();
+        Assert.True(picker.IsVisible);
+        Assert.Same(vm.Project.LedColorPicker, picker.DataContext);
+
+        window.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Loaded);
+        vm.Project.LedColorPicker.OpenCommand.Execute(null);
+        window.UpdateLayout();
+        var popup = (System.Windows.Controls.Primitives.Popup)picker.FindName("ColorFlyout");
+        window.Dispatcher.Invoke(() => { }, System.Windows.Threading.DispatcherPriority.Loaded);
+        Assert.True(popup.IsOpen, $"Model open: {vm.Project.LedColorPicker.IsOpen}; loaded: {popup.IsLoaded}; data: {popup.DataContext?.GetType().Name}");
+        var sliders = Descendants<Slider>(popup.Child).ToArray();
+        Assert.Equal(3, sliders.Length);
+        sliders.Single(slider => slider.Maximum == 360).SetCurrentValue(Slider.ValueProperty, 120d);
+        vm.Project.LedColorPicker.Saturation = 1;
+        vm.Project.LedColorPicker.Brightness = 1;
+        var review = Environment.GetEnvironmentVariable("CIRCUIT_EDITOR_COLOR_REVIEW");
+        if (!string.IsNullOrWhiteSpace(review))
+        {
+            var panel = (FrameworkElement)popup.Child;
+            panel.UpdateLayout();
+            Capture(panel, review);
+        }
+        vm.Project.LedColorPicker.ApplyCommand.Execute(null);
+        Assert.Equal("#00FF00", led.Model.Color);
+        Assert.False(popup.IsOpen);
+        var drawing = new DrawingGroup();
+        using (var context = drawing.Open())
+            RealComponentDrawing.DrawBody(context, led, new(), Core.Physical.PhysicalSettings.FreeGridMm);
+        var lens = Assert.Single(drawing.Children.OfType<GeometryDrawing>(), shape =>
+            shape.Geometry is StreamGeometry && shape.Pen is not null);
+        var outline = Assert.IsType<SolidColorBrush>(lens.Pen.Brush).Color;
+        Assert.True(outline.G > outline.R && outline.G > outline.B);
+        vm.Project.UndoCommand.Execute(null);
+        Assert.NotEqual("#00FF00", vm.Project.SelectedComponent?.Model.Color);
+        vm.Project.RemoveSelected();
+    }
+
     private static void CheckStartupTimeline()
     {
         var view = new StartupView { Visibility = Visibility.Visible };

@@ -72,14 +72,16 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
     public LayoutPoint? DraggedStart => draggingNode == -1 ? Pointer : null;
     public LayoutPoint? DraggedEnd => draggingNode is not null && Selected is { } w && draggingNode == w.ControlPoints.Count ? Pointer : null;
     public WireEndpoint? PreviewStart => first;
-    public IReadOnlyList<string> Colors => WirePalette.Colors;
+    private ColorPaletteViewModel? colorPicker;
+    public ColorPaletteViewModel ColorPicker => colorPicker ??= new(() => Color, value => Color = value);
     private string color = WirePalette.Colors[0];
     public string Color
     {
         get => Selected?.Color ?? color;
         set
         {
-            if (!project.CanEdit || !Colors.Contains(value)) return;
+            if (!project.CanEdit || !ComponentProperties.IsColor(value)) return;
+            value = value.ToUpperInvariant();
             color = value;
             if (Selected is { } wire && wire.Color != value)
             {
@@ -87,6 +89,7 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
                 project.Refresh();
             }
             OnPropertyChanged();
+            colorPicker?.Refresh();
         }
     }
     private bool straightForNewWires;
@@ -106,7 +109,14 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
         }
     }
     public void SelectForInspection(Guid? id) { if (selectedId != id) { selectedId = id; Refresh(); } }
-    public void Refresh() { OnPropertyChanged(nameof(Selected)); OnPropertyChanged(nameof(HasSelection)); OnPropertyChanged(nameof(EndpointSummary)); OnPropertyChanged(nameof(Color)); OnPropertyChanged(nameof(IsStraight)); }
+    internal bool SelectAt(LayoutPoint point)
+    {
+        if (Hit(point) is not { } wire) return false;
+        project.Select(null);
+        SelectForInspection(wire.Id);
+        return true;
+    }
+    public void Refresh() { OnPropertyChanged(nameof(Selected)); OnPropertyChanged(nameof(HasSelection)); OnPropertyChanged(nameof(EndpointSummary)); OnPropertyChanged(nameof(Color)); OnPropertyChanged(nameof(IsStraight)); colorPicker?.Refresh(); }
     public bool Handle(CanvasInput input, LayoutPoint point)
     {
         if (!project.CanEdit || input.Pan) return false;

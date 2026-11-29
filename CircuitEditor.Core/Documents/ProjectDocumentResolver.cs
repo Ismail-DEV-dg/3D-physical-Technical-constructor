@@ -17,7 +17,7 @@ public static class ProjectDocumentResolver
         if (data.SchemaVersion != ProjectDocument.CurrentSchemaVersion) throw new ArgumentException($"Версия формата файла: {data.SchemaVersion}. Поддерживаемая версия: {ProjectDocument.CurrentSchemaVersion}.");
         if (data.LibraryVersion != ProjectDocument.CurrentLibraryVersion) throw new ArgumentException("Версия библиотеки проекта не поддерживается.");
         if (data.Sketch is null || !data.Sketch.IsValid) throw new ArgumentException("Повреждены данные скетча.");
-        if (data.Breadboards.Count != 1) throw new ArgumentException("Проект должен содержать одну breadboard.");
+        if (data.Breadboards.Count > 1) throw new ArgumentException("Проект поддерживает не более одной макетной платы.");
         var boards = data.Breadboards.Select(b => b.DefinitionId == board.Id && b.Id != Guid.Empty && double.IsFinite(b.X) && double.IsFinite(b.Y) && b.Rotation is 0 or 90 or 180 or 270
             ? new BreadboardInstance(b.Id, board, b.X, b.Y,b.Rotation) : throw new ArgumentException($"Не найдена или повреждена breadboard: {b.DefinitionId}.")).ToArray();
         if (data.EmbeddedChips is null) throw new ArgumentException("Повреждён список встроенных микросхем.");

@@ -1,5 +1,9 @@
 using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using CircuitEditor.App.Controls;
+using CircuitEditor.App.ViewModels;
 
 namespace CircuitEditor.App.Interaction;
 
@@ -7,6 +11,8 @@ namespace CircuitEditor.App.Interaction;
 public static class CanvasInputBehavior
 {
     public const string DragFormat = "CircuitEditor.ComponentDefinitionId";
+    private static readonly DependencyProperty ContextPressProperty = DependencyProperty.RegisterAttached(
+        "ContextPress", typeof(Point?), typeof(CanvasInputBehavior));
     public static readonly DependencyProperty CommandProperty = DependencyProperty.RegisterAttached(
         "Command", typeof(ICommand), typeof(CanvasInputBehavior), new PropertyMetadata(null, OnCommandChanged));
     public static void SetCommand(DependencyObject element, ICommand value) => element.SetValue(CommandProperty, value);
@@ -48,6 +54,8 @@ public static class CanvasInputBehavior
         element.Focus();
         element.CaptureMouse();
         var input = Pointer(element, args, CanvasAction.Down);
+        if (args.ChangedButton == MouseButton.Right && element is BreadboardSurface)
+            element.SetValue(ContextPressProperty, (Point?)args.GetPosition(element));
         Send(element, input with { DoubleClick = args.ClickCount == 2, RightClick = args.ChangedButton == MouseButton.Right, Pan = args.ChangedButton is MouseButton.Middle or MouseButton.Right
             || Keyboard.IsKeyDown(Key.Space) });
         args.Handled = true;
@@ -63,7 +71,28 @@ public static class CanvasInputBehavior
         element.LostMouseCapture -= LostCapture;
         element.ReleaseMouseCapture();
         element.LostMouseCapture += LostCapture;
+        if (args.ChangedButton == MouseButton.Right && element is BreadboardSurface surface)
+            OpenContextMenu(surface, args.GetPosition(surface));
         args.Handled = true;
+    }
+
+    private static void OpenContextMenu(BreadboardSurface surface, Point point)
+    {
+        var press = surface.GetValue(ContextPressProperty) as Point?;
+        surface.ClearValue(ContextPressProperty);
+        if (press is not { } start || Math.Abs(start.X - point.X) > SystemParameters.MinimumHorizontalDragDistance ||
+            Math.Abs(start.Y - point.Y) > SystemParameters.MinimumVerticalDragDistance ||
+            surface.Scene is not { IsEditingNote: false } scene) return;
+        var (colors, board) = scene.ContextAt(point.X, point.Y);
+        if (colors is null && board is null) return;
+        var menu = new ContextMenu { PlacementTarget = surface, Placement = PlacementMode.MousePoint };
+        var item = colors is not null ? new MenuItem { Header = "Изменить цвет" }
+            : new MenuItem { Header = "Удалить макетную плату", Command = board!.RemoveCommand,
+                ToolTip = "Провода к отверстиям удалятся. Детали останутся на холсте." };
+        if (colors is not null)
+            item.Click += (_, _) => surface.Dispatcher.BeginInvoke(new Action(() => colors.OpenCommand.Execute(null)));
+        menu.Items.Add(item);
+        menu.IsOpen = true;
     }
 
     private static void LostCapture(object sender, MouseEventArgs args) =>

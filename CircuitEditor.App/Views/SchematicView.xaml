@@ -3,8 +3,10 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:vm="clr-namespace:CircuitEditor.App.ViewModels"
  xmlns:controls="clr-namespace:CircuitEditor.App.Controls"
+ xmlns:views="clr-namespace:CircuitEditor.App.Views"
  xmlns:input="clr-namespace:CircuitEditor.App.Interaction">
     <UserControl.Resources>
+        <BooleanToVisibilityConverter x:Key="VisibleIf"/>
         <Style x:Key="CanvasAction" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
             <Setter Property="Height" Value="28"/>
             <Setter Property="Padding" Value="8,0"/>
@@ -21,6 +23,10 @@
                     BorderThickness="0,0,0,1" CornerRadius="7,7,0,0" Padding="7,3">
                 <WrapPanel>
                     <ToggleButton Content="Провод" IsChecked="{Binding IsWiring}" IsEnabled="{Binding Project.CanEdit}" ToolTip="{input:ShortcutHint Wire}" AutomationProperties.Name="Провод на схеме"/>
+                    <views:ColorPaletteView DataContext="{Binding Project.Wiring.ColorPicker}" Tag="Цвет перемычки" Margin="4,2"/>
+                    <StackPanel Visibility="{Binding Project.HasEditableLed, Converter={StaticResource VisibleIf}}" Margin="4,2">
+                        <views:ColorPaletteView DataContext="{Binding Project.LedColorPicker}" Tag="Цвет светодиода"/>
+                    </StackPanel>
                     <Border Style="{StaticResource ToolbarSeparator}"/>
                     <Button Style="{StaticResource CanvasAction}" Content="Повернуть"
                             Command="{Binding RotateSelectedCommand}" ToolTip="{input:ShortcutHint Rotate}"/>

@@ -26,6 +26,11 @@ public sealed partial class BreadboardViewModel
     internal void ArmPlacement(string definitionId)
     {
         if (!Project.CanEdit || Project.InGesture) return;
+        if (definitionId == PaletteItemViewModel.BreadboardId && Board is not null)
+        {
+            Project.StatusMessage = "Макетная плата уже есть. Удалите её перед установкой новой.";
+            return;
+        }
         SelectTool("Select");
         pendingComponent = definitionId;
         Project.StatusMessage = "Щёлкните по макету для размещения детали. R — поворот, Esc — отмена.";
@@ -80,7 +85,8 @@ public sealed partial class BreadboardViewModel
         if (pendingComponent is not { } id) return false;
         pendingRotation = ((pendingRotation ?? PalettePreview?.Pose.Rotation ?? 0) + ComponentPlacement.RotationStep) %
             ComponentPlacement.FullRotation;
-        if (PalettePreview is not null) PreviewPalette(new(CanvasAction.DropPreview, DefinitionId: id, PlacementRotation: pendingRotation));
+        if (PalettePreview is not null || BoardPreview is not null)
+            PreviewPalette(new(CanvasAction.DropPreview, DefinitionId: id, PlacementRotation: pendingRotation));
         return true;
     }
 }

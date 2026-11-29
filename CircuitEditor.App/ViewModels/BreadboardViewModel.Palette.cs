@@ -10,6 +10,7 @@ namespace CircuitEditor.App.ViewModels;
 public sealed partial class BreadboardViewModel
 {
     internal PalettePlacementPreview? PalettePreview { get; private set; }
+    internal BreadboardInstance? BoardPreview { get; private set; }
     private (string? Definition, double X, double Y, int ProjectRevision, int? Rotation)? palettePointer;
 
     private void PreviewPalette(CanvasInput input)
@@ -18,14 +19,17 @@ public sealed partial class BreadboardViewModel
         if (palettePointer == key) return;
         palettePointer = key;
         PalettePreview = FindPaletteDefinition(input.DefinitionId) is { } definition ? PlanPlacement(definition, input.PlacementRotation) : null;
+        BoardPreview = input.DefinitionId == PaletteItemViewModel.BreadboardId && Board is null && Project.CanEdit
+            ? PlanBreadboard(Guid.Empty, input.PlacementRotation ?? 0) : null;
         Revision++;
     }
 
     private void ClearPalettePreview()
     {
         palettePointer = null;
-        if (PalettePreview is null) return;
+        if (PalettePreview is null && BoardPreview is null) return;
         PalettePreview = null;
+        BoardPreview = null;
         Revision++;
     }
 
@@ -58,6 +62,11 @@ public sealed partial class BreadboardViewModel
     private void DropFromPalette(CanvasInput input)
     {
         ClearPalettePreview();
+        if (input.DefinitionId == PaletteItemViewModel.BreadboardId)
+        {
+            PlaceBreadboard(input.PlacementRotation ?? 0);
+            return;
+        }
         if (FindPaletteDefinition(input.DefinitionId) is not { } definition ||
             PlanPlacement(definition, input.PlacementRotation) is not { } plan) return;
         if (plan.Insertion is { Success: false } failure)
@@ -75,5 +84,30 @@ public sealed partial class BreadboardViewModel
         var error = Project.StatusMessage;
         Project.CancelGesture();
         Project.StatusMessage = error;
+    }
+
+    private void PlaceBreadboard(int rotation)
+    {
+        if (!Project.CanEdit || Project.InGesture) return;
+        if (Board is not null)
+        {
+            Project.StatusMessage = "Макетная плата уже есть. Удалите её перед установкой новой.";
+            return;
+        }
+        if (PlanBreadboard(Guid.NewGuid(), rotation) is not { } board) return;
+        SelectTool("Select");
+        if (!Project.BeginGesture("Установка макетной платы")) return;
+        Project.Model.TryAddBreadboard(board);
+        Project.EndGesture();
+        Project.Refresh();
+        Project.StatusMessage = "Макетная плата установлена.";
+    }
+
+    private BreadboardInstance? PlanBreadboard(Guid id, int rotation)
+    {
+        if (Project.StandardBoard is not { } definition) return null;
+        var board = new BreadboardInstance(id, definition, 0, 0, rotation);
+        var center = BreadboardGeometry.World(board, new LayoutPoint(definition.Width / 2, definition.Height / 2));
+        return board with { X = PhysicalSettings.SnapFree(CursorX - center.X), Y = PhysicalSettings.SnapFree(CursorY - center.Y) };
     }
 }

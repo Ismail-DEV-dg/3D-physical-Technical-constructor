@@ -96,6 +96,12 @@ public sealed class BreadboardSurface : FrameworkElement
         var pitch = scene.Board?.Definition.HolePitch ?? PhysicalSettings.FreeGridMm;
         if (scene.Board is { } board)
             breadboard.Draw(dc, board, scene);
+        else if (scene.BoardPreview is { } previewBoard)
+        {
+            dc.PushOpacity(.55);
+            breadboard.Draw(dc, previewBoard, scene);
+            dc.Pop();
+        }
         foreach (var item in scene.Project.Components)
         {
             var pose = scene.PlacementOf(item);

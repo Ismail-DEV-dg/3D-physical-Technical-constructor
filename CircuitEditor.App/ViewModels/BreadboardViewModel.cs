@@ -116,7 +116,7 @@ public sealed partial class BreadboardViewModel : WorkspaceViewModel, IDisposabl
         if (input.Action == CanvasAction.DropLeave) { ClearPalettePreview(); return; }
         if (input.Action == CanvasAction.Cancel) { BoardInteraction.Handle(input,new(CursorX,CursorY)); Project.Wiring.Exit(); Cancel(); Revision++; return; }
         if (input.Action == CanvasAction.Rotate) { RotateSelected(); return; }
-        if (input.Action == CanvasAction.Delete) { if (!Project.Wiring.Handle(input, new(CursorX,CursorY))) { Cancel(); Project.RemoveSelected(); } return; }
+        if (input.Action == CanvasAction.Delete) { DeleteSelected(); return; }
         CursorX = PhysicalSettings.ToMillimeters((input.X - OffsetX) / Zoom);
         CursorY = PhysicalSettings.ToMillimeters((input.Y - OffsetY) / Zoom);
         if (input.Action == CanvasAction.DropPreview) { PreviewPalette(input); return; }
@@ -276,7 +276,12 @@ public sealed partial class BreadboardViewModel : WorkspaceViewModel, IDisposabl
         TryPlace(item, pose); Project.EndGesture();
     }
     [RelayCommand]
-    private void DeleteSelected() { Cancel(); if (!Project.Wiring.Handle(new(CanvasAction.Delete), new(CursorX,CursorY))) Project.RemoveSelected(); }
+    private void DeleteSelected()
+    {
+        if (BoardInteraction.Selected && Board is not null) { BoardInteraction.Remove(); return; }
+        Cancel();
+        if (!Project.Wiring.Handle(new(CanvasAction.Delete), new(CursorX,CursorY))) Project.RemoveSelected();
+    }
     [RelayCommand]
     private void ResetView() { Cancel(); Zoom = 1; OffsetX = 16; OffsetY = 12; OnPropertyChanged(nameof(ZoomPercent)); Revision++; }
     private void Cancel()
@@ -315,6 +320,7 @@ public sealed partial class BreadboardViewModel : WorkspaceViewModel, IDisposabl
     }
     private void OnProjectReplaced(object? sender, EventArgs args)
     {
+        BoardInteraction.ClearSelection();
         ClearPalettePreview();
         CancelNote();
         ClearNetInspection();

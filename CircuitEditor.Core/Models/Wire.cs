@@ -14,11 +14,11 @@ public sealed class Wire
     {
         if (id == Guid.Empty || start is null || end is null || start == end || start.OwnerId == Guid.Empty || end.OwnerId == Guid.Empty
             || string.IsNullOrWhiteSpace(start.TerminalId) || string.IsNullOrWhiteSpace(end.TerminalId)
-            || !Enum.IsDefined(start.Kind) || !Enum.IsDefined(end.Kind) || !WirePalette.Colors.Contains(color))
+            || !Enum.IsDefined(start.Kind) || !Enum.IsDefined(end.Kind) || !ComponentProperties.IsColor(color))
             throw new ArgumentException("Некорректная перемычка или цвет.");
         var points = controlPoints?.ToArray() ?? [];
         if (points.Any(p => !double.IsFinite(p.X) || !double.IsFinite(p.Y))) throw new ArgumentException("Некорректный изгиб.");
-        Id = id; Start = start; End = end; Color = color; ControlPoints = Array.AsReadOnly(points); IsStraight = isStraight;
+        Id = id; Start = start; End = end; Color = color.ToUpperInvariant(); ControlPoints = Array.AsReadOnly(points); IsStraight = isStraight;
     }
     /// <summary>Совместимость старых внутренних символьных тестов; файлы используют физические ID.</summary>
     public Wire(PinReference start, PinReference end) : this(WireEndpoint.Contact(start.ComponentId, start.PinId), WireEndpoint.Contact(end.ComponentId, end.PinId)) { }
@@ -28,7 +28,7 @@ public sealed class Wire
     public WireEndpoint Start { get; }
     /// <summary>Второй конец.</summary>
     public WireEndpoint End { get; }
-    /// <summary>Цвет из палитры.</summary>
+    /// <summary>Цвет изоляции в формате #RRGGBB.</summary>
     public string Color { get; }
     /// <summary>Управляющие узлы в мм; на электрическую связность не влияют.</summary>
     public IReadOnlyList<LayoutPoint> ControlPoints { get; }

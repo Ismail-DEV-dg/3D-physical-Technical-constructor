@@ -157,7 +157,17 @@
          <Border Width="52" Height="40" HorizontalAlignment="Left" CornerRadius="6" Padding="2"
                  BorderBrush="{DynamicResource SubtleLineBrush}" BorderThickness="1" Background="{DynamicResource RaisedBrush}">
           <Grid>
-           <TextBlock Text="{Binding Symbol}" Foreground="{DynamicResource AccentHoverBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+           <TextBlock Text="{Binding Symbol}" Foreground="{DynamicResource AccentHoverBrush}" HorizontalAlignment="Center" VerticalAlignment="Center">
+            <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers>
+             <DataTrigger Binding="{Binding IsBreadboard}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+            </Style.Triggers></Style></TextBlock.Style>
+           </TextBlock>
+           <Path Width="29" Height="31" Stretch="Uniform" Fill="#ECEEF1" Stroke="#667081" StrokeThickness="1.1"
+                 Data="M2,1 H24 Q26,1 26,3 V29 Q26,31 24,31 H2 Q0,31 0,29 V3 Q0,1 2,1 Z M13,4 V28 M4,7 h6 M4,11 h6 M4,15 h6 M4,19 h6 M4,23 h6 M17,7 h5 M17,11 h5 M17,15 h5 M17,19 h5 M17,23 h5">
+            <Path.Style><Style TargetType="Path"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers>
+             <DataTrigger Binding="{Binding IsBreadboard}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+            </Style.Triggers></Style></Path.Style>
+           </Path>
            <Image Source="{Binding Thumbnail}" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality"/>
           </Grid>
          </Border>

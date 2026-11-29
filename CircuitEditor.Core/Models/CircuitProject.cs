@@ -125,6 +125,27 @@ public sealed class CircuitProject
     }
     /// <summary>Отсоединяет компонент от отверстий без изменения схемы.</summary>
     public void Detach(Guid id) => bindings.RemoveAll(binding => binding.ComponentId == id);
+    /// <summary>Устанавливает плату в проект без макетной платы.</summary>
+    public bool TryAddBreadboard(BreadboardInstance board)
+    {
+        if (Breadboards.Count != 0 || board.Id == Guid.Empty || !double.IsFinite(board.X) || !double.IsFinite(board.Y) ||
+            board.Rotation is not (0 or 90 or 180 or 270)) return false;
+        Breadboards = Array.AsReadOnly(new[] { board });
+        return true;
+    }
+
+    /// <summary>Удаляет плату и провода к её отверстиям. Установленные детали остаются на холсте.</summary>
+    public bool RemoveBreadboard(Guid id)
+    {
+        if (!Breadboards.Any(board => board.Id == id)) return false;
+        bool UsesHole(Wiring.WireEndpoint endpoint) =>
+            endpoint.Kind == Wiring.WireEndpointKind.BreadboardHole && endpoint.OwnerId == id;
+        foreach (var wire in Circuit.Wires.Where(wire => UsesHole(wire.Start) || UsesHole(wire.End)).ToArray())
+            Circuit.RemoveWire(wire.Id);
+        bindings.RemoveAll(binding => binding.BoardId == id);
+        Breadboards = Array.AsReadOnly(Breadboards.Where(board => board.Id != id).ToArray());
+        return true;
+    }
     /// <summary>Заменяет проверенное состояние; определения библиотеки остаются общими.</summary>
     public void Restore(CircuitProject state)
     {

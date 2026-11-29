@@ -1,0 +1,101 @@
+<UserControl x:Class="CircuitEditor.App.Views.ColorPaletteView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:controls="clr-namespace:CircuitEditor.App.Controls">
+ <UserControl.Resources>
+  <LinearGradientBrush x:Key="HueSpectrum" StartPoint="0,0" EndPoint="0,1">
+   <GradientStop Color="Red" Offset="0"/>
+   <GradientStop Color="Yellow" Offset=".166667"/>
+   <GradientStop Color="Lime" Offset=".333333"/>
+   <GradientStop Color="Cyan" Offset=".5"/>
+   <GradientStop Color="Blue" Offset=".666667"/>
+   <GradientStop Color="Magenta" Offset=".833333"/>
+   <GradientStop Color="Red" Offset="1"/>
+  </LinearGradientBrush>
+  <LinearGradientBrush x:Key="BrightnessSpectrum" StartPoint="0,0" EndPoint="0,1">
+   <GradientStop Color="White" Offset="0"/>
+   <GradientStop Color="Black" Offset="1"/>
+  </LinearGradientBrush>
+  <Style x:Key="AxisChannel" TargetType="RepeatButton">
+   <Setter Property="Focusable" Value="False"/>
+   <Setter Property="Template"><Setter.Value>
+    <ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate>
+   </Setter.Value></Setter>
+  </Style>
+  <Style x:Key="ColorAxis" TargetType="Slider">
+   <Setter Property="IsMoveToPointEnabled" Value="True"/>
+   <Setter Property="SmallChange" Value=".02"/>
+   <Setter Property="LargeChange" Value=".10"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Slider">
+      <Border Background="{TemplateBinding Background}" CornerRadius="8">
+       <Track x:Name="PART_Track" Orientation="{TemplateBinding Orientation}" IsDirectionReversed="{TemplateBinding IsDirectionReversed}">
+        <Track.DecreaseRepeatButton><RepeatButton Style="{StaticResource AxisChannel}" Command="{x:Static Slider.DecreaseLarge}"/></Track.DecreaseRepeatButton>
+        <Track.Thumb>
+         <Thumb Width="15" Height="15">
+          <Thumb.Template>
+           <ControlTemplate TargetType="Thumb">
+            <Border BorderBrush="#A5000000" BorderThickness="1" CornerRadius="8">
+             <Border BorderBrush="White" BorderThickness="2" CornerRadius="7"/>
+            </Border>
+           </ControlTemplate>
+          </Thumb.Template>
+         </Thumb>
+        </Track.Thumb>
+        <Track.IncreaseRepeatButton><RepeatButton Style="{StaticResource AxisChannel}" Command="{x:Static Slider.IncreaseLarge}"/></Track.IncreaseRepeatButton>
+       </Track>
+      </Border>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+ </UserControl.Resources>
+ <Grid>
+  <ToggleButton x:Name="Swatch" IsChecked="{Binding IsOpen,Mode=TwoWay}" ToolTip="{Binding Tag,RelativeSource={RelativeSource AncestorType=UserControl}}"
+                AutomationProperties.Name="{Binding Tag,RelativeSource={RelativeSource AncestorType=UserControl}}" Height="28" Padding="7,0">
+   <StackPanel Orientation="Horizontal">
+    <Ellipse Width="14" Height="14" Fill="{Binding CurrentColor}" Stroke="{DynamicResource LineBrush}" StrokeThickness="1"/>
+    <Path Data="M0,0 L3,3 6,0" Stroke="{DynamicResource TextBrush}" StrokeThickness="1.2" Margin="6,0,0,0" VerticalAlignment="Center"/>
+   </StackPanel>
+  </ToggleButton>
+  <Popup x:Name="ColorFlyout" DataContext="{Binding DataContext, ElementName=Swatch}" IsOpen="{Binding IsOpen,Mode=TwoWay}"
+         PlacementTarget="{Binding ElementName=Swatch}" Placement="Bottom" VerticalOffset="5"
+         StaysOpen="False" AllowsTransparency="True">
+   <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+           CornerRadius="12" Padding="14" KeyboardNavigation.TabNavigation="Cycle">
+    <Border.InputBindings><KeyBinding Key="Escape" Command="{Binding CancelCommand}"/></Border.InputBindings>
+    <StackPanel>
+     <TextBlock Text="Выбор цвета" FontSize="14" FontWeight="SemiBold" Foreground="{DynamicResource TextBrush}" Margin="0,0,0,10"/>
+     <Grid>
+      <Grid.RowDefinitions><RowDefinition Height="184"/><RowDefinition Height="19"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+      <Grid.ColumnDefinitions><ColumnDefinition Width="17"/><ColumnDefinition Width="28"/><ColumnDefinition Width="184"/><ColumnDefinition Width="28"/><ColumnDefinition Width="17"/></Grid.ColumnDefinitions>
+      <TextBlock Text="Яркость" Foreground="{DynamicResource MutedBrush}" FontSize="11" VerticalAlignment="Center">
+       <TextBlock.LayoutTransform><RotateTransform Angle="-90"/></TextBlock.LayoutTransform>
+      </TextBlock>
+      <Slider Grid.Column="1" Width="18" Style="{StaticResource ColorAxis}" Orientation="Vertical" Minimum="0" Maximum="1"
+              Value="{Binding Brightness}" Background="{StaticResource BrightnessSpectrum}" AutomationProperties.Name="Яркость" ToolTip="Яркость"/>
+      <controls:SaturationPlane Grid.Column="2" Tint="{Binding HueBrush}" Saturation="{Binding Saturation}" Brightness="{Binding Brightness}"
+                                AutomationProperties.Name="Поле насыщенности и яркости"/>
+      <Slider Grid.Column="3" Width="18" Style="{StaticResource ColorAxis}" Orientation="Vertical" IsDirectionReversed="True"
+              Minimum="0" Maximum="360" SmallChange="2" LargeChange="15" Value="{Binding Hue}" Background="{StaticResource HueSpectrum}"
+              AutomationProperties.Name="Цветовой тон" ToolTip="Цветовой тон"/>
+      <TextBlock Grid.Column="4" Text="Тон" Foreground="{DynamicResource MutedBrush}" FontSize="11" VerticalAlignment="Center">
+       <TextBlock.LayoutTransform><RotateTransform Angle="90"/></TextBlock.LayoutTransform>
+      </TextBlock>
+      <Slider Grid.Row="1" Grid.Column="2" Style="{StaticResource ColorAxis}" Minimum="0" Maximum="1" Margin="0,6,0,0"
+              Value="{Binding Saturation}" Background="{Binding SaturationBrush}" AutomationProperties.Name="Насыщенность"/>
+      <TextBlock Grid.Row="2" Grid.Column="2" Text="Насыщенность" HorizontalAlignment="Center" Foreground="{DynamicResource MutedBrush}"
+                 FontSize="11" Margin="0,4,0,0"/>
+     </Grid>
+     <DockPanel Margin="0,13,0,0" LastChildFill="False">
+      <Button DockPanel.Dock="Right" Content="Применить" Command="{Binding ApplyCommand}" Padding="9,5"/>
+      <Button DockPanel.Dock="Right" Content="Отмена" Command="{Binding CancelCommand}" Margin="0,0,6,0" Padding="8,5"/>
+      <Border Width="30" Height="24" CornerRadius="5" Background="{Binding DraftColor}" BorderBrush="{DynamicResource LineBrush}"
+              BorderThickness="1" ToolTip="Новый цвет"/>
+     </DockPanel>
+    </StackPanel>
+   </Border>
+  </Popup>
+ </Grid>
+</UserControl>

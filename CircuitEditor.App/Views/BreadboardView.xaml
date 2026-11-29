@@ -220,17 +220,12 @@
                                 </StackPanel>
                             </ToggleButton>
                             <StackPanel Orientation="Horizontal">
-                                <ComboBox ItemsSource="{Binding Project.Wiring.Colors}" SelectedItem="{Binding Project.Wiring.Color}"
-                                          Width="51" Height="28" Margin="3,2" ToolTip="Цвет выбранной или новой перемычки"
-                                          AutomationProperties.Name="Цвет перемычки">
-                                    <ComboBox.ItemTemplate>
-                                        <DataTemplate>
-                                            <Ellipse Width="14" Height="14" Fill="{Binding}" ToolTip="{Binding}"
-                                                     AutomationProperties.Name="{Binding}"/>
-                                        </DataTemplate>
-                                    </ComboBox.ItemTemplate>
-                                </ComboBox>
+                                <views:ColorPaletteView DataContext="{Binding Project.Wiring.ColorPicker}" Tag="Цвет перемычки" Margin="3,2"/>
                                 <Border Style="{StaticResource ToolbarSeparator}"/>
+                            </StackPanel>
+                            <StackPanel Orientation="Horizontal" Visibility="{Binding Project.HasEditableLed, Converter={StaticResource VisibleIf}}">
+                                <TextBlock Text="Цвет LED" Foreground="{DynamicResource MutedBrush}" Margin="3,0,4,0" VerticalAlignment="Center"/>
+                                <views:ColorPaletteView DataContext="{Binding Project.LedColorPicker}" Tag="Цвет светодиода" Margin="0,2,3,2"/>
                             </StackPanel>
                             <Button Style="{StaticResource CanvasAction}" Content="Повернуть"
                                     Command="{Binding RotateSelectedCommand}" ToolTip="{input:ShortcutHint Rotate}"/>

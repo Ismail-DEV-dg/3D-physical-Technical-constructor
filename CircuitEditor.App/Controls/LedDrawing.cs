@@ -33,8 +33,10 @@ internal static class LedDrawing
         }
         var fill = new LinearGradientBrush(
             Color.FromRgb((byte)(color.R * .47), (byte)(color.G * .47), (byte)(color.B * .47)), color, 20);
-        dc.DrawGeometry(fill, new Pen(PhysicalDrawing.Ink("#331E24"), .18), shape);
-        dc.DrawRoundedRectangle(fill, new Pen(PhysicalDrawing.Ink("#39282B"), .12),
+        var edge = new SolidColorBrush(Color.FromRgb(
+            (byte)(color.R * .26 + 14), (byte)(color.G * .26 + 14), (byte)(color.B * .26 + 14)));
+        dc.DrawGeometry(fill, new Pen(edge, .18), shape);
+        dc.DrawRoundedRectangle(fill, new Pen(edge, .12),
             new Rect(body.X, baseY - .35, body.Width, .75), .18, .18);
         dc.DrawRoundedRectangle(PhysicalDrawing.Ink("#65FFFFFF"), null, new Rect(left + .65, shoulder - .15, .28, 1.8), .14, .14);
     }

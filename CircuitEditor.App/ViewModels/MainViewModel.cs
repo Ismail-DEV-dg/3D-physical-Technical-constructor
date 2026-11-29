@@ -115,11 +115,12 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         }
     }
 
-    public IReadOnlyList<PaletteItemViewModel> Palette => string.IsNullOrWhiteSpace(PaletteFilter)
-        ? library : library.Where(item => item.Name.Contains(PaletteFilter, StringComparison.OrdinalIgnoreCase)
+    public IReadOnlyList<PaletteItemViewModel> Palette => library.Where(item =>
+        (IsMockup || !item.IsBreadboard) && (string.IsNullOrWhiteSpace(PaletteFilter)
+            || item.Name.Contains(PaletteFilter, StringComparison.OrdinalIgnoreCase)
             || item.Category.Contains(PaletteFilter, StringComparison.OrdinalIgnoreCase)
-            || item.Definition.Id.Contains(PaletteFilter, StringComparison.OrdinalIgnoreCase)
-            || item.Definition.Name.Contains(PaletteFilter, StringComparison.OrdinalIgnoreCase)).ToArray();
+            || item.Id.Contains(PaletteFilter, StringComparison.OrdinalIgnoreCase)
+            || item.Definition?.Name.Contains(PaletteFilter, StringComparison.OrdinalIgnoreCase) == true)).ToArray();
     public SchematicViewModel Schematic { get; }
     public BreadboardViewModel Mockup { get; }
     public ProjectViewModel Project => Schematic.Project;
@@ -183,10 +184,11 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     private void RefreshPalette()
     {
-        library = Project.PaletteLibrary.OrderByDescending(definition => definition.Category == "ПАССИВНЫЕ")
-            .Select(definition => new PaletteItemViewModel(definition)).ToArray();
+        var entries = Project.PaletteLibrary.OrderByDescending(definition => definition.Category == "ПАССИВНЫЕ")
+            .Select(definition => new PaletteItemViewModel(definition));
+        library = (Project.StandardBoard is null ? entries : entries.Append(new PaletteItemViewModel(null))).ToArray();
         if (SelectedPaletteItem is { } current)
-            SelectedPaletteItem = library.FirstOrDefault(item => item.Definition.Id == current.Definition.Id);
+            SelectedPaletteItem = library.FirstOrDefault(item => item.Id == current.Id);
         OnPropertyChanged(nameof(Palette));
         OnPropertyChanged(nameof(LibraryCount));
         OnPropertyChanged(nameof(PaletteCount));
@@ -216,12 +218,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         if (item is null || !Project.CanEdit) return;
         if (SelectedWorkspace.Kind == WorkspaceKind.Schematic)
         {
-            Schematic.AddComponent(item.Definition, (Schematic.ViewportWidth / 2 - Schematic.OffsetX) / Schematic.Zoom,
+            if (item.Definition is not { } definition) return;
+            Schematic.AddComponent(definition, (Schematic.ViewportWidth / 2 - Schematic.OffsetX) / Schematic.Zoom,
                 (Schematic.ViewportHeight / 2 - Schematic.OffsetY) / Schematic.Zoom);
             return;
         }
         navigation.Navigate(WorkspaceKind.Mockup);
-        Mockup.ArmPlacement(item.Definition.Id);
+        Mockup.ArmPlacement(item.Id);
     }
 
     [RelayCommand]
@@ -276,6 +279,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         if (args.PropertyName == nameof(INavigationService.Current))
         {
+            Project.LedColorPicker.IsOpen = false;
+            Project.Wiring.ColorPicker.IsOpen = false;
             if (!IsMockup && !Project.InGesture) Project.Wiring.Cancel();
             if (SelectedWorkspace.Kind != WorkspaceKind.Schematic) Schematic.IsWiring = false;
             Project.Wiring.SelectForInspection(null);
@@ -285,6 +290,8 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             OnPropertyChanged(nameof(SelectedWorkspace));
             OnPropertyChanged(nameof(IsMockup));
             OnPropertyChanged(nameof(IsCanvas));
+            OnPropertyChanged(nameof(Palette));
+            OnPropertyChanged(nameof(PaletteCount));
             UndoActiveCommand.NotifyCanExecuteChanged();RedoActiveCommand.NotifyCanExecuteChanged();
             OnPropertyChanged(nameof(CursorX)); OnPropertyChanged(nameof(CursorY)); OnPropertyChanged(nameof(ZoomPercent));
             OnPropertyChanged(nameof(CoordinateUnit));

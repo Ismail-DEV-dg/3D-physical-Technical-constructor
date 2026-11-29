@@ -1,5 +1,8 @@
 using System.IO;
 using System.Text.Json;
+using CircuitEditor.App.Interaction;
+using CircuitEditor.Core.Breadboards;
+using CircuitEditor.Core.Physical;
 using CircuitEditor.Core.Documents;
 using CircuitEditor.Core.History;
 using CircuitEditor.Core.Layout;
@@ -17,7 +20,7 @@ public sealed class ProjectFileTests
         var resistor=e.Project.Components.Single(c=>c.Model.Definition.Id=="resistor");
         var led=e.Project.Components.Single(c=>c.Model.Definition.Id=="led");
         var wire=new Wire(WireEndpoint.Contact(resistor.Model.Id,resistor.Footprint.Contacts[0].Id),
-            WireEndpoint.Hole(e.Mockup.Board!.Id,e.Mockup.Board.Definition.Holes[0].Id),WirePalette.Colors[2],[new LayoutPoint(20,30)], isStraight: true);
+            WireEndpoint.Hole(e.Mockup.Board!.Id,e.Mockup.Board.Definition.Holes[0].Id),"#367a91",[new LayoutPoint(20,30)], isStraight: true);
         e.Project.Model.Circuit.PutWire(wire);
         e.Project.Model.SetMockupNotes([new MockupNote(12, 15, "Плата Arduino")]);
         var document=e.Session.Capture(); var file=Path.Combine(e.Folder,"test.circ");
@@ -33,6 +36,7 @@ public sealed class ProjectFileTests
         Assert.True(new ProjectSnapshot(e.Project.Model).Matches(restored));
         Assert.Equal(document.View,read.Value!.View);
         Assert.True(Assert.Single(read.Value.Wires).IsStraight);
+        Assert.Equal("#367A91", Assert.Single(restored.Circuit.Wires).Color);
         Assert.Equal("Плата Arduino", Assert.Single(restored.MockupNotes).Text);
         Assert.NotNull(led.Model.Color);
     }
@@ -61,6 +65,50 @@ public sealed class ProjectFileTests
         Assert.Single(environment.Project.Model.MockupNotes);
         environment.Project.RedoCommand.Execute(null);
         Assert.Empty(environment.Project.Model.MockupNotes);
+    }
+
+    [Fact]
+    public void BreadboardCanBeRemovedSavedWithoutBoardAndReinsertedFromPalette()
+    {
+        using var environment = new Stage4TestEnvironment();
+        var scene = environment.Mockup;
+        var project = environment.Project;
+        var board = scene.Board!;
+        var led = project.Add(project.Library.Single(definition => definition.Id == "led"))!;
+        var hole = board.Definition.Holes.Single(item => item.Id == "left/A/08");
+        var pose = BreadboardGeometry.World(board, hole.Position);
+        Assert.True(scene.TryPlace(led, new(pose.X, pose.Y)));
+        var placement = led.MockupPlacement.Copy();
+        var wire = new Wire(WireEndpoint.Contact(led.Model.Id, led.Footprint.Contacts[0].Id),
+            WireEndpoint.Hole(board.Id, "right/J/20"), "#ABCDEF");
+        project.Model.Circuit.PutWire(wire);
+        project.Refresh();
+
+        var corner = BreadboardGeometry.World(board, new LayoutPoint(.5, .5));
+        double X(double mm) => scene.OffsetX + PhysicalSettings.ToPixels(mm) * scene.Zoom;
+        double Y(double mm) => scene.OffsetY + PhysicalSettings.ToPixels(mm) * scene.Zoom;
+        scene.InputCommand.Execute(new(CanvasAction.Down, X(corner.X), Y(corner.Y)));
+        scene.InputCommand.Execute(new(CanvasAction.Up, X(corner.X), Y(corner.Y)));
+        scene.InputCommand.Execute(new(CanvasAction.Delete));
+        Assert.Null(scene.Board);
+        Assert.Empty(project.Model.Bindings);
+        Assert.Empty(project.Model.Circuit.Wires);
+        Assert.Equal(placement.X, Assert.Single(project.Components).MockupPlacement.X);
+
+        project.UndoCommand.Execute(null);
+        Assert.Equal(board.Id, scene.Board?.Id);
+        Assert.NotEmpty(project.Model.Bindings);
+        Assert.Equal(wire.Id, Assert.Single(project.Model.Circuit.Wires).Id);
+        project.RedoCommand.Execute(null);
+        var file = Path.Combine(environment.Folder, "without-board.circ");
+        Assert.Null(environment.Repository.Save(file, environment.Session.Capture()));
+        Assert.True(environment.Session.Load(file));
+        Assert.Null(scene.Board);
+
+        scene.InputCommand.Execute(new(CanvasAction.Drop, 410, 290, DefinitionId: "breadboard", PlacementRotation: 90));
+        Assert.Equal(90, Assert.Single(project.Model.Breadboards).Rotation);
+        scene.InputCommand.Execute(new(CanvasAction.Drop, 210, 190, DefinitionId: "breadboard"));
+        Assert.Single(project.Model.Breadboards);
     }
 
     [Theory]

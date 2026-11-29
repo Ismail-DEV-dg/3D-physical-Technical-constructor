@@ -38,7 +38,7 @@ public static class PaletteDragBehavior
         element.ClearValue(DefinitionIdProperty);
         if (GetQuickItem(element) is { } id) element.SetValue(DefinitionIdProperty, id);
         else if (element is ListBox list && ItemsControl.ContainerFromElement(list, args.OriginalSource as DependencyObject) is ListBoxItem
-            { DataContext: PaletteItemViewModel item }) element.SetValue(DefinitionIdProperty, item.Definition.Id);
+            { DataContext: PaletteItemViewModel item }) element.SetValue(DefinitionIdProperty, item.Id);
     }
 
     private static void QuickItemChanged(DependencyObject sender, DependencyPropertyChangedEventArgs args)

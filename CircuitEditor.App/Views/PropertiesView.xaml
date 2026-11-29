@@ -21,10 +21,7 @@
                     <DataTrigger Binding="{Binding Wiring.Selected}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                 </Style.Triggers></Style></StackPanel.Style>
                 <TextBlock Text="ПЕРЕМЫЧКА" Foreground="{DynamicResource AccentBrush}" Margin="0,10"/>
-                <TextBlock Text="Цвет изоляции" Style="{StaticResource MutedText}" Margin="0,0,0,7"/>
-                <ComboBox ItemsSource="{Binding Wiring.Colors}" SelectedItem="{Binding Wiring.Color}">
-                    <ComboBox.ItemTemplate><DataTemplate><Border Background="{Binding}" Height="18" Width="90" BorderBrush="Gray" BorderThickness="1"/></DataTemplate></ComboBox.ItemTemplate>
-                </ComboBox>
+                <Button Content="Цвет изоляции…" Command="{Binding Wiring.ColorPicker.OpenCommand}" HorizontalAlignment="Left"/>
                 <TextBlock Text="Потяните конец или узел. Чтобы добавить изгиб, потяните выбранную линию. Del — удалить." TextWrapping="Wrap" FontSize="10" Margin="0,10"/>
             </StackPanel>
             <StackPanel>
@@ -95,8 +92,7 @@
                         <Setter Property="Visibility" Value="Collapsed"/>
                         <Style.Triggers><DataTrigger Binding="{Binding SelectedComponent.ShowsColor}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
                     </Style></StackPanel.Style>
-                    <TextBlock Text="ЦВЕТ · #RRGGBB" Style="{StaticResource MutedText}" Margin="0,14,0,7"/>
-                    <TextBox Text="{Binding SelectedComponent.EditColor, UpdateSourceTrigger=PropertyChanged}" FontSize="11" AutomationProperties.Name="Цвет"/>
+                    <Button Content="Цвет светодиода…" Command="{Binding LedColorPicker.OpenCommand}" HorizontalAlignment="Left" Margin="0,6,0,0"/>
                 </StackPanel>
                 <StackPanel>
                     <StackPanel.Style><Style TargetType="StackPanel">

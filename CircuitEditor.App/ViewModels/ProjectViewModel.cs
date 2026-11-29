@@ -25,8 +25,10 @@ public sealed partial class ProjectViewModel : ObservableObject, IDisposable
     {
         this.layouts = layouts; electricalCatalog=electricalRepository?.Load().Value;
         Wiring = new WireEditorViewModel(this);
+        LedColorPicker = new(() => SelectedComponent?.Model.Color ?? "#FF3B5C", ChangeLedColor);
         Wiring.PropertyChanged += (_, e) => { if (e.PropertyName == nameof(WireEditorViewModel.Selected)) OnPropertyChanged(nameof(Wiring)); };
         var library = libraryRepository.Load(); var board = boardRepository.Load(); var footprints = footprintRepository.Load();
+        StandardBoard = board.Value;
         Library = library.Components;
         this.chipLibrary = chipLibrary;
         if (chipLibrary is not null) chipLibrary.Changed += OnChipLibraryChanged;
@@ -44,9 +46,12 @@ public sealed partial class ProjectViewModel : ObservableObject, IDisposable
     public ProjectConnectivityViewModel Connectivity { get; }
     public event EventHandler? ModelCommitted;
     public WireEditorViewModel Wiring { get; }
+    public ColorPaletteViewModel LedColorPicker { get; }
+    public bool HasEditableLed => CanEdit && SelectedComponent?.ShowsColor == true;
     public CircuitProject Model { get; }
     public IReadOnlyList<ComponentDefinition> Library { get; }
     public IReadOnlyList<FootprintDefinition> StandardFootprints { get; }
+    internal BreadboardDefinition? StandardBoard { get; }
     public IReadOnlyList<ComponentDefinition> PaletteLibrary => chipLibrary is null
         ? Library : Library.Concat(chipLibrary.Palette.Select(PreferOwnedChip)).ToArray();
 
@@ -65,7 +70,16 @@ public sealed partial class ProjectViewModel : ObservableObject, IDisposable
 
     [ObservableProperty, NotifyPropertyChangedFor(nameof(CanEdit))] private bool isSimulationActive;
     public bool CanEdit => !IsSimulationActive;
-    partial void OnIsSimulationActiveChanged(bool value) => NotifyHistory();
+    partial void OnIsSimulationActiveChanged(bool value)
+    {
+        if (value)
+        {
+            LedColorPicker.IsOpen = false;
+            Wiring.ColorPicker.IsOpen = false;
+        }
+        OnPropertyChanged(nameof(HasEditableLed));
+        NotifyHistory();
+    }
 
     public ComponentViewModel? Add(ComponentDefinition definition)
     {
@@ -134,12 +148,25 @@ public sealed partial class ProjectViewModel : ObservableObject, IDisposable
         Refresh();
     }
 
+    private void ChangeLedColor(string color)
+    {
+        if (!HasEditableLed || InGesture || SelectedComponent is not { } selected ||
+            selected.Model.Color == color ||
+            !selected.Model.TryUpdateProperties(selected.Model.Value, color, selected.Model.I2cAddress, out _)) return;
+        selected.EditColor = color;
+        selected.UpdateLayout();
+        Refresh();
+        StatusMessage = $"Цвет {selected.Reference} изменён.";
+    }
+
     public void Refresh()
     {
         Wiring.Refresh();
         RecordChanges();
         Revision++;
         OnPropertyChanged(nameof(SelectedComponent));
+        OnPropertyChanged(nameof(HasEditableLed));
+        LedColorPicker.Refresh();
         OnPropertyChanged(nameof(SelectedCount));
         OnPropertyChanged(nameof(ComponentCount));
     }

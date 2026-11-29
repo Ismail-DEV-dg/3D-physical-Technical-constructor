@@ -111,15 +111,15 @@ public sealed class MainViewModelTests
     {
         using var model = new MainViewModel(CreateNavigation(),
             new ThemeService(new TestThemeResources()), new TestWindowService());
-        Assert.Equal("resistor", model.Palette[0].Definition.Id);
-        Assert.Equal(28, model.Palette.Count);
+        Assert.Equal("resistor", model.Palette[0].Id);
+        Assert.Equal(29, model.Palette.Count);
         model.PaletteFilter = "Резистор";
-        Assert.Contains(model.Palette, item => item.Definition.Id == "resistor");
+        Assert.Contains(model.Palette, item => item.Id == "resistor");
         model.PaletteFilter = "Arduino";
-        Assert.DoesNotContain(model.Palette, item => item.Definition.Id == "resistor");
+        Assert.DoesNotContain(model.Palette, item => item.Id == "resistor");
         model.PaletteFilter = "";
-        Assert.Equal("resistor", model.Palette[0].Definition.Id);
-        Assert.Equal(28, model.Palette.Count);
+        Assert.Equal("resistor", model.Palette[0].Id);
+        Assert.Equal(29, model.Palette.Count);
     }
 
     [Fact]
