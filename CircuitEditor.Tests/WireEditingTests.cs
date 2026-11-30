@@ -8,7 +8,7 @@ namespace CircuitEditor.Tests;
 public sealed class WireEditingTests
 {
     [Fact]
-    public void StraightGuideSnapsAndKeepsThePreviewedBend()
+    public void StraightGuideKeepsOnlyTheManuallyPlacedBends()
     {
         using var environment = new Stage4TestEnvironment();
         var project = environment.Project;
@@ -22,16 +22,32 @@ public sealed class WireEditingTests
         editor.IsWiring = true;
         editor.IsStraight = true;
         editor.Handle(new(CanvasAction.Down), a);
+
+        var x = board.X - 8;
+        var firstBend = new LayoutPoint(x, a.Y);
+        var secondBend = new LayoutPoint(x, b.Y);
+        var nearFirst = firstBend with { Y = a.Y + .3 };
+        editor.Handle(new(CanvasAction.Move), nearFirst);
+        Assert.True(editor.Guide(a).Horizontal);
+        Assert.Equal(firstBend, editor.Guide(a).End);
+        editor.Handle(new(CanvasAction.Down), nearFirst);
+
+        var nearSecond = secondBend with { X = x - .4 };
+        editor.Handle(new(CanvasAction.Move), nearSecond);
+        Assert.True(editor.Guide(a).Vertical);
+        Assert.Equal(secondBend, editor.Guide(a).End);
+        editor.Handle(new(CanvasAction.Down), nearSecond);
+
         editor.Handle(new(CanvasAction.Move), pointer);
         var guide = editor.Guide(a);
         Assert.True(guide.Snapped);
         Assert.True(guide.Allowed);
         Assert.Equal(b, guide.End);
-        Assert.Equal(new LayoutPoint(b.X, a.Y), guide.Bend);
+        Assert.True(guide.Horizontal);
         editor.Handle(new(CanvasAction.Down), pointer);
         var wire = Assert.Single(project.Model.Circuit.Wires);
         Assert.Equal(destination, wire.End);
-        Assert.Equal(guide.Bend, Assert.Single(wire.ControlPoints));
+        Assert.Equal(new[] { firstBend, secondBend }, wire.ControlPoints);
     }
 
     [Fact]

@@ -10,6 +10,7 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
     private const double PickRadiusMm = 1.3;
     private readonly ConditionalWeakTable<Wire, WirePath> paths = new();
     private WireEndpoint? first;
+    private readonly List<LayoutPoint> draftNodes = [];
     private Guid? selectedId;
     private int? draggingNode;
     private Wire? original;
@@ -72,13 +73,25 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
     public LayoutPoint? DraggedStart => draggingNode == -1 ? Pointer : null;
     public LayoutPoint? DraggedEnd => draggingNode is not null && Selected is { } w && draggingNode == w.ControlPoints.Count ? Pointer : null;
     public WireEndpoint? PreviewStart => first;
-    internal (LayoutPoint End, LayoutPoint? Bend, bool Snapped, bool Allowed) Guide(LayoutPoint start)
+    internal IReadOnlyList<LayoutPoint> DraftNodes => straightForNewWires ? draftNodes : [];
+    internal (LayoutPoint End, bool Horizontal, bool Vertical, bool Snapped, bool Allowed) Guide(LayoutPoint start)
     {
         var target = WireGeometry.Nearest(project.Model, Pointer);
-        var end = target is null ? Pointer : WireGeometry.Resolve(project.Model, target) ?? Pointer;
-        var bend = straightForNewWires && first is { } origin ? WireGuide.Bend(project.Model, origin, target, start, end) : null;
-        return (end, bend, target is not null, target is null || first is null ||
-            WireGeometry.Validate(project.Model, first, target) is null);
+        var anchor = draftNodes.Count == 0 ? start : draftNodes[^1];
+        var end = target is null ? Align(anchor, Pointer) : WireGeometry.Resolve(project.Model, target) ?? Pointer;
+        return (end, straightForNewWires && Math.Abs(end.Y - anchor.Y) < 1e-8,
+            straightForNewWires && Math.Abs(end.X - anchor.X) < 1e-8,
+            target is not null, target is null || first is null || WireGeometry.Validate(project.Model, first, target) is null);
+    }
+
+    private LayoutPoint Align(LayoutPoint anchor, LayoutPoint point)
+    {
+        const double captureMm = 1;
+        if (!straightForNewWires) return point;
+        var dx = Math.Abs(point.X - anchor.X);
+        var dy = Math.Abs(point.Y - anchor.Y);
+        if (dy <= captureMm && dy <= dx) return point with { Y = anchor.Y };
+        return dx <= captureMm ? point with { X = anchor.X } : point;
     }
     private ColorPaletteViewModel? colorPicker;
     public ColorPaletteViewModel ColorPicker => colorPicker ??= new(() => Color, value => Color = value);
@@ -108,6 +121,7 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
         {
             if (!project.CanEdit) return;
             straightForNewWires = value;
+            if (!value) draftNodes.Clear();
             if (Selected is { } wire && wire.IsStraight != value)
             {
                 project.Model.Circuit.PutWire(new Wire(wire.Id, wire.Start, wire.End, wire.Color, wire.ControlPoints, value));
@@ -154,8 +168,19 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
         if (input.Action != CanvasAction.Down) return false;
         if (first is not null)
         {
+            Pointer = point;
             var end = WireGeometry.Nearest(project.Model, point);
-            if (end is null) { project.StatusMessage = "Выберите контакт или отверстие; Esc — отмена."; return true; }
+            if (end is null)
+            {
+                if (straightForNewWires && WireGeometry.Resolve(project.Model, first) is { } start)
+                {
+                    var anchor = draftNodes.Count == 0 ? start : draftNodes[^1];
+                    var node = Align(anchor, point);
+                    if (node != anchor) draftNodes.Add(node);
+                }
+                else project.StatusMessage = "Выберите контакт или отверстие; Esc — отмена.";
+                return true;
+            }
             Connect(first, end);
             return true;
         }
@@ -182,11 +207,16 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
             return true;
         }
         if (IsWiring && WireGeometry.Nearest(project.Model, point) is { } endpoint)
-        { first = endpoint; Pointer = point; project.StatusMessage = "Выберите второй конец; Esc — отмена."; return true; }
+        {
+            first = endpoint; Pointer = point;
+            project.StatusMessage = straightForNewWires ? "Щёлкните на холсте, чтобы поставить изгиб, или выберите конечный контакт." :
+                "Выберите второй конец; Esc — отмена.";
+            return true;
+        }
         selectedId = null; Refresh(); return false;
     }
     public void Cancel()
-    { first = null; draggingNode = null; original = null; project.CancelGesture(); Refresh(); }
+    { first = null; draftNodes.Clear(); draggingNode = null; original = null; project.CancelGesture(); Refresh(); }
 
     internal bool Connect(WireEndpoint start, WireEndpoint end)
     {
@@ -198,12 +228,9 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
                 project.StatusMessage = error;
                 return false;
             }
-            var bend = straightForNewWires && first == start &&
-                WireGeometry.Resolve(project.Model, start) is { } a && WireGeometry.Resolve(project.Model, end) is { } b
-                ? WireGuide.Bend(project.Model, start, end, a, b) : null;
-            var wire = new Wire(start, end, color, bend is { } point ? [point] : [], straightForNewWires);
+            var wire = new Wire(start, end, color, first == start && straightForNewWires ? draftNodes : [], straightForNewWires);
             var own = project.BeginGesture("Соединение выводов");
-            if (first == start) first = null;
+            if (first == start) { first = null; draftNodes.Clear(); }
             project.Model.Circuit.PutWire(wire);
             if (own) project.EndGesture();
             project.Select(null);

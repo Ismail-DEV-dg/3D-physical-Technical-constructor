@@ -19,6 +19,7 @@ internal static class WireDrawing
     private static readonly Pen Preview = Ink(Brushes.Cyan, .45);
     private static readonly Pen ValidTarget = Ink(PhysicalDrawing.Ink("#41D98B"), .48);
     private static readonly Pen InvalidTarget = Ink(PhysicalDrawing.Ink("#FF5E73"), .48);
+    private static readonly Pen Alignment = CreateAlignmentPen();
     private static readonly ConcurrentDictionary<string, Pen> ColorPens = new();
 
     internal static void Draw(DrawingContext dc, BreadboardViewModel scene, bool adorners = true,
@@ -67,15 +68,30 @@ internal static class WireDrawing
             var pen = guide.Snapped ? guide.Allowed ? ValidTarget : InvalidTarget : Preview;
             var from = new Point(start.X, start.Y);
             var to = new Point(guide.End.X, guide.End.Y);
-            if (guide.Bend is { } bend)
+            if (viewport is { } field)
             {
-                var corner = new Point(bend.X, bend.Y);
-                dc.DrawLine(pen, from, corner);
+                if (guide.Horizontal)
+                    dc.DrawLine(Alignment, new Point(field.X, to.Y), new Point(field.Right, to.Y));
+                if (guide.Vertical)
+                    dc.DrawLine(Alignment, new Point(to.X, field.Y), new Point(to.X, field.Bottom));
+            }
+            foreach (var node in editor.DraftNodes)
+            {
+                var corner = new Point(node.X, node.Y);
+                dc.DrawLine(Preview, from, corner);
+                dc.DrawEllipse(null, Preview, corner, .55, .55);
                 from = corner;
             }
             dc.DrawLine(pen, from, to);
             if (guide.Snapped) dc.DrawEllipse(null, pen, to, .85, .85);
         }
+    }
+
+    private static Pen CreateAlignmentPen()
+    {
+        var pen = new Pen(PhysicalDrawing.Ink("#B88BD5E9"), .26) { DashStyle = DashStyles.Dash };
+        pen.Freeze();
+        return pen;
     }
 
     private static PinType? ControllerRole(BreadboardViewModel scene, WireEndpoint endpoint)
