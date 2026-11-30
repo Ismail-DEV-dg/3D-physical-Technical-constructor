@@ -8,6 +8,33 @@ namespace CircuitEditor.Tests;
 public sealed class WireEditingTests
 {
     [Fact]
+    public void StraightGuideSnapsAndKeepsThePreviewedBend()
+    {
+        using var environment = new Stage4TestEnvironment();
+        var project = environment.Project;
+        var editor = project.Wiring;
+        var board = environment.Mockup.Board!;
+        var origin = WireEndpoint.Hole(board.Id, "left/A/01");
+        var destination = WireEndpoint.Hole(board.Id, "right/J/10");
+        var a = WireGeometry.Resolve(project.Model, origin)!.Value;
+        var b = WireGeometry.Resolve(project.Model, destination)!.Value;
+        var pointer = b with { X = b.X + .2 };
+        editor.IsWiring = true;
+        editor.IsStraight = true;
+        editor.Handle(new(CanvasAction.Down), a);
+        editor.Handle(new(CanvasAction.Move), pointer);
+        var guide = editor.Guide(a);
+        Assert.True(guide.Snapped);
+        Assert.True(guide.Allowed);
+        Assert.Equal(b, guide.End);
+        Assert.Equal(new LayoutPoint(b.X, a.Y), guide.Bend);
+        editor.Handle(new(CanvasAction.Down), pointer);
+        var wire = Assert.Single(project.Model.Circuit.Wires);
+        Assert.Equal(destination, wire.End);
+        Assert.Equal(guide.Bend, Assert.Single(wire.ControlPoints));
+    }
+
+    [Fact]
     public void HoveringShortWireShowsBothBreadboardHolesInOneLabel()
     {
         using var environment = new Stage4TestEnvironment();

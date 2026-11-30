@@ -17,6 +17,8 @@ internal static class WireDrawing
     private static readonly Pen Highlight = Ink(new SolidColorBrush(Color.FromArgb(135, 112, 217, 238)), 1.5);
     private static readonly Pen Handle = Ink(PhysicalDrawing.Ink("#70D9EE"), .22);
     private static readonly Pen Preview = Ink(Brushes.Cyan, .45);
+    private static readonly Pen ValidTarget = Ink(PhysicalDrawing.Ink("#41D98B"), .48);
+    private static readonly Pen InvalidTarget = Ink(PhysicalDrawing.Ink("#FF5E73"), .48);
     private static readonly ConcurrentDictionary<string, Pen> ColorPens = new();
 
     internal static void Draw(DrawingContext dc, BreadboardViewModel scene, bool adorners = true,
@@ -60,7 +62,20 @@ internal static class WireDrawing
             }
         }
         if (adorners && editor.PreviewStart is { } endpoint && scene.ResolveEndpoint(endpoint) is { } start)
-            dc.DrawLine(Preview, new Point(start.X, start.Y), new Point(editor.Pointer.X, editor.Pointer.Y));
+        {
+            var guide = editor.Guide(start);
+            var pen = guide.Snapped ? guide.Allowed ? ValidTarget : InvalidTarget : Preview;
+            var from = new Point(start.X, start.Y);
+            var to = new Point(guide.End.X, guide.End.Y);
+            if (guide.Bend is { } bend)
+            {
+                var corner = new Point(bend.X, bend.Y);
+                dc.DrawLine(pen, from, corner);
+                from = corner;
+            }
+            dc.DrawLine(pen, from, to);
+            if (guide.Snapped) dc.DrawEllipse(null, pen, to, .85, .85);
+        }
     }
 
     private static PinType? ControllerRole(BreadboardViewModel scene, WireEndpoint endpoint)

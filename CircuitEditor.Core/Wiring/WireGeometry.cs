@@ -32,29 +32,48 @@ public static class WireGeometry
     }
 
     /// <summary>Атомарная проверка существования, длины и дубликатов.</summary>
-    public static string? Validate(CircuitProject project, Wire wire)
+    public static string? Validate(CircuitProject project, Wire wire) =>
+        Validate(project, wire.Start, wire.End, wire.Id);
+
+    /// <summary>Проверяет пару контактов до создания перемычки.</summary>
+    public static string? Validate(CircuitProject project, WireEndpoint start, WireEndpoint end, Guid? existingId = null)
     {
-        var a = Resolve(project, wire.Start); var b = Resolve(project, wire.End);
+        var a = Resolve(project, start); var b = Resolve(project, end);
         if (a is null || b is null) return "Конец должен находиться на физическом контакте или отверстии.";
         if (a == b) return "Нулевая длина перемычки недопустима.";
-        if (project.Circuit.Wires.Any(w => w.Id != wire.Id &&
-            (w.Start == wire.Start && w.End == wire.End || w.Start == wire.End && w.End == wire.Start)))
+        if (project.Circuit.Wires.Any(w => w.Id != existingId &&
+            (w.Start == start && w.End == end || w.Start == end && w.End == start)))
             return "Такое соединение уже существует.";
         return null;
     }
     /// <summary>Ближайшая допустимая точка в общем допуске привязки.</summary>
     public static WireEndpoint? Nearest(CircuitProject project, LayoutPoint point)
     {
-        var candidates = project.Circuit.Components.SelectMany(c =>
-                project.FootprintFor(c)?.Contacts.Select(p => WireEndpoint.Contact(c.Id, p.Id)) ?? [])
-            .Concat(project.Breadboards.SelectMany(b => b.Definition.Holes.Select(h => WireEndpoint.Hole(b.Id, h.Id))));
         WireEndpoint? nearest = null; var distance = PhysicalSettings.HoleCaptureRadiusMm * PhysicalSettings.HoleCaptureRadiusMm;
-        foreach (var endpoint in candidates)
+        foreach (var component in project.Circuit.Components)
         {
-            if (Resolve(project, endpoint) is not { } p) continue;
-            var squared = (p.X - point.X) * (p.X - point.X) + (p.Y - point.Y) * (p.Y - point.Y);
-            if (squared < distance) { nearest = endpoint; distance = squared; }
+            if (project.FootprintFor(component) is not { } footprint) continue;
+            var pose = project.MockupLayout.Get(component.Id);
+            foreach (var contact in footprint.Contacts)
+                if (Closer(point, ContactGeometry.World(footprint, contact, pose, PhysicalSettings.FreeGridMm)))
+                    nearest = WireEndpoint.Contact(component.Id, contact.Id);
+        }
+        foreach (var board in project.Breadboards)
+        {
+            var local = Breadboards.BreadboardGeometry.Local(board, point);
+            foreach (var hole in board.Definition.Holes)
+                if (Closer(local, hole.Position)) nearest = WireEndpoint.Hole(board.Id, hole.Id);
         }
         return nearest;
+
+        bool Closer(LayoutPoint cursor, LayoutPoint candidate)
+        {
+            var dx = candidate.X - cursor.X;
+            var dy = candidate.Y - cursor.Y;
+            var squared = dx * dx + dy * dy;
+            if (!(squared < distance)) return false;
+            distance = squared;
+            return true;
+        }
     }
 }

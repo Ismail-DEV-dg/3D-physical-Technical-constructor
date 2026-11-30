@@ -9,12 +9,12 @@ namespace CircuitEditor.Simulation.Sketches;
 internal sealed class SketchPeripheralParser(SimulationCircuit circuit, Guid controller, CodeBoardProfile board,
     Func<CppToken> next, Func<CppToken> current, Func<string, bool> take, Action<string> expect,
     Func<CppToken> identifier, Func<CppToken, BoardPinDefinition> pin, Func<CppToken, long, long, long> number,
-    Func<SketchExpression> expression)
+    Func<SketchExpression> expression, Func<SketchExpression> printExpression)
 {
     private readonly Dictionary<string, Component> sensors = new(StringComparer.Ordinal);
     private readonly HashSet<string> servos = new(StringComparer.Ordinal);
     private readonly Dictionary<string, string> servoPins = new(StringComparer.Ordinal);
-    private readonly SketchDisplayParser displays = new(circuit, controller, board, next, current, take, expect, pin, number, expression);
+    private readonly SketchDisplayParser displays = new(circuit, controller, board, next, current, take, expect, pin, number, printExpression);
 
     internal static bool IsSupportedHeader(string name) => name is "Arduino" or "Wire" or "LiquidCrystal_I2C" or
         "LiquidCrystal" or "Adafruit_GFX" or "Adafruit_SSD1306" or "Servo" or "ESP32Servo" or "DHT";
@@ -118,7 +118,7 @@ internal sealed class SketchPeripheralParser(SimulationCircuit circuit, Guid con
             catch (JsonException) { throw new SketchSyntaxException(argument, "Укажите текст в двойных кавычках."); }
         }
         if (!sensors.TryGetValue(argument.Text, out var sensor))
-            return new(SketchOperation.SerialLine, Expression: expression());
+            return new(SketchOperation.SerialLine, Expression: printExpression());
         next();
         expect(".");
         var input = SensorInput(next());

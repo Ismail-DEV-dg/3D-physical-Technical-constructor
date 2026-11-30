@@ -11,6 +11,15 @@ internal sealed class SketchExpressionParser(Func<string, bool> take, Action<str
 
     public SketchExpression Parse() => Choice(0);
 
+    public SketchExpression ParsePrint(CppToken token)
+    {
+        if (token.Text is not ("pcTime" or "pcDate")) return Parse();
+        next();
+        expect("(");
+        expect(")");
+        return new(token.Text == "pcTime" ? SketchExpressionKind.PcTime : SketchExpressionKind.PcDate);
+    }
+
     public SketchExpression ParseAssignment()
     {
         if (!take("pulseIn")) return Parse();

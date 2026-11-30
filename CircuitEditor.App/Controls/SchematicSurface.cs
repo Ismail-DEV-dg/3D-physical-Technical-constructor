@@ -58,10 +58,14 @@ public sealed class SchematicSurface : FrameworkElement
         foreach (var item in scene.Components) DrawComponent(context, item);
         if (scene.WireStartPosition is { } start)
         {
-            var elbow = new Point(scene.CursorX, start.Y);
-            var pen = new Pen(Brush("AccentHoverBrush"), 2 / scene.Zoom);
+            var guide = scene.WireGuideTarget();
+            var end = new Point(guide.Position.X, guide.Position.Y);
+            var elbow = new Point(end.X, start.Y);
+            var ink = guide.Snapped ? guide.Allowed ? "SuccessBrush" : "DangerBrush" : "AccentHoverBrush";
+            var pen = new Pen(Brush(ink), 2 / scene.Zoom);
             context.DrawLine(pen, new Point(start.X, start.Y), elbow);
-            context.DrawLine(pen, elbow, new Point(scene.CursorX, scene.CursorY));
+            context.DrawLine(pen, elbow, end);
+            if (guide.Snapped) context.DrawEllipse(null, pen, end, 5 / scene.Zoom, 5 / scene.Zoom);
         }
         AnalysisDrawing.Draw(context,scene.Project,false);
         VoltageDrawing.Draw(context,scene.Project,false);

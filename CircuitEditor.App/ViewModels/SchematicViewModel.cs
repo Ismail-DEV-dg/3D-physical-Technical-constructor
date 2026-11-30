@@ -109,33 +109,51 @@ public sealed partial class SchematicViewModel : WorkspaceViewModel, IDisposable
         Revision++;
     }
 
+    internal (LayoutPoint Position, bool Snapped, bool Allowed) WireGuideTarget()
+    {
+        var cursor = new LayoutPoint(CursorX, CursorY);
+        if (wireStart is null || FindWireContact() is not { } contact) return (cursor, false, true);
+        return (contact.Position, true, WireGeometry.Validate(Project.Model, wireStart, contact.Endpoint) is null);
+    }
+
     private void PickWireContact()
+    {
+        if (FindWireContact() is not { } contact) return;
+        if (wireStart is null)
+        {
+            wireStart = contact.Endpoint;
+            WireStartPosition = contact.Position;
+            StatusMessage = "Выберите второй вывод на схеме. Esc — отмена.";
+        }
+        else if (Project.Wiring.Connect(wireStart, contact.Endpoint))
+        {
+            wireStart = null;
+            WireStartPosition = null;
+        }
+    }
+
+    private (WireEndpoint Endpoint, LayoutPoint Position)? FindWireContact()
     {
         const double hitRadiusPixels = 11;
         var radius = hitRadiusPixels / Zoom;
+        var nearestDistance = radius * radius;
+        (WireEndpoint Endpoint, LayoutPoint Position)? nearest = null;
         foreach (var item in Components.Reverse())
         {
             foreach (var pin in item.Layout.Pins)
             {
                 var point = LayoutTransform.ToWorld(item.SchematicPlacement, item.Layout, pin.Position);
-                if (Math.Pow(point.X - CursorX, 2) + Math.Pow(point.Y - CursorY, 2) > radius * radius) continue;
+                var dx = point.X - CursorX;
+                var dy = point.Y - CursorY;
+                var distance = dx * dx + dy * dy;
+                if (distance >= nearestDistance) continue;
                 var contact = item.Footprint.Contacts.FirstOrDefault(contact => contact.ElectricalPinId == pin.Pin.Id);
                 if (contact is null) continue;
-                var endpoint = WireEndpoint.Contact(item.Model.Id, contact.Id);
-                if (wireStart is null)
-                {
-                    wireStart = endpoint;
-                    WireStartPosition = point;
-                    StatusMessage = "Выберите второй вывод на схеме. Esc — отмена.";
-                }
-                else if (Project.Wiring.Connect(wireStart, endpoint))
-                {
-                    wireStart = null;
-                    WireStartPosition = null;
-                }
-                return;
+                nearestDistance = distance;
+                nearest = (WireEndpoint.Contact(item.Model.Id, contact.Id), point);
             }
         }
+        return nearest;
     }
 
     public ComponentViewModel AddComponent(ComponentDefinition definition, double x, double y)

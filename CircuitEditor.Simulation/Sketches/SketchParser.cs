@@ -28,7 +28,8 @@ internal sealed class SketchParser
         this.profile = profile;
         this.cancellation = cancellation;
         expressions = new(Take, Expect, Next, Pin, symbols, PeripheralExpression);
-        peripherals = new(session.Circuit, controller, profile, Next, () => Current, Take, Expect, Identifier, Pin, Number, expressions.Parse);
+        peripherals = new(session.Circuit, controller, profile, Next, () => Current, Take, Expect, Identifier, Pin, Number,
+            expressions.Parse, () => expressions.ParsePrint(Current));
         if (text.Length > MaximumSourceLength)
             throw new SketchSyntaxException(new("", 0, 1, 1), "Для учебного запуска скетч должен занимать не более 131 072 символов.");
         tokens = CppTokenScanner.Scan(text, includeLiterals: true);

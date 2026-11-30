@@ -72,6 +72,14 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
     public LayoutPoint? DraggedStart => draggingNode == -1 ? Pointer : null;
     public LayoutPoint? DraggedEnd => draggingNode is not null && Selected is { } w && draggingNode == w.ControlPoints.Count ? Pointer : null;
     public WireEndpoint? PreviewStart => first;
+    internal (LayoutPoint End, LayoutPoint? Bend, bool Snapped, bool Allowed) Guide(LayoutPoint start)
+    {
+        var target = WireGeometry.Nearest(project.Model, Pointer);
+        var end = target is null ? Pointer : WireGeometry.Resolve(project.Model, target) ?? Pointer;
+        var bend = straightForNewWires && first is { } origin ? WireGuide.Bend(project.Model, origin, target, start, end) : null;
+        return (end, bend, target is not null, target is null || first is null ||
+            WireGeometry.Validate(project.Model, first, target) is null);
+    }
     private ColorPaletteViewModel? colorPicker;
     public ColorPaletteViewModel ColorPicker => colorPicker ??= new(() => Color, value => Color = value);
     private string color = WirePalette.Colors[0];
@@ -185,12 +193,15 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
         if (!project.CanEdit) return false;
         try
         {
-            var wire = new Wire(start, end, color, isStraight: straightForNewWires);
-            if (WireGeometry.Validate(project.Model, wire) is { } error)
+            if (WireGeometry.Validate(project.Model, start, end) is { } error)
             {
                 project.StatusMessage = error;
                 return false;
             }
+            var bend = straightForNewWires && first == start &&
+                WireGeometry.Resolve(project.Model, start) is { } a && WireGeometry.Resolve(project.Model, end) is { } b
+                ? WireGuide.Bend(project.Model, start, end, a, b) : null;
+            var wire = new Wire(start, end, color, bend is { } point ? [point] : [], straightForNewWires);
             var own = project.BeginGesture("Соединение выводов");
             if (first == start) first = null;
             project.Model.Circuit.PutWire(wire);

@@ -4,7 +4,7 @@ using CircuitEditor.Simulation.Engine;
 
 namespace CircuitEditor.Simulation.Sketches;
 
-public sealed class SketchRunner(ICodeTemplateRepository templates) : ISketchRunner
+public sealed class SketchRunner(ICodeTemplateRepository templates, TimeProvider? hostClock = null) : ISketchRunner
 {
     public CodeProblem? Start(SketchDocument sketch, SimulationSession session, CancellationToken cancellationToken = default)
     {
@@ -26,7 +26,7 @@ public sealed class SketchRunner(ICodeTemplateRepository templates) : ISketchRun
         {
             var controller = boards[0].Id;
             var program = new SketchParser(sketch.Text, profile, cancellationToken, session, controller).Parse(controller);
-            new SketchExecution(program, session).Start();
+            new SketchExecution(program, session, hostClock ?? TimeProvider.System).Start();
             return null;
         }
         catch (SketchSyntaxException error) { return error.Problem; }

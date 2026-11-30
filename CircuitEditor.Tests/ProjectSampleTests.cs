@@ -36,12 +36,13 @@ public sealed class ProjectSampleTests
         var project = ProjectDocumentResolver.Resolve(document, env.Project.Library, env.Project.StandardFootprints,
             new JsonBreadboardRepository().Load().Value!, new ComponentInsertionService(), families.Load().Value);
         var library = new JsonElectricalLibraryRepository();
-        if (file is "uno-lcd-clock.circ" or "uno-pedestrian-crossing.circ" or "esp32-weather-station.circ")
+        if (file is "uno-lcd-clock.circ" or "uno-pc-clock.circ" or "uno-buzzer-tone.circ" or "uno-pedestrian-crossing.circ" or "esp32-weather-station.circ")
             AssertNoErcErrors(project, library, new NetlistBuilder(library));
+        var hostClock = new SampleHostClock();
         var factory = new SimulationSessionFactory(new NetlistBuilder(library), new DcSolver(library), new JsonSimulationModelRepository(),
             new ScenarioRunner(new JsonScenarioRepository()), [new LedBehavior(), new I2cLcdBehavior(), new OledBehavior(),
-                new Dht22Behavior(), new ButtonBehavior(), new ChipBehavior(families, new ChipEvaluator())],
-            sketches: new SketchRunner(new JsonCodeTemplateRepository()));
+                new Dht22Behavior(), new ButtonBehavior(), new BuzzerBehavior(), new ChipBehavior(families, new ChipEvaluator())],
+            sketches: new SketchRunner(new JsonCodeTemplateRepository(), hostClock));
         var session = factory.CreateForSketch(project, document.Sketch);
         Assert.False(session.State.IsHalted, session.State.Failure);
         if (file == "uno-blink.circ")
@@ -55,6 +56,8 @@ public sealed class ProjectSampleTests
         List<string> trafficPhases = [];
         List<double> brightness = [];
         List<string> displayFrames = [];
+        var buzzer = project.Circuit.Components.FirstOrDefault(part => part.Definition.Id == "buzzer");
+        HashSet<string> buzzerStates = [];
         var display = project.Circuit.Components.FirstOrDefault(part => part.Definition.Id is "lcd1602-i2c" or "oled-ssd1306");
         var limit = file switch
         {
@@ -65,6 +68,8 @@ public sealed class ProjectSampleTests
         while (session.State.Microseconds < limit)
         {
             var time = session.State.Microseconds;
+            if (file == "uno-pc-clock.circ" && time == 150_000)
+                hostClock.UtcNow = hostClock.UtcNow.AddSeconds(1);
             if (file == "uno-button.circ" && time == 100_000) Press(session, buttons[0], true);
             if (file == "uno-button.circ" && time == 300_000) Press(session, buttons[0], false);
             if (file == "decoder.circ" && time == 100_000) Press(session, buttons[0], true);
@@ -80,6 +85,7 @@ public sealed class ProjectSampleTests
             var frame = session.Step();
             Assert.False(frame.IsHalted, frame.Failure);
             Assert.DoesNotContain(frame.Diagnostics, diagnostic => diagnostic.IsError);
+            if (buzzer is not null) buzzerStates.Add(frame.Components[buzzer.Id].Text ?? "");
             var pattern = string.Concat(leds.Select(led => frame.Components[led.Id].Intensity > 0 ? '1' : '0'));
             patterns.Add(pattern);
             if (file == "uno-pedestrian-crossing.circ" && (trafficPhases.Count == 0 || trafficPhases[^1] != pattern))
@@ -122,6 +128,12 @@ public sealed class ProjectSampleTests
                 Assert.Equal(new[] { "23:59:58", "23:59:59", "00:00:00" },
                     displayFrames.Where(text => text.Contains("HH:MM:SS"))
                         .SelectMany(text => text.Split(' ', '\r', '\n')).Where(text => text.Length == 8 && char.IsDigit(text[0])));
+                break;
+            case "uno-pc-clock.circ":
+                Assert.Equal(new[] { "23:59:59        \n30.11.2026", "00:00:00        \n01.12.2026" }, displayFrames);
+                break;
+            case "uno-buzzer-tone.circ":
+                Assert.Equal(new[] { "", "440 Гц", "660 Гц" }, buzzerStates.Order(StringComparer.Ordinal));
                 break;
             case "uno-pedestrian-crossing.circ":
                 Assert.Equal(new[] { "001", "010", "100", "110", "001" }, trafficPhases);

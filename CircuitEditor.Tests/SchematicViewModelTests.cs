@@ -21,6 +21,10 @@ public sealed class SchematicViewModelTests
         model.IsWiring = true;
 
         SelectPin(first);
+        var destination = PinPosition(second);
+        model.InputCommand.Execute(new CanvasInput(CanvasAction.Move,
+            destination.X * model.Zoom + model.OffsetX + 2, destination.Y * model.Zoom + model.OffsetY));
+        Assert.Equal((destination, true, true), model.WireGuideTarget());
         SelectPin(second);
         Assert.Single(model.Project.Model.Circuit.Wires);
         Assert.True(model.Project.Wiring.HasSelection);
@@ -34,11 +38,13 @@ public sealed class SchematicViewModelTests
 
         void SelectPin(ComponentViewModel component)
         {
-            var pin = component.Layout.Pins[0];
-            var point = LayoutTransform.ToWorld(component.SchematicPlacement, component.Layout, pin.Position);
+            var point = PinPosition(component);
             model.InputCommand.Execute(new CanvasInput(CanvasAction.Down,
                 point.X * model.Zoom + model.OffsetX, point.Y * model.Zoom + model.OffsetY));
         }
+
+        static LayoutPoint PinPosition(ComponentViewModel component) =>
+            LayoutTransform.ToWorld(component.SchematicPlacement, component.Layout, component.Layout.Pins[0].Position);
     }
 
     [Fact]

@@ -5,7 +5,7 @@ using CircuitEditor.Simulation.Gpio;
 
 namespace CircuitEditor.Simulation.Sketches;
 
-internal sealed class SketchExecution(SketchProgram program, SimulationSession session)
+internal sealed class SketchExecution(SketchProgram program, SimulationSession session, TimeProvider hostClock)
 {
     private const int InstructionsPerSlice = 256;
     private const int MicrosecondsPerMillisecond = 1_000;
@@ -16,6 +16,8 @@ internal sealed class SketchExecution(SketchProgram program, SimulationSession s
     private int instruction;
     private long iterationStart;
     private int? analogResolution;
+    private long hostSampleStep = -1;
+    private DateTimeOffset hostSample;
 
     public void Start() => session.ScheduleSketchStep(session.ModelTime, Run);
 
@@ -134,9 +136,23 @@ internal sealed class SketchExecution(SketchProgram program, SimulationSession s
         session.SetPin(new(program.Controller, command.Pin), state);
     }
 
-    private string CommandText(SketchInstruction command) => command.Expression is { } numeric
-        ? ValueOf(numeric).ToString(CultureInfo.InvariantCulture)
-        : command.Text;
+    private string CommandText(SketchInstruction command) => command.Expression?.Kind switch
+    {
+        SketchExpressionKind.PcTime => HostNow().ToString("HH:mm:ss", CultureInfo.InvariantCulture),
+        SketchExpressionKind.PcDate => HostNow().ToString("dd.MM.yyyy", CultureInfo.InvariantCulture),
+        null => command.Text,
+        _ => ValueOf(command.Expression).ToString(CultureInfo.InvariantCulture)
+    };
+
+    private DateTimeOffset HostNow()
+    {
+        if (hostSampleStep != session.ModelTime)
+        {
+            hostSampleStep = session.ModelTime;
+            hostSample = hostClock.GetLocalNow();
+        }
+        return hostSample;
+    }
 
     private void DetachServo(string name)
     {
