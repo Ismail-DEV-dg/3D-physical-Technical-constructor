@@ -33,6 +33,8 @@ internal static class WireDrawing
         var hoveredId = adorners ? editor.HoveredId : null;
         var draggedStart = adorners ? editor.DraggedStart : null;
         var draggedEnd = adorners ? editor.DraggedEnd : null;
+        if (adorners && viewport is { } viewBounds && editor.DragAlignment is { } alignment)
+            DrawAlignment(dc, viewBounds, alignment.Point, alignment.Horizontal, alignment.Vertical);
         foreach (var wire in scene.Project.Model.Circuit.Wires)
         {
             if (editor.GetPath(wire) is not { } path) continue;
@@ -68,13 +70,7 @@ internal static class WireDrawing
             var pen = guide.Snapped ? guide.Allowed ? ValidTarget : InvalidTarget : Preview;
             var from = new Point(start.X, start.Y);
             var to = new Point(guide.End.X, guide.End.Y);
-            if (viewport is { } field)
-            {
-                if (guide.Horizontal)
-                    dc.DrawLine(Alignment, new Point(field.X, to.Y), new Point(field.Right, to.Y));
-                if (guide.Vertical)
-                    dc.DrawLine(Alignment, new Point(to.X, field.Y), new Point(to.X, field.Bottom));
-            }
+            if (viewport is { } field) DrawAlignment(dc, field, guide.End, guide.Horizontal, guide.Vertical);
             foreach (var node in editor.DraftNodes)
             {
                 var corner = new Point(node.X, node.Y);
@@ -85,6 +81,12 @@ internal static class WireDrawing
             dc.DrawLine(pen, from, to);
             if (guide.Snapped) dc.DrawEllipse(null, pen, to, .85, .85);
         }
+    }
+
+    private static void DrawAlignment(DrawingContext dc, LayoutRect field, LayoutPoint point, bool horizontal, bool vertical)
+    {
+        if (horizontal) dc.DrawLine(Alignment, new Point(field.X, point.Y), new Point(field.Right, point.Y));
+        if (vertical) dc.DrawLine(Alignment, new Point(point.X, field.Y), new Point(point.X, field.Bottom));
     }
 
     private static Pen CreateAlignmentPen()

@@ -7,6 +7,37 @@ using CircuitEditor.Core.Wiring;
 namespace CircuitEditor.Tests;
 public sealed class WireEditingTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void DraggingStraightWireBendSnapsToAdjacentSegments(bool existingBend)
+    {
+        using var environment = new Stage4TestEnvironment();
+        var project = environment.Project;
+        var editor = project.Wiring;
+        var board = environment.Mockup.Board!;
+        var start = WireEndpoint.Hole(board.Id, "left/A/01");
+        var end = WireEndpoint.Hole(board.Id, "right/J/10");
+        var a = WireGeometry.Resolve(project.Model, start)!.Value;
+        var b = WireGeometry.Resolve(project.Model, end)!.Value;
+        var middle = new LayoutPoint((a.X + b.X) / 2, (a.Y + b.Y) / 2);
+        var wire = new Wire(start, end, controlPoints: existingBend ? [middle] : [], isStraight: true);
+        project.Model.Circuit.PutWire(wire);
+        project.Refresh();
+        editor.SelectForInspection(wire.Id);
+
+        var corner = new LayoutPoint(b.X, a.Y);
+        var pointer = new LayoutPoint(corner.X - .3, corner.Y + .4);
+        Assert.True(editor.Handle(new(CanvasAction.Down), middle));
+        Assert.True(editor.Handle(new(CanvasAction.Move), pointer));
+        Assert.Equal((corner, true, true), editor.DragAlignment);
+        Assert.True(editor.Handle(new(CanvasAction.Up), pointer));
+        Assert.Null(editor.DragAlignment);
+        Assert.Equal(corner, Assert.Single(editor.Selected!.ControlPoints));
+        project.UndoCommand.Execute(null);
+        Assert.Equal(wire.ControlPoints.ToArray(), Assert.Single(project.Model.Circuit.Wires).ControlPoints.ToArray());
+    }
+
     [Fact]
     public void StraightGuideKeepsOnlyTheManuallyPlacedBends()
     {

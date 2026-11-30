@@ -8,6 +8,7 @@ namespace CircuitEditor.App.ViewModels;
 public sealed partial class WireEditorViewModel(ProjectViewModel project) : ObservableObject
 {
     private const double PickRadiusMm = 1.3;
+    private const double AlignmentCaptureMm = 1;
     private readonly ConditionalWeakTable<Wire, WirePath> paths = new();
     private WireEndpoint? first;
     private readonly List<LayoutPoint> draftNodes = [];
@@ -74,6 +75,7 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
     public LayoutPoint? DraggedEnd => draggingNode is not null && Selected is { } w && draggingNode == w.ControlPoints.Count ? Pointer : null;
     public WireEndpoint? PreviewStart => first;
     internal IReadOnlyList<LayoutPoint> DraftNodes => straightForNewWires ? draftNodes : [];
+    internal (LayoutPoint Point, bool Horizontal, bool Vertical)? DragAlignment { get; private set; }
     internal (LayoutPoint End, bool Horizontal, bool Vertical, bool Snapped, bool Allowed) Guide(LayoutPoint start)
     {
         var target = WireGeometry.Nearest(project.Model, Pointer);
@@ -86,12 +88,11 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
 
     private LayoutPoint Align(LayoutPoint anchor, LayoutPoint point)
     {
-        const double captureMm = 1;
         if (!straightForNewWires) return point;
         var dx = Math.Abs(point.X - anchor.X);
         var dy = Math.Abs(point.Y - anchor.Y);
-        if (dy <= captureMm && dy <= dx) return point with { Y = anchor.Y };
-        return dx <= captureMm ? point with { X = anchor.X } : point;
+        if (dy <= AlignmentCaptureMm && dy <= dx) return point with { Y = anchor.Y };
+        return dx <= AlignmentCaptureMm ? point with { X = anchor.X } : point;
     }
     private ColorPaletteViewModel? colorPicker;
     public ColorPaletteViewModel ColorPicker => colorPicker ??= new(() => Color, value => Color = value);
@@ -160,7 +161,7 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
         {
             Drag(point);
             var error = invalidEnd ? "Конец должен находиться на контакте или отверстии." : Selected is { } wire ? WireGeometry.Validate(project.Model, wire) : "Перемычка удалена.";
-            draggingNode = null; original = null; invalidEnd = false;
+            draggingNode = null; original = null; invalidEnd = false; DragAlignment = null;
             if (error is not null) { project.CancelGesture(); project.StatusMessage = error; }
             else project.EndGesture();
             project.Refresh(); Refresh(); return true;
@@ -216,7 +217,7 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
         selectedId = null; Refresh(); return false;
     }
     public void Cancel()
-    { first = null; draftNodes.Clear(); draggingNode = null; original = null; project.CancelGesture(); Refresh(); }
+    { first = null; draftNodes.Clear(); draggingNode = null; original = null; invalidEnd = false; DragAlignment = null; project.CancelGesture(); Refresh(); }
 
     internal bool Connect(WireEndpoint start, WireEndpoint end)
     {
@@ -244,6 +245,7 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
     { original = wire; draggingNode = index; Pointer = Points(wire)[index+1]; project.BeginGesture("Изменение перемычки"); }
     private void Drag(LayoutPoint point)
     {
+        DragAlignment = null;
         Pointer = point;
         var wire = Selected; if (wire is null || original is null) return;
         var start = wire.Start; var end = wire.End; var nodes = wire.ControlPoints.ToArray();
@@ -255,9 +257,34 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
             if (draggingNode == -1) start = endpoint; else end = endpoint;
             if (start == end) { invalidEnd = true; project.StatusMessage = "Нулевая длина перемычки."; return; }
         }
-        else nodes[draggingNode!.Value] = point;
+        else
+        {
+            var index = draggingNode!.Value;
+            if (wire.IsStraight)
+            {
+                var points = Points(wire);
+                if (points.Count == nodes.Length + 2)
+                    point = AlignBend(point, points[index], points[index + 2]);
+            }
+            nodes[index] = point;
+        }
         try { project.Model.Circuit.PutWire(new Wire(wire.Id, start, end, wire.Color, nodes, wire.IsStraight)); project.Refresh(); }
         catch (ArgumentException e) { project.StatusMessage = e.Message; }
+    }
+
+    private LayoutPoint AlignBend(LayoutPoint point, LayoutPoint before, LayoutPoint after)
+    {
+        var x = ClosestAxis(point.X, before.X, after.X);
+        var y = ClosestAxis(point.Y, before.Y, after.Y);
+        var aligned = new LayoutPoint(x ?? point.X, y ?? point.Y);
+        DragAlignment = (aligned, y.HasValue, x.HasValue);
+        return aligned;
+    }
+
+    private static double? ClosestAxis(double value, double before, double after)
+    {
+        var closest = Math.Abs(value - before) <= Math.Abs(value - after) ? before : after;
+        return Math.Abs(value - closest) <= AlignmentCaptureMm ? closest : null;
     }
     public IReadOnlyList<LayoutPoint> Points(Wire wire)
     {
