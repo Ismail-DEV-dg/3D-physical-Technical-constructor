@@ -7,7 +7,9 @@ namespace CircuitEditor.App.ViewModels;
 public sealed partial class BoardInteractionViewModel(BreadboardViewModel scene)
 {
     private bool dragging;
+    private bool moved;
     private double grabX,grabY;
+    private LayoutPoint press;
     internal bool IsDragging => dragging;
     public bool Selected {get;private set;}
     internal bool SelectForMenu(LayoutPoint point)
@@ -56,7 +58,12 @@ public sealed partial class BoardInteractionViewModel(BreadboardViewModel scene)
         if(dragging)
         {
             if(input.Action==CanvasAction.Move)
-            {project.Model.TransformBoard(board.Id,PhysicalSettings.SnapFree(point.X-grabX),PhysicalSettings.SnapFree(point.Y-grabY),board.Rotation);project.Wiring.InvalidatePaths();project.Refresh();}
+            {
+                if (!moved && !input.ExceedsDragThreshold(press)) return true;
+                moved = true;
+                project.Model.TransformBoard(board.Id,PhysicalSettings.SnapFree(point.X-grabX),PhysicalSettings.SnapFree(point.Y-grabY),board.Rotation);
+                project.Wiring.InvalidatePaths();project.Refresh();
+            }
             if(input.Action==CanvasAction.Up){dragging=false;project.EndGesture();project.Refresh();}
             return true;
         }
@@ -69,6 +76,7 @@ public sealed partial class BoardInteractionViewModel(BreadboardViewModel scene)
         Selected=BreadboardGeometry.Contains(board,point);
         if(!Selected)return false;
         project.Select(null);project.Wiring.SelectForInspection(null);project.BeginGesture("Перемещение breadboard");grabX=point.X-board.X;grabY=point.Y-board.Y;dragging=true;
+        press = input.GesturePoint; moved = false;
         project.StatusMessage="Выбрана breadboard: перетащите корпус; R — поворот со вставленными деталями.";return true;
     }
 }

@@ -166,8 +166,13 @@ public sealed partial class SchematicViewModel : WorkspaceViewModel, IDisposable
         return added;
     }
 
+    private bool moveStarted;
+    private LayoutPoint movePress;
+
     private void BeginGesture(CanvasInput input)
     {
+        moveStarted = false;
+        movePress = input.GesturePoint;
         startX = CursorX; startY = CursorY;
         initialOffsetX = OffsetX; initialOffsetY = OffsetY;
         moveOrigins.Clear();
@@ -207,6 +212,9 @@ public sealed partial class SchematicViewModel : WorkspaceViewModel, IDisposable
         }
         else if (moving)
         {
+            if (!moveStarted && !input.ExceedsDragThreshold(movePress))
+                return;
+            moveStarted = true;
             var dx = DiagramGeometry.Snap(CursorX - startX);
             var dy = DiagramGeometry.Snap(CursorY - startY);
             foreach (var item in Components.Where(item => moveOrigins.ContainsKey(item.Model.Id)))

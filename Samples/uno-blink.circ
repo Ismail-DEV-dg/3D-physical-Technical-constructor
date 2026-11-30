@@ -81,14 +81,14 @@
       "spanHoles": 0
     },
     "198672a4-d43a-45b5-a2ad-bca600f162e0": {
-      "x": 80,
-      "y": 230,
+      "x": 328,
+      "y": 148,
       "rotation": 0,
       "spanHoles": 0
     },
     "938e75d0-e8ee-48dc-99d3-12285311216d": {
-      "x": 92,
-      "y": 280,
+      "x": 604,
+      "y": 148,
       "rotation": 0,
       "spanHoles": 0
     }
@@ -152,7 +152,7 @@
   ],
   "view": {
     "active": "Mockup",
-    "mockupZoom": 0.83,
+    "mockupZoom": 0.70,
     "mockupX": 30,
     "mockupY": 0,
     "schematicZoom": 1,

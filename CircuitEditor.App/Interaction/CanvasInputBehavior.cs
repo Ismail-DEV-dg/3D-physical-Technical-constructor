@@ -44,8 +44,9 @@ public static class CanvasInputBehavior
     private static CanvasInput Pointer(FrameworkElement element, MouseEventArgs args, CanvasAction action, int delta = 0)
     {
         var point = args.GetPosition(element);
+        var windowPoint = args.GetPosition((IInputElement?)Window.GetWindow(element) ?? element);
         return new CanvasInput(action, point.X, point.Y, delta,
-            Keyboard.Modifiers.HasFlag(ModifierKeys.Control));
+            Keyboard.Modifiers.HasFlag(ModifierKeys.Control), WindowPointer: new(windowPoint.X, windowPoint.Y));
     }
 
     private static void Down(object sender, MouseButtonEventArgs args)

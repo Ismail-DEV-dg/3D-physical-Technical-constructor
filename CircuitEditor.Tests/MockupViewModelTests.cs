@@ -1,10 +1,59 @@
+using CircuitEditor.App.Interaction;
+using CircuitEditor.Core.Layout;
 using CircuitEditor.Core.Physical;
 using CircuitEditor.Core.Placement;
+using CircuitEditor.Infrastructure.Repositories;
 
 namespace CircuitEditor.Tests;
 
 public sealed class MockupViewModelTests
 {
+    public static IEnumerable<object[]> StockParts() =>
+        new JsonComponentLibraryRepository().Load().Components.Select(part => new object[] { part.Id });
+
+    [Theory]
+    [MemberData(nameof(StockParts))]
+    public void ClickingAnOffGridPartSelectsItWithoutMovingIt(string id)
+    {
+        using var shared = TestProjectFactory.Create();
+        using var mockup = TestProjectFactory.Mockup(shared);
+        mockup.Zoom = 3;
+        var item = shared.Add(shared.Library.Single(part => part.Id == id))!;
+        var pose = new ComponentPlacement(160.21, 100.37);
+        shared.Model.MockupLayout.Set(item.Model.Id, pose);
+        shared.Refresh();
+        shared.MarkSaved();
+        shared.Select(null);
+
+        var bounds = ContactGeometry.Bounds(item.Footprint, pose, PhysicalSettings.FreeGridMm);
+        var x = mockup.OffsetX + PhysicalSettings.ToPixels(pose.X + bounds.X) * mockup.Zoom;
+        var y = mockup.OffsetY + PhysicalSettings.ToPixels(pose.Y + bounds.Y) * mockup.Zoom;
+        mockup.InputCommand.Execute(new(CanvasAction.Down, x, y, WindowPointer: new LayoutPoint(300, 200)));
+        // The toolbar can shift the canvas under the pointer during selection.
+        mockup.InputCommand.Execute(new(CanvasAction.Move, x + 2, y - 30, WindowPointer: new LayoutPoint(302, 202)));
+        mockup.InputCommand.Execute(new(CanvasAction.Up, x + 2, y - 30, WindowPointer: new LayoutPoint(302, 202)));
+
+        Assert.Same(item, shared.SelectedComponent);
+        Assert.Equal(pose.X, item.MockupPlacement.X);
+        Assert.Equal(pose.Y, item.MockupPlacement.Y);
+        Assert.False(shared.IsDirty);
+    }
+
+    [Fact]
+    public void ClickingTheBoardEdgeDoesNotSnapTheBoard()
+    {
+        using var shared = TestProjectFactory.Create();
+        using var mockup = TestProjectFactory.Mockup(shared);
+        var board = mockup.Board!;
+        var x = mockup.OffsetX + PhysicalSettings.ToPixels(board.X + .5);
+        var y = mockup.OffsetY + PhysicalSettings.ToPixels(board.Y + .5);
+        mockup.InputCommand.Execute(new(CanvasAction.Down, x, y));
+        mockup.InputCommand.Execute(new(CanvasAction.Move, x + 2, y + 2));
+        mockup.InputCommand.Execute(new(CanvasAction.Up, x + 2, y + 2));
+        Assert.Equal(board, mockup.Board);
+        Assert.False(shared.IsDirty);
+    }
+
     [Fact]
     public void BothViewsShareSelectionButMovingSymbolKeepsPhysicalInsertion()
     {

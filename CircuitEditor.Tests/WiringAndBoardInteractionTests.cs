@@ -42,10 +42,14 @@ public sealed class WiringAndBoardInteractionTests
     {
         using var e=new Stage4TestEnvironment();var vm=e.Mockup;var b=vm.Board!;var before=new ProjectSnapshot(e.Project.Model);
         var edge=new LayoutPoint(b.X+1,b.Y+1);
-        Assert.True(vm.BoardInteraction.Handle(new(CanvasAction.Down),edge));
-        vm.BoardInteraction.Handle(new(CanvasAction.Move),new(edge.X+20,edge.Y+10));
-        vm.BoardInteraction.Handle(new(CanvasAction.Cancel),edge);Assert.True(before.Matches(e.Project.Model));Assert.Equal(0,e.Project.History.Count);
-        vm.BoardInteraction.Handle(new(CanvasAction.Down),edge);vm.BoardInteraction.Handle(new(CanvasAction.Move),new(edge.X+20,edge.Y+10));vm.BoardInteraction.Handle(new(CanvasAction.Up),edge);
+        var moved = new LayoutPoint(edge.X + 20, edge.Y + 10);
+        void Input(CanvasAction action, LayoutPoint point) => vm.InputCommand.Execute(new(action,
+            vm.OffsetX + PhysicalSettings.ToPixels(point.X) * vm.Zoom,
+            vm.OffsetY + PhysicalSettings.ToPixels(point.Y) * vm.Zoom));
+        Input(CanvasAction.Down,edge);
+        Input(CanvasAction.Move,moved);
+        Input(CanvasAction.Cancel,edge);Assert.True(before.Matches(e.Project.Model));Assert.Equal(0,e.Project.History.Count);
+        Input(CanvasAction.Down,edge);Input(CanvasAction.Move,moved);Input(CanvasAction.Up,moved);
         Assert.Equal(1,e.Project.History.Count);e.Project.UndoCommand.Execute(null);Assert.True(before.Matches(e.Project.Model));
     }
 }

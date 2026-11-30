@@ -21,6 +21,8 @@ public sealed partial class BreadboardViewModel : WorkspaceViewModel, IDisposabl
     private ComponentPlacement? draft;
     private double grabX, grabY, startX, startY, oldOffsetX, oldOffsetY;
     private bool panning;
+    private bool componentDragStarted;
+    private LayoutPoint componentPress;
     private Guid? selectionId;
     public BreadboardViewModel(ProjectViewModel project, IComponentInsertionService insertion, SimulationViewModel? simulation = null)
         : base(WorkspaceKind.Mockup, "Макет", "01", "Физический макет", "Breadboard и компоненты")
@@ -149,6 +151,8 @@ public sealed partial class BreadboardViewModel : WorkspaceViewModel, IDisposabl
                     }
                     draft = dragging.MockupPlacement.Copy();
                     grabX = CursorX - draft.X; grabY = CursorY - draft.Y;
+                    componentPress = input.GesturePoint;
+                    componentDragStarted = false;
                 }
                 else dragging = null;
                 break;
@@ -156,11 +160,16 @@ public sealed partial class BreadboardViewModel : WorkspaceViewModel, IDisposabl
                 if (panning) { OffsetX = oldOffsetX + input.X - startX; OffsetY = oldOffsetY + input.Y - startY; }
                 else if (rotatingKnob is not null) TurnKnob();
                 else if (dragging is not null && draft is not null)
+                {
+                    if (!componentDragStarted && !input.ExceedsDragThreshold(componentPress)) return;
+                    componentDragStarted = true;
                     UpdateDraft(new(CursorX - grabX, CursorY - grabY, draft.Rotation, draft.SpanHoles));
+                }
                 else return; // Cursor/status changes do not change the circuit picture.
                 break;
             case CanvasAction.Up:
-                if (dragging is not null && draft is not null) TryPlace(dragging, draft);
+                if (componentDragStarted && dragging is not null && draft is not null) TryPlace(dragging, draft);
+                componentDragStarted = false;
                 dragging = null; rotatingKnob = null; draft = null; Preview = null; panning = false;
                 break;
             case CanvasAction.Wheel:
@@ -261,6 +270,7 @@ public sealed partial class BreadboardViewModel : WorkspaceViewModel, IDisposabl
         if (RotatePendingPlacement()) return;
         if (dragging is not null && draft is { } held)
         {
+            componentDragStarted = true;
             (grabX, grabY) = (-grabY, grabX);
             UpdateDraft(new(CursorX - grabX, CursorY - grabY, (held.Rotation + ComponentPlacement.RotationStep) %
                 ComponentPlacement.FullRotation, held.SpanHoles));
@@ -286,6 +296,7 @@ public sealed partial class BreadboardViewModel : WorkspaceViewModel, IDisposabl
     private void ResetView() { Cancel(); Zoom = 1; OffsetX = 16; OffsetY = 12; OnPropertyChanged(nameof(ZoomPercent)); Revision++; }
     private void Cancel()
     {
+        componentDragStarted = false;
         ClearPalettePreview();
         if (dragging is null && rotatingKnob is null && draft is null && Preview is null && !panning) { Project.CancelGesture(); return; }
         rotatingKnob?.PotentiometerEditor?.SetAngle(originalKnobAngle);
