@@ -18,7 +18,7 @@ public static class ShortcutCommands
             "Undo"=>vm.UndoActiveCommand,"Redo"=>vm.RedoActiveCommand,"Cut"=>vm.CutActiveCommand,"Copy"=>vm.CopyActiveCommand,"Paste"=>vm.PasteActiveCommand,
             "Duplicate"=>vm.DuplicateActiveCommand,"SelectAll"=>vm.SelectAllActiveCommand,
             "Check"=>vm.Analysis?.CheckCommand,"Calculate"=>vm.Analysis?.CalculateCommand,"Calculator"=>vm.CalculatorCommand,
-            "RunSketch"=>vm.Simulation?.ToggleSketchCommand,
+            "RunSketch"=>vm.Simulation?.RunOrStopCommand,
             "SimulationPanel"=>vm.Simulation?.ShowConfigurationCommand,
             "CodeFind"=>vm.Code.FindCommand,"CodeReplace"=>vm.Code.ReplaceCommand,"CodeLine"=>vm.Code.GoToCommand,
             "Theme"=>vm.ToggleThemeCommand,"Png"=>vm.Exports?.PngCommand,"Svg"=>vm.Exports?.SvgCommand,"Bom"=>vm.Exports?.BomCommand,_=>null

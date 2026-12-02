@@ -90,7 +90,7 @@ public sealed class SimulationStorageTests
     }
 
     [Fact]
-    public void RunningSessionGuardsEditsWithoutChangingDirtyFlagAndFileOpenStopsIt()
+    public void RunningSessionProtectsOriginalPartsAndFileOpenStopsIt()
     {
         using var test = new Stage4TestEnvironment();
         var button = test.Project.Add(test.Project.Library.First(c => c.Id == "button"))!;
@@ -100,16 +100,32 @@ public sealed class SimulationStorageTests
         using var playback = new SimulationPlayback(new SimulationSessionFactory(new NetlistBuilder(electrical), new DcSolver(electrical),
             new JsonSimulationModelRepository(), new ScenarioRunner(new JsonScenarioRepository()), []));
         using var simulation = new SimulationViewModel(test.Project, playback, new TestSimulationPulse(), new JsonScenarioRepository());
-        simulation.StepCommand.Execute(null);
+        simulation.StartCircuitCommand.Execute(null);
         Assert.True(simulation.HasSession);
         Assert.False(test.Project.CanEdit);
         Assert.False(test.Project.IsDirty);
-        Assert.Null(test.Project.Add(test.Project.Library[0]));
         test.Project.RemoveSelected();
         Assert.Single(test.Project.Components);
         simulation.Press(button.Model.Id, true);
         Assert.Equal(0, button.Model.Inputs.Values[ComponentInput.ButtonPressed]);
         Assert.Equal(1, test.Project.History.Count);
+        var frame = new SimulationState(10_000);
+        test.Project.Model.SetSimulation(frame);
+        var x = test.Mockup.OffsetX + CircuitEditor.Core.Physical.PhysicalSettings.ToPixels(35);
+        var y = test.Mockup.OffsetY + CircuitEditor.Core.Physical.PhysicalSettings.ToPixels(35);
+        test.Mockup.InputCommand.Execute(new(CircuitEditor.App.Interaction.CanvasAction.Drop, x, y, DefinitionId: "resistor"));
+        var draft = Assert.Single(test.Project.Components, part => part != button);
+        Assert.True(test.Mockup.TryPlace(draft, new(45, 35, 90)));
+        var values = draft.ResistorEditor!;
+        values.SelectedOption = Assert.Single(values.Options, option => option.Ohms == 1000);
+        Assert.Equal("1 kΩ", draft.Model.Value);
+        Assert.False(test.Mockup.TryPlace(button, new(45, 55, 90)));
+        Assert.True(simulation.HasSession);
+        Assert.Same(frame, test.Project.Model.Simulation);
+        Assert.True(test.Project.IsDirty);
+        test.Project.Select(draft);
+        test.Project.RemoveSelected();
+        Assert.Same(button, Assert.Single(test.Project.Components));
 
         Assert.True(test.Session.Load(test.Target));
         Assert.False(simulation.HasSession);

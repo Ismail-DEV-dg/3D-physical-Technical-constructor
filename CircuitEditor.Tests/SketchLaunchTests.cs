@@ -58,10 +58,21 @@ public sealed class SketchLaunchTests
         Assert.True(Wait(() => sim.State.Components.GetValueOrDefault(uno.Model.Id)?.Intensity == 1));
         Assert.StartsWith("Код", sim.Status);
 
+        Assert.False(sim.StartCircuitCommand.CanExecute(null));
+        sim.StartCircuitCommand.Execute(null);
+        Assert.True(sim.IsSketchSession);
+        ShortcutCommands.Execute(main, "RunSketch");
+        Assert.False(sim.HasSession);
         sim.StartCircuitCommand.Execute(null);
         Assert.False(sim.IsSketchSession);
+        Assert.False(sim.CanStopFromHeader);
+        Assert.False(sim.RunOrStopCommand.CanExecute(null));
         Assert.True(Wait(() => sim.State.Components.GetValueOrDefault(uno.Model.Id)?.Intensity == 0));
         Assert.StartsWith("Схема", sim.Status);
+        sim.RunOrStopCommand.Execute(null);
+        Assert.True(sim.IsCircuitSession);
+        sim.StopCircuitCommand.Execute(null);
+        Assert.False(sim.HasSession);
 
         env.Project.UpdateSketch(new("void setup() {}\nvoid loop() { unknown(); }"));
         ShortcutCommands.Execute(main, "RunSketch");
@@ -79,10 +90,10 @@ public sealed class SketchLaunchTests
     }
 
     [Fact]
-    public async Task TogglePausesAndContinuesTheSameSketchWithoutRestarting()
+    public async Task DraftComponentAppearsOnlyInTheNextSketchRun()
     {
         using var design = new ElectricalTestCircuit();
-        design.Add("arduino-uno");
+        var uno = design.Add("arduino-uno");
         design.Project.UpdateSketch(new(SketchExecutionTests.Blink));
         var scenarios = new JsonScenarioRepository();
         using var playback = CreatePlayback(scenarios);
@@ -91,42 +102,35 @@ public sealed class SketchLaunchTests
         sim.SketchStarted += (_, _) => starts++;
 
         Assert.Equal("Запустить код", sim.SketchPlaybackAction);
-        sim.ToggleSketchCommand.Execute(null);
+        sim.RunOrStopCommand.Execute(null);
         Assert.True(sim.IsSketchRunning);
-        Assert.Equal("Пауза кода", sim.SketchPlaybackAction);
+        Assert.Equal("Остановить код", sim.SketchPlaybackAction);
         var started = await ReadSession();
+        Assert.True(design.Project.IsComponentLocked(uno));
+        Assert.False(sim.StopCircuitCommand.CanExecute(null));
+        sim.StopCircuitCommand.Execute(null);
 
-        sim.ToggleSketchCommand.Execute(null);
-        Assert.True(sim.HasSession);
-        Assert.False(sim.IsSketchRunning);
-        Assert.Equal("Продолжить код", sim.SketchPlaybackAction);
-        var paused = await ReadSession();
-        await Task.Delay(35);
-        var stillPaused = await ReadSession();
-        Assert.Same(started.Session, paused.Session);
-        Assert.Equal(paused, stillPaused);
-
-        sim.ToggleSketchCommand.Execute(null);
+        var buzzer = design.Add("buzzer");
+        Assert.False(design.Project.IsComponentLocked(buzzer));
         Assert.True(sim.IsSketchRunning);
-        Assert.Equal("Пауза кода", sim.SketchPlaybackAction);
-        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(5));
-        var resumed = await ReadSession();
-        while (resumed.Time <= paused.Time)
-        {
-            await Task.Delay(10, timeout.Token);
-            resumed = await ReadSession();
-        }
-        Assert.Same(started.Session, resumed.Session);
+        var draft = await ReadSession();
+        Assert.Same(started, draft);
+        Assert.DoesNotContain(draft.Circuit.Project.Circuit.Components, part => part.Id == buzzer.Model.Id);
         Assert.Equal(1, starts);
 
-        sim.ResetCommand.Execute(null);
+        sim.RunOrStopCommand.Execute(null);
         Assert.False(sim.HasSession);
         Assert.Equal("Запустить код", sim.SketchPlaybackAction);
+        sim.RunOrStopCommand.Execute(null);
+        var restarted = await ReadSession();
+        Assert.NotSame(started, restarted);
+        Assert.Contains(restarted.Circuit.Project.Circuit.Components, part => part.Id == buzzer.Model.Id);
+        Assert.True(design.Project.IsComponentLocked(buzzer));
 
-        async Task<(SimulationSession Session, long Time)> ReadSession()
+        async Task<SimulationSession> ReadSession()
         {
-            TaskCompletionSource<(SimulationSession, long)> result = new(TaskCreationOptions.RunContinuationsAsynchronously);
-            playback.Send(session => result.TrySetResult((session, session.ModelTime)));
+            TaskCompletionSource<SimulationSession> result = new(TaskCreationOptions.RunContinuationsAsynchronously);
+            playback.Send(session => result.TrySetResult(session));
             return await result.Task.WaitAsync(TimeSpan.FromSeconds(5));
         }
     }

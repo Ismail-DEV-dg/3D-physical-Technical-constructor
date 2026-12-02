@@ -23,7 +23,8 @@
                     BorderThickness="0,0,0,1" CornerRadius="7,7,0,0" Padding="7,3">
                 <WrapPanel>
                     <ToggleButton Content="Провод" IsChecked="{Binding IsWiring}" IsEnabled="{Binding Project.CanEdit}" ToolTip="{input:ShortcutHint Wire}" AutomationProperties.Name="Провод на схеме"/>
-                    <views:ColorPaletteView DataContext="{Binding Project.Wiring.ColorPicker}" Tag="Цвет перемычки" Margin="4,2"/>
+                    <views:ColorPaletteView DataContext="{Binding Project.Wiring.ColorPicker}" Tag="Цвет перемычки" Margin="4,2"
+                                            IsEnabled="{Binding DataContext.Project.CanEdit, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
                     <StackPanel Visibility="{Binding Project.HasEditableLed, Converter={StaticResource VisibleIf}}" Margin="4,2">
                         <views:ColorPaletteView DataContext="{Binding Project.LedColorPicker}" Tag="Цвет светодиода"/>
                     </StackPanel>
@@ -47,7 +48,7 @@
                 </WrapPanel>
             </Border>
             <controls:SchematicSurface Grid.Row="1" Scene="{Binding}" Revision="{Binding Revision}"
-                Background="{DynamicResource WorkSurfaceBrush}" ClipToBounds="True" AllowDrop="{Binding Project.CanEdit}"
+                Background="{DynamicResource WorkSurfaceBrush}" ClipToBounds="True" AllowDrop="True"
                 input:CanvasInputBehavior.Command="{Binding InputCommand}" AutomationProperties.Name="Холст схемы"/>
             <Border Grid.Row="1" Background="{DynamicResource CanvasHintBrush}" BorderBrush="{DynamicResource SubtleLineBrush}"
                     BorderThickness="1" CornerRadius="12" Padding="11,6" Margin="8"

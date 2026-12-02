@@ -64,8 +64,8 @@ internal static class PanelPresentationChecks
         }
         vm.Project.IsSimulationActive = true;
         window.UpdateLayout();
-        Assert.False(palette.IsEnabled);
-        Assert.False(surface.AllowDrop);
+        Assert.True(palette.IsEnabled);
+        Assert.True(surface.AllowDrop);
         vm.Project.IsSimulationActive = false;
         window.UpdateLayout();
         Assert.True(palette.IsEnabled);

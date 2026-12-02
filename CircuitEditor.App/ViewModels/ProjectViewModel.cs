@@ -47,7 +47,7 @@ public sealed partial class ProjectViewModel : ObservableObject, IDisposable
     public event EventHandler? ModelCommitted;
     public WireEditorViewModel Wiring { get; }
     public ColorPaletteViewModel LedColorPicker { get; }
-    public bool HasEditableLed => CanEdit && SelectedComponent?.ShowsColor == true;
+    public bool HasEditableLed => !IsSelectedComponentLocked && SelectedComponent?.ShowsColor == true;
     public CircuitProject Model { get; }
     public IReadOnlyList<ComponentDefinition> Library { get; }
     public IReadOnlyList<FootprintDefinition> StandardFootprints { get; }
@@ -70,20 +70,25 @@ public sealed partial class ProjectViewModel : ObservableObject, IDisposable
 
     [ObservableProperty, NotifyPropertyChangedFor(nameof(CanEdit))] private bool isSimulationActive;
     public bool CanEdit => !IsSimulationActive;
+    private HashSet<Guid> lockedComponents = [];
+    public bool IsSelectedComponentLocked => SelectedComponent is { } item && IsComponentLocked(item);
+    internal bool IsComponentLocked(ComponentViewModel item) => lockedComponents.Contains(item.Model.Id);
+
     partial void OnIsSimulationActiveChanged(bool value)
     {
+        lockedComponents = value ? Components.Select(item => item.Model.Id).ToHashSet() : [];
         if (value)
         {
             LedColorPicker.IsOpen = false;
             Wiring.ColorPicker.IsOpen = false;
         }
         OnPropertyChanged(nameof(HasEditableLed));
+        OnPropertyChanged(nameof(IsSelectedComponentLocked));
         NotifyHistory();
     }
 
     public ComponentViewModel? Add(ComponentDefinition definition)
     {
-        if (!CanEdit) return null;
         var footprint = Model.Footprints.FirstOrDefault(item => item.ComponentDefinitionId == definition.Id);
         var chip = footprint is null ? ChipForPlacement(definition.Id) : null;
         if (footprint is null && chip is null) { StatusMessage = "Описание корпуса недоступно. Проверьте библиотеку."; return null; }
@@ -91,7 +96,7 @@ public sealed partial class ProjectViewModel : ObservableObject, IDisposable
             ContactGeometry.Bounds(existing.Footprint, existing.MockupPlacement,
                 Model.Breadboards.FirstOrDefault()?.Definition.HolePitch ?? PhysicalSettings.FreeGridMm).Bottom)
             + 2 * PhysicalSettings.FreeGridMm;
-        var own = BeginGesture("Добавление компонента");
+        var own = BeginGesture("Добавление компонента", allowDuringSimulation: true);
         if (chip is not null)
         {
             Model.RegisterChip(chip);
@@ -122,9 +127,9 @@ public sealed partial class ProjectViewModel : ObservableObject, IDisposable
 
     public void RemoveSelected()
     {
-        if (!CanEdit) return;
-        var own = BeginGesture("Удаление компонентов");
-        var selected = Components.Where(item => item.IsSelected).ToArray();
+        var selected = Components.Where(item => item.IsSelected && !IsComponentLocked(item)).ToArray();
+        if (selected.Length == 0) return;
+        var own = BeginGesture("Удаление компонентов", allowDuringSimulation: true);
         foreach (var item in selected)
         {
             item.PropertyChanged -= OnComponentChanged;
@@ -138,7 +143,7 @@ public sealed partial class ProjectViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void ApplyProperties()
     {
-        if (!CanEdit || SelectedComponent is not { } selected) return;
+        if (IsSelectedComponentLocked || SelectedComponent is not { } selected) return;
         if (!selected.Model.TryUpdateProperties(selected.EditValue, selected.EditColor,
             selected.SupportsI2c ? selected.EditI2cAddress : null, out var error))
         { PropertyError = error ?? "Некорректное значение."; return; }
@@ -165,6 +170,7 @@ public sealed partial class ProjectViewModel : ObservableObject, IDisposable
         RecordChanges();
         Revision++;
         OnPropertyChanged(nameof(SelectedComponent));
+        OnPropertyChanged(nameof(IsSelectedComponentLocked));
         OnPropertyChanged(nameof(HasEditableLed));
         LedColorPicker.Refresh();
         OnPropertyChanged(nameof(SelectedCount));
@@ -219,9 +225,9 @@ public sealed partial class ProjectViewModel : ObservableObject, IDisposable
     public bool CanUndo => CanEdit && History.CanUndo && !inGesture;
     public bool CanRedo => CanEdit && History.CanRedo && !inGesture;
     public bool InGesture => inGesture;
-    public bool BeginGesture(string name = "Изменение проекта")
+    public bool BeginGesture(string name = "Изменение проекта", bool allowDuringSimulation = false)
     {
-        if (!CanEdit || inGesture) return false;
+        if ((!CanEdit && !allowDuringSimulation) || inGesture) return false;
         inGesture = true; gestureName = name; NotifyHistory(); return true;
     }
     public void EndGesture()
@@ -259,7 +265,9 @@ public sealed partial class ProjectViewModel : ObservableObject, IDisposable
         try
         {
             foreach (var c in Components) c.PropertyChanged -= OnComponentChanged;
+            var frame = IsSimulationActive ? Model.Simulation : null;
             Components.Clear(); Model.Restore(state);
+            if (frame is not null) Model.SetSimulation(frame);
             foreach (var c in Model.Circuit.Components)
             {
                 var footprint = Model.Footprints.Single(f => f.ComponentDefinitionId == c.Definition.Id);
@@ -273,7 +281,7 @@ public sealed partial class ProjectViewModel : ObservableObject, IDisposable
     }
     private void Committed()
     {
-        Model.SetSimulation(new());
+        if (!IsSimulationActive) Model.SetSimulation(new());
         Wiring.InvalidatePaths();
         Connectivity.Rebuild();
         ModelCommitted?.Invoke(this, EventArgs.Empty);

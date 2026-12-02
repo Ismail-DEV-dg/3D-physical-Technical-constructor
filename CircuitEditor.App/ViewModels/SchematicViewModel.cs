@@ -56,6 +56,7 @@ public sealed partial class SchematicViewModel : WorkspaceViewModel, IDisposable
 
     partial void OnIsWiringChanged(bool value)
     {
+        if (value && !Project.CanEdit) { IsWiring = false; return; }
         wireStart = null;
         WireStartPosition = null;
         if (value) StatusMessage = "Выберите первый вывод на схеме.";
@@ -69,8 +70,6 @@ public sealed partial class SchematicViewModel : WorkspaceViewModel, IDisposable
     [RelayCommand]
     private void Input(CanvasInput input)
     {
-        if (!Project.CanEdit && !input.Pan && !panning &&
-            input.Action is not (CanvasAction.Resize or CanvasAction.Wheel or CanvasAction.Cancel)) return;
         if(input.Action==CanvasAction.Resize){ViewportWidth=input.X;ViewportHeight=input.Y;return;}
         if (input.Action is CanvasAction.Rotate) { RotateSelected(); return; }
         if (input.Action is CanvasAction.Delete) { DeleteSelected(); return; }
@@ -88,7 +87,8 @@ public sealed partial class SchematicViewModel : WorkspaceViewModel, IDisposable
             Revision++;
             return;
         }
-        if (input.Action is CanvasAction.Down or CanvasAction.Drop && !input.Pan) Project.BeginGesture("Схема: размещение");
+        if (input.Action is CanvasAction.Down or CanvasAction.Drop && !input.Pan)
+            Project.BeginGesture("Схема: размещение", allowDuringSimulation: true);
         switch (input.Action)
         {
             case CanvasAction.Drop:
@@ -158,7 +158,7 @@ public sealed partial class SchematicViewModel : WorkspaceViewModel, IDisposable
 
     public ComponentViewModel AddComponent(ComponentDefinition definition, double x, double y)
     {
-        var own = Project.BeginGesture("Добавление компонента");
+        var own = Project.BeginGesture("Добавление компонента", allowDuringSimulation: true);
         var added = Project.Add(definition) ?? throw new InvalidOperationException(Project.StatusMessage);
         added.SchematicPlacement.MoveTo(DiagramGeometry.Snap(x), DiagramGeometry.Snap(y));
         if (own) Project.EndGesture();
@@ -171,8 +171,9 @@ public sealed partial class SchematicViewModel : WorkspaceViewModel, IDisposable
 
     internal ComponentViewModel? SelectForProperties(double x, double y)
     {
-        if (!Project.CanEdit || Project.InGesture || IsWiring) return null;
+        if (Project.InGesture || IsWiring) return null;
         var part = ComponentAt((x - OffsetX) / Zoom, (y - OffsetY) / Zoom);
+        if (part is not null && Project.IsComponentLocked(part)) return null;
         if (part is not null) Project.Select(part);
         return part;
     }
@@ -206,8 +207,8 @@ public sealed partial class SchematicViewModel : WorkspaceViewModel, IDisposable
                 foreach (var item in Components) item.IsSelected = false;
                 hit.IsSelected = true;
             }
-            moving = hit.IsSelected;
-            foreach (var item in Components.Where(item => item.IsSelected))
+            moving = hit.IsSelected && !Project.IsComponentLocked(hit);
+            foreach (var item in Components.Where(item => item.IsSelected && !Project.IsComponentLocked(item)))
                 moveOrigins[item.Model.Id] = (item.SchematicPlacement.X, item.SchematicPlacement.Y);
         }
         Refresh();
@@ -262,9 +263,9 @@ public sealed partial class SchematicViewModel : WorkspaceViewModel, IDisposable
     [RelayCommand]
     private void RotateSelected()
     {
-        if (!Project.CanEdit) return;
-        Project.BeginGesture("Поворот символов");
-        foreach (var item in Components.Where(item => item.IsSelected)) item.SchematicPlacement.Rotate();
+        if (!Project.BeginGesture("Поворот символов", allowDuringSimulation: true)) return;
+        foreach (var item in Components.Where(item => item.IsSelected && !Project.IsComponentLocked(item)))
+            item.SchematicPlacement.Rotate();
         Project.EndGesture();
         Refresh();
     }
@@ -288,7 +289,7 @@ public sealed partial class SchematicViewModel : WorkspaceViewModel, IDisposable
     [RelayCommand]
     private void ShowAllComponents()
     {
-        Project.BeginGesture("Галерея компонентов");
+        if (!Project.BeginGesture("Галерея компонентов", allowDuringSimulation: true)) return;
         const int columns = 5;
         var spacing = 3 * DiagramGeometry.GridSize;
         var originX = Components.Count == 0 ? 0 : DiagramGeometry.Snap(Components.Max(item =>
@@ -334,6 +335,7 @@ public sealed partial class SchematicViewModel : WorkspaceViewModel, IDisposable
     private void Refresh() => Project.Refresh();
     private void OnProjectChanged(object? sender, PropertyChangedEventArgs args)
     {
+        if (args.PropertyName == nameof(Project.CanEdit) && !Project.CanEdit) IsWiring = false;
         Revision++;
         if (args.PropertyName is nameof(Project.SelectedComponent) or nameof(Project.SelectedCount)
             or nameof(Project.ComponentCount) or nameof(Project.StatusMessage) or nameof(Project.PropertyError))

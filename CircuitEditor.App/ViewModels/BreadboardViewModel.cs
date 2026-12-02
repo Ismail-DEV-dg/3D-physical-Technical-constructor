@@ -55,7 +55,7 @@ public sealed partial class BreadboardViewModel : WorkspaceViewModel, IDisposabl
         ? Enumerable.Range(SplitterGeometry.MinimumOutputs, SplitterGeometry.MaximumOutputs - SplitterGeometry.MinimumOutputs + 1).ToArray()
         : Project.SelectedComponent?.Footprint is { IsFlexible: true } footprint
         ? Enumerable.Range(footprint.MinSpan!.Value, footprint.MaxSpan!.Value - footprint.MinSpan.Value + 1).ToArray() : [];
-    public bool CanAdjustSpan => Project.CanEdit && (Project.SelectedComponent?.Footprint.IsFlexible == true ||
+    public bool CanAdjustSpan => !Project.IsSelectedComponentLocked && (Project.SelectedComponent?.Footprint.IsFlexible == true ||
         Project.SelectedComponent?.Model.SplitterOutputs is not null);
     public int SelectedSpan
     {
@@ -67,7 +67,7 @@ public sealed partial class BreadboardViewModel : WorkspaceViewModel, IDisposabl
             var item = Project.SelectedComponent!;
             if (item.Model.SplitterOutputs is not null)
             {
-                if (!Project.BeginGesture("Число выходов разветвителя")) return;
+                if (!Project.BeginGesture("Число выходов разветвителя", allowDuringSimulation: true)) return;
                 if (Project.Model.ResizeSplitter(item.Model.Id, value) is { } error) Project.StatusMessage = error;
                 else
                 {
@@ -79,7 +79,7 @@ public sealed partial class BreadboardViewModel : WorkspaceViewModel, IDisposabl
                 return;
             }
             var current = item.MockupPlacement;
-            Project.BeginGesture("Шаг ножек");
+            if (!Project.BeginGesture("Шаг ножек", allowDuringSimulation: true)) return;
             TryPlace(item, new(current.X, current.Y, current.Rotation, value));
             Project.EndGesture();
             OnPropertyChanged();
@@ -131,7 +131,6 @@ public sealed partial class BreadboardViewModel : WorkspaceViewModel, IDisposabl
         if(Project.CanEdit && BoardInteraction.Handle(input,new(CursorX,CursorY))){Revision++;return;}
         var componentDrag=input.Action==CanvasAction.Down && !Project.Wiring.IsWiring && !Project.Wiring.HasSelection && Project.Components.Any(c=>Hit(c,CursorX,CursorY));
         if (dragging is null && rotatingKnob is null && !panning && !componentDrag && Project.Wiring.Handle(input, new(CursorX, CursorY))) { Revision++; return; }
-        if (input.Action == CanvasAction.Down && !input.Pan) Project.BeginGesture("Макет: размещение / ручка");
         switch (input.Action)
         {
             case CanvasAction.Down:
@@ -142,7 +141,8 @@ public sealed partial class BreadboardViewModel : WorkspaceViewModel, IDisposabl
                 }
                 dragging = Project.Components.LastOrDefault(item => Hit(item, CursorX, CursorY));
                 Project.Select(dragging, input.Control);
-                if (dragging is not null && dragging.IsSelected)
+                if (dragging is not null && dragging.IsSelected && !Project.IsComponentLocked(dragging) &&
+                    Project.BeginGesture("Макет: размещение / ручка", allowDuringSimulation: true))
                 {
                     if (dragging.Footprint.RotaryControl is { } knob)
                     {
@@ -242,7 +242,7 @@ public sealed partial class BreadboardViewModel : WorkspaceViewModel, IDisposabl
 
     public bool TryPlace(ComponentViewModel item, ComponentPlacement proposed)
     {
-        if (!Project.CanEdit) return false;
+        if (Project.IsComponentLocked(item)) return false;
         if (item.Footprint.IsFlexible)
         {
             var span = proposed.SpanHoles == 0 ? item.Footprint.DefaultSpan : proposed.SpanHoles;
@@ -269,7 +269,6 @@ public sealed partial class BreadboardViewModel : WorkspaceViewModel, IDisposabl
     [RelayCommand]
     private void RotateSelected()
     {
-        if (!Project.CanEdit) return;
         if (RotatePendingPlacement()) return;
         if (dragging is not null && draft is { } held)
         {
@@ -280,18 +279,18 @@ public sealed partial class BreadboardViewModel : WorkspaceViewModel, IDisposabl
             Revision++;
             return;
         }
-        if (BoardInteraction.Handle(new(CanvasAction.Rotate), new(CursorX, CursorY))) { Revision++; return; }
+        if (Project.CanEdit && BoardInteraction.Handle(new(CanvasAction.Rotate), new(CursorX, CursorY))) { Revision++; return; }
         if (Project.InGesture) return;
         Cancel();
-        if (Project.SelectedComponent is not { } item) return;
-        Project.BeginGesture("Поворот компонента");
+        if (Project.SelectedComponent is not { } item || Project.IsComponentLocked(item)) return;
+        Project.BeginGesture("Поворот компонента", allowDuringSimulation: true);
         var pose = item.MockupPlacement.Copy(); pose.Rotate();
         TryPlace(item, pose); Project.EndGesture();
     }
     [RelayCommand]
     private void DeleteSelected()
     {
-        if (BoardInteraction.Selected && Board is not null) { BoardInteraction.Remove(); return; }
+        if (Project.CanEdit && BoardInteraction.Selected && Board is not null) { BoardInteraction.Remove(); return; }
         Cancel();
         if (!Project.Wiring.Handle(new(CanvasAction.Delete), new(CursorX,CursorY))) Project.RemoveSelected();
     }
@@ -325,7 +324,12 @@ public sealed partial class BreadboardViewModel : WorkspaceViewModel, IDisposabl
         if (args.PropertyName == nameof(Project.SelectedCount)) OnPropertyChanged(nameof(CanFocusSelection));
         if (args.PropertyName == nameof(Project.PaletteLibrary)) OnPropertyChanged(nameof(QuickAccessItems));
         if (args.PropertyName == nameof(Project.Revision)) { Revision++; OnPropertyChanged(nameof(SelectedSpan)); }
-        if (args.PropertyName == nameof(Project.CanEdit) && !Project.CanEdit) { CancelNote(); ClearPalettePreview(); }
+        if (args.PropertyName == nameof(Project.CanEdit) && !Project.CanEdit)
+        {
+            BoardInteraction.ClearSelection();
+            CancelNote();
+            ClearPalettePreview();
+        }
         if (args.PropertyName == nameof(Project.CanEdit)) OnPropertyChanged(nameof(CanAdjustSpan));
         if (args.PropertyName != nameof(Project.SelectedComponent)) return;
         if (selectionId == Project.SelectedComponent?.Model.Id) return;

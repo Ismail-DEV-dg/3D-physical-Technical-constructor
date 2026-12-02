@@ -26,14 +26,20 @@ public static class PropertyGestureBehavior
             slider.LostMouseCapture-=Lost; slider.PreviewKeyDown-=KeyDown; slider.PreviewKeyUp-=KeyUp; slider.LostKeyboardFocus-=FocusLost;
         }
     }
-    private static void Down(object s,MouseButtonEventArgs e) => GetProject((DependencyObject)s)?.BeginGesture("Изменение параметра");
+    private static void Down(object s,MouseButtonEventArgs e)
+    {
+        if (GetProject((DependencyObject)s) is { IsSelectedComponentLocked: false } project)
+            project.BeginGesture("Изменение параметра", allowDuringSimulation: true);
+    }
     private static void Up(object s,MouseButtonEventArgs e) => GetProject((DependencyObject)s)?.EndGesture();
     private static void Lost(object s,MouseEventArgs e) { if (e.LeftButton == MouseButtonState.Released) GetProject((DependencyObject)s)?.EndGesture(); }
     private static void KeyDown(object s,KeyEventArgs e)
     {
         var p=GetProject((DependencyObject)s);
         if (e.Key==Key.Escape) { p?.CancelGesture(); e.Handled=true; }
-        else if (e.Key is Key.Left or Key.Right or Key.Up or Key.Down or Key.Home or Key.End or Key.PageUp or Key.PageDown) p?.BeginGesture("Изменение параметра");
+        else if (p is { IsSelectedComponentLocked: false } &&
+                 e.Key is Key.Left or Key.Right or Key.Up or Key.Down or Key.Home or Key.End or Key.PageUp or Key.PageDown)
+            p.BeginGesture("Изменение параметра", allowDuringSimulation: true);
     }
     private static void KeyUp(object s,KeyEventArgs e) => GetProject((DependencyObject)s)?.EndGesture();
     private static void FocusLost(object s,KeyboardFocusChangedEventArgs e) => GetProject((DependencyObject)s)?.EndGesture();

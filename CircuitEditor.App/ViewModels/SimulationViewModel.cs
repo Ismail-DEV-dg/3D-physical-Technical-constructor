@@ -37,17 +37,15 @@ public sealed partial class SimulationViewModel : ObservableObject, IDisposable
     public SimulationControllerViewModel Controller { get; }
     public SimulationInstrumentsViewModel Instruments { get; }
     public bool HasSession => playback.HasSession;
-    public bool CanConfigure => !HasSession;
+    public bool CanConfigure => !HasSession || State.IsHalted;
     public bool IsRunning => playback.IsRunning;
-    public bool CanStart => !IsRunning && !State.IsHalted && !project.InGesture;
-    public bool CanStep => CanStart;
-    public bool CanToggleSketch => !project.InGesture;
-    public bool CanStopFromHeader => HasSession && !State.IsHalted;
-    private bool HasLiveSketch => IsSketchSession && HasSession && !State.IsHalted;
-    public bool IsSketchRunning => HasLiveSketch && IsRunning;
-    public string SketchPlaybackAction => IsSketchRunning ? "Пауза кода" :
-        HasLiveSketch ? "Продолжить код" : "Запустить код";
-    public bool CanStartCircuit => CanToggleSketch && (IsSketchSession || CanStart);
+    public bool CanStopFromHeader => IsSketchSession && HasSession && !State.IsHalted;
+    public bool IsCircuitSession => !IsSketchSession && HasSession && !State.IsHalted;
+    public bool CanRunOrStop => !project.InGesture && !IsCircuitSession;
+    public bool IsSketchRunning => CanStopFromHeader && IsRunning;
+    public string SketchPlaybackAction => CanStopFromHeader ? "Остановить код" : "Запустить код";
+    public bool CanStartCircuit => !project.InGesture && CanConfigure;
+    public bool CanStopCircuit => !project.InGesture && IsCircuitSession;
     [ObservableProperty] private bool isSketchSession;
     public double Speed { get => playback.Speed; set { playback.Speed = value; OnPropertyChanged(); } }
     [ObservableProperty] private SimulationState state = new();
@@ -73,30 +71,16 @@ public sealed partial class SimulationViewModel : ObservableObject, IDisposable
         if (!value) SettingsSection = SimulationSettingsSection.None;
     }
 
-    [RelayCommand(CanExecute = nameof(CanStart))]
-    private void Start()
-    {
-        if (HasSession) playback.Resume();
-        else Begin(true);
-        NotifyPlayback();
-    }
-
-    [RelayCommand(CanExecute = nameof(CanToggleSketch))]
+    [RelayCommand(CanExecute = nameof(CanRunOrStop))]
     private void RunOrStop()
     {
+        if (!CanRunOrStop) return;
         if (CanStopFromHeader) Reset();
-        else ToggleSketch();
+        else StartSketch();
     }
 
-    [RelayCommand(CanExecute = nameof(CanToggleSketch))]
-    private void ToggleSketch()
+    private void StartSketch()
     {
-        if (HasLiveSketch)
-        {
-            if (IsSketchRunning) Pause();
-            else Start();
-            return;
-        }
         if (HasSession) Reset();
         IsSketchSession = true;
         project.Wiring.Exit();
@@ -110,27 +94,21 @@ public sealed partial class SimulationViewModel : ObservableObject, IDisposable
     [RelayCommand(CanExecute = nameof(CanStartCircuit))]
     private void StartCircuit()
     {
-        if (IsSketchSession) Reset();
-        Start();
-    }
-
-    [RelayCommand(CanExecute = nameof(IsRunning))]
-    private void Pause()
-    {
-        playback.Pause();
+        if (!CanStartCircuit) return;
+        if (HasSession) Reset();
+        project.Wiring.Exit();
+        playback.Start(project.Model, Scenario.Configuration(), run: true);
+        BeginPresentation();
         NotifyPlayback();
     }
 
-    [RelayCommand(CanExecute = nameof(CanStep))]
-    private void Step()
+    [RelayCommand(CanExecute = nameof(CanStopCircuit))]
+    private void StopCircuit()
     {
-        if (HasSession) playback.Step();
-        else Begin(false);
-        NotifyPlayback();
+        if (CanStopCircuit) Reset();
     }
 
-    [RelayCommand(CanExecute = nameof(HasSession))]
-    private void Reset()
+    internal void Reset()
     {
         playback.Stop();
         IsSketchSession = false;
@@ -138,14 +116,8 @@ public sealed partial class SimulationViewModel : ObservableObject, IDisposable
         project.IsSimulationActive = false;
         RuntimeInputs = null;
         SetFrame(new());
+        Controller.Refresh();
         NotifyPlayback();
-    }
-
-    private void Begin(bool run)
-    {
-        project.Wiring.Exit();
-        playback.Start(project.Model, Scenario.Configuration(), run);
-        BeginPresentation();
     }
 
     private void BeginPresentation()
@@ -163,15 +135,12 @@ public sealed partial class SimulationViewModel : ObservableObject, IDisposable
         OnPropertyChanged(nameof(CanConfigure));
         OnPropertyChanged(nameof(IsRunning));
         OnPropertyChanged(nameof(CanStopFromHeader));
+        OnPropertyChanged(nameof(IsCircuitSession));
         RunOrStopCommand.NotifyCanExecuteChanged();
-        StartCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(IsSketchRunning));
         OnPropertyChanged(nameof(SketchPlaybackAction));
-        ToggleSketchCommand.NotifyCanExecuteChanged();
         StartCircuitCommand.NotifyCanExecuteChanged();
-        PauseCommand.NotifyCanExecuteChanged();
-        StepCommand.NotifyCanExecuteChanged();
-        ResetCommand.NotifyCanExecuteChanged();
+        StopCircuitCommand.NotifyCanExecuteChanged();
         Controller.SessionChanged();
         UpdateStatus();
     }
@@ -192,6 +161,8 @@ public sealed partial class SimulationViewModel : ObservableObject, IDisposable
         {
             pulse.Stop();
             project.IsSimulationActive = false;
+            RuntimeInputs = null;
+            Controller.Refresh();
             NotifyPlayback();
         }
         else UpdateStatus();
@@ -237,7 +208,7 @@ public sealed partial class SimulationViewModel : ObservableObject, IDisposable
     private void UpdateRuntimeInputs()
     {
         RuntimeInputs = null;
-        if (!HasSession || project.SelectedComponent?.Model is not { } part ||
+        if (!HasSession || !project.IsSelectedComponentLocked || project.SelectedComponent?.Model is not { } part ||
             part.Definition.Id is not ("dht11" or "dht22" or "hc-sr04" or "pir" or "photoresistor" or "thermistor")) return;
         var values = part.Inputs.Values.ToDictionary();
         if (State.Components.GetValueOrDefault(part.Id)?.Measurements is { } measured)
@@ -267,8 +238,7 @@ public sealed partial class SimulationViewModel : ObservableObject, IDisposable
 
     private void OnProjectCommitted(object? sender, EventArgs e)
     {
-        if (HasSession) Reset();
-        Controller.Refresh();
+        if (!project.IsSimulationActive) Controller.Refresh();
     }
 
     private void OnProjectReplaced(object? sender, EventArgs e)

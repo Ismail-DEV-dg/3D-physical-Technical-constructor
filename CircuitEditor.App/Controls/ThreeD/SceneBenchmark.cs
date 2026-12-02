@@ -79,7 +79,7 @@ internal sealed class SceneBenchmark(IComponentLibraryRepository components, IFo
         var modelTime = simulation.State.Microseconds;
         if (runSimulation && modelTime <= 0)
             throw new InvalidOperationException(simulation.State.Failure ?? "Старт симуляции не подтверждён.");
-        if (runSimulation) simulation.ResetCommand.Execute(null);
+        if (runSimulation) simulation.Reset();
         var result = new SceneBenchmarkResult(runSimulation, false, project.Model.Circuit.Components.Count,
             project.Model.Circuit.Wires.Count, viewport.Viewport.ActualWidth, viewport.Viewport.ActualHeight,
             RenderCapability.Tier >> 16, initial, change, fps, modelTime, litFrames, peakVoltageWires);
@@ -98,7 +98,7 @@ internal sealed class SceneBenchmark(IComponentLibraryRepository components, IFo
         simulation.FrameChanged += Started;
         try
         {
-            simulation.StartCommand.Execute(null);
+            simulation.StartCircuitCommand.Execute(null);
             await ready.Task.WaitAsync(TimeSpan.FromSeconds(15), token);
         }
         finally { simulation.FrameChanged -= Started; }

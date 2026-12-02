@@ -21,7 +21,7 @@ public sealed partial class BreadboardViewModel
 
     internal void ArmPlacement(string definitionId)
     {
-        if (!Project.CanEdit || Project.InGesture) return;
+        if (Project.InGesture) return;
         if (definitionId == PaletteItemViewModel.BreadboardId && Board is not null)
         {
             Project.StatusMessage = "Макетная плата уже есть. Удалите её перед установкой новой.";
@@ -65,7 +65,7 @@ public sealed partial class BreadboardViewModel
             ClearNetInspection();
         }
         if (input.Action == CanvasAction.Drop) ClearNetInspection();
-        if (input.Pan || !Project.CanEdit || pendingComponent is not { } id)
+        if (input.Pan || pendingComponent is not { } id)
             return input;
         if (input.Action == CanvasAction.Move)
             return input with { Action = CanvasAction.DropPreview, DefinitionId = id, PlacementRotation = pendingRotation };

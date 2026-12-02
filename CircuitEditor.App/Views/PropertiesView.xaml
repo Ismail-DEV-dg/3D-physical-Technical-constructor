@@ -10,14 +10,14 @@
         <StackPanel Margin="14,10">
             <StackPanel>
                 <StackPanel.Style><Style TargetType="StackPanel">
-                    <Style.Triggers><DataTrigger Binding="{Binding CanEdit}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                    <Style.Triggers><DataTrigger Binding="{Binding IsSelectedComponentLocked}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
                 </Style></StackPanel.Style>
                 <TextBlock Text="{Binding SelectedComponent.Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>
                 <views:ComponentInputsView DataContext="{Binding Tag.RuntimeInputs, RelativeSource={RelativeSource AncestorType=views:PropertiesView}}"/>
             </StackPanel>
             <StackPanel>
                 <StackPanel.Style><Style TargetType="StackPanel">
-                    <Style.Triggers><DataTrigger Binding="{Binding CanEdit}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                    <Style.Triggers><DataTrigger Binding="{Binding IsSelectedComponentLocked}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
                 </Style></StackPanel.Style>
             <StackPanel>
                 <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers>

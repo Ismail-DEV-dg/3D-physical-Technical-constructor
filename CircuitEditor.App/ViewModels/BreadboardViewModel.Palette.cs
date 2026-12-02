@@ -19,7 +19,7 @@ public sealed partial class BreadboardViewModel
         if (palettePointer == key) return;
         palettePointer = key;
         PalettePreview = FindPaletteDefinition(input.DefinitionId) is { } definition ? PlanPlacement(definition, input.PlacementRotation) : null;
-        BoardPreview = input.DefinitionId == PaletteItemViewModel.BreadboardId && Board is null && Project.CanEdit
+        BoardPreview = input.DefinitionId == PaletteItemViewModel.BreadboardId && Board is null
             ? PlanBreadboard(Guid.Empty, input.PlacementRotation ?? 0) : null;
         Revision++;
     }
@@ -34,7 +34,7 @@ public sealed partial class BreadboardViewModel
     }
 
     private ComponentDefinition? FindPaletteDefinition(string? id) =>
-        Project.CanEdit && !Project.InGesture ? Project.PaletteLibrary.FirstOrDefault(item => item.Id == id) : null;
+        !Project.InGesture ? Project.PaletteLibrary.FirstOrDefault(item => item.Id == id) : null;
 
     private PalettePlacementPreview? PlanPlacement(ComponentDefinition definition, int? rotation)
     {
@@ -75,7 +75,7 @@ public sealed partial class BreadboardViewModel
             return;
         }
         SelectTool("Select");
-        if (!Project.BeginGesture("Размещение из библиотеки")) return;
+        if (!Project.BeginGesture("Размещение из библиотеки", allowDuringSimulation: true)) return;
         if (Project.Add(definition) is { } added && TryPlace(added, plan.Pose))
         {
             Project.EndGesture();
@@ -88,7 +88,7 @@ public sealed partial class BreadboardViewModel
 
     private void PlaceBreadboard(int rotation)
     {
-        if (!Project.CanEdit || Project.InGesture) return;
+        if (Project.InGesture) return;
         if (Board is not null)
         {
             Project.StatusMessage = "Макетная плата уже есть. Удалите её перед установкой новой.";
@@ -96,7 +96,7 @@ public sealed partial class BreadboardViewModel
         }
         if (PlanBreadboard(Guid.NewGuid(), rotation) is not { } board) return;
         SelectTool("Select");
-        if (!Project.BeginGesture("Установка макетной платы")) return;
+        if (!Project.BeginGesture("Установка макетной платы", allowDuringSimulation: true)) return;
         Project.Model.TryAddBreadboard(board);
         Project.EndGesture();
         Project.Refresh();

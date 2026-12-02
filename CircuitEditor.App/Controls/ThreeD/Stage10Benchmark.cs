@@ -49,7 +49,7 @@ internal sealed class Stage10Benchmark(IComponentLibraryRepository library, IFoo
 
             await StartSimulation();
             var animation = await RenderFor(3);
-            simulation.ResetCommand.Execute(null);
+            simulation.Reset();
 
             await Idle();
             var before = Memory();
@@ -63,7 +63,7 @@ internal sealed class Stage10Benchmark(IComponentLibraryRepository library, IFoo
             for (var i = 0; i < 50; i++)
             {
                 await StartSimulation();
-                simulation.ResetCommand.Execute(null);
+                simulation.Reset();
             }
             await Idle();
             var simulated50 = Memory();

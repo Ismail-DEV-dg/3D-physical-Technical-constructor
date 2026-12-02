@@ -221,7 +221,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand]
     private void PlaceComponent(PaletteItemViewModel? item)
     {
-        if (item is null || !Project.CanEdit) return;
+        if (item is null) return;
         if (SelectedWorkspace.Kind == WorkspaceKind.Schematic)
         {
             if (item.Definition is not { } definition) return;

@@ -105,7 +105,7 @@
                         <MenuItem Header="Калькулятор…" Command="{Binding CalculatorCommand}" ToolTip="{input:ShortcutHint Calculator}" InputGestureText="{input:ShortcutHint Calculator, KeysOnly=True}"/>
                         <MenuItem Header="Рассчитать цепь" Command="{Binding Analysis.CalculateCommand}" ToolTip="{input:ShortcutHint Calculate}" InputGestureText="{input:ShortcutHint Calculate, KeysOnly=True}"/>
                         <MenuItem Header="Проверить соединения" Command="{Binding Analysis.CheckCommand}" ToolTip="{input:ShortcutHint Check}" InputGestureText="{input:ShortcutHint Check, KeysOnly=True}"/>
-                        <MenuItem Header="{Binding Simulation.SketchPlaybackAction}" Command="{Binding Simulation.ToggleSketchCommand}" ToolTip="{input:ShortcutHint RunSketch}" InputGestureText="{input:ShortcutHint RunSketch, KeysOnly=True}"/>
+                        <MenuItem Header="{Binding Simulation.SketchPlaybackAction}" Command="{Binding Simulation.RunOrStopCommand}" ToolTip="{input:ShortcutHint RunSketch}" InputGestureText="{input:ShortcutHint RunSketch, KeysOnly=True}"/>
                     </MenuItem>
                     <MenuItem Header="_Справка">
                         <MenuItem Header="Документация…" Command="{Binding DocumentationCommand}"/>

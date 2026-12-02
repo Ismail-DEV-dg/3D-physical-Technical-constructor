@@ -28,9 +28,9 @@ public sealed partial class BreadboardViewModel
         var point = new LayoutPoint(PhysicalSettings.ToMillimeters((x - OffsetX) / Zoom),
             PhysicalSettings.ToMillimeters((y - OffsetY) / Zoom));
         var component = Project.Components.LastOrDefault(item => Hit(item, point.X, point.Y));
-        if (!Project.CanEdit)
+        if (component is not null && Project.IsComponentLocked(component))
         {
-            if (component is null || Simulation?.HasSession != true) return default;
+            if (Simulation?.HasSession != true) return default;
             Project.Select(component);
             return (null, null, Simulation.RuntimeInputs is not null);
         }
@@ -40,6 +40,7 @@ public sealed partial class BreadboardViewModel
             Project.Select(component);
             return (component.ShowsColor ? Project.LedColorPicker : null, null, true);
         }
+        if (!Project.CanEdit) return default;
         if (Project.Wiring.SelectAt(point)) return (Project.Wiring.ColorPicker, null, true);
         return BoardInteraction.SelectForMenu(point) ? (null, BoardInteraction, false) : default;
     }

@@ -211,7 +211,7 @@
                         <views:SimulationSettingsButton DockPanel.Dock="Right" VerticalAlignment="Top"
                                                         Tag="{Binding}"
                                                         DataContext="{Binding DataContext.Simulation, RelativeSource={RelativeSource AncestorType=Window}}"/>
-                        <WrapPanel VerticalAlignment="Center" IsEnabled="{Binding Project.CanEdit}">
+                        <WrapPanel VerticalAlignment="Center">
                             <StackPanel Orientation="Horizontal">
                                 <Button Style="{StaticResource CanvasAction}" Content="↶ Отменить"
                                         Command="{Binding Project.UndoCommand}" ToolTip="{input:ShortcutHint Undo}"
@@ -221,21 +221,21 @@
                                         AutomationProperties.Name="Повторить"/>
                                 <Border Style="{StaticResource ToolbarSeparator}"/>
                             </StackPanel>
-                            <ToggleButton Style="{StaticResource CanvasToggle}" IsChecked="{Binding Project.Wiring.IsWiring, Mode=TwoWay}"
+                            <ToggleButton Style="{StaticResource CanvasToggle}" IsChecked="{Binding Project.Wiring.IsWiring, Mode=TwoWay}" IsEnabled="{Binding Project.CanEdit}"
                                           ToolTip="{input:ShortcutHint Wire}" AutomationProperties.Name="Провод">
                                 <StackPanel Orientation="Horizontal">
                                     <Path Style="{StaticResource CanvasToggleIcon}" Data="M1,9 A2,2 0 1 0 5,9 A2,2 0 1 0 1,9 M5,9 H8 V3 H11 M11,3 A2,2 0 1 0 15,3 A2,2 0 1 0 11,3"/>
                                     <TextBlock Text="Провод"/>
                                 </StackPanel>
                             </ToggleButton>
-                            <ToggleButton Style="{StaticResource CanvasToggle}" IsChecked="{Binding Project.Wiring.IsStraight, Mode=TwoWay}"
+                            <ToggleButton Style="{StaticResource CanvasToggle}" IsChecked="{Binding Project.Wiring.IsStraight, Mode=TwoWay}" IsEnabled="{Binding Project.CanEdit}"
                                           ToolTip="Соединять узлы прямыми сегментами" AutomationProperties.Name="Прямые сегменты">
                                 <StackPanel Orientation="Horizontal">
                                     <Path Style="{StaticResource CanvasToggleIcon}" Data="M1,9 H7 V3 H13"/>
                                     <TextBlock Text="Прямые сегменты"/>
                                 </StackPanel>
                             </ToggleButton>
-                            <StackPanel Orientation="Horizontal">
+                            <StackPanel Orientation="Horizontal" IsEnabled="{Binding Project.CanEdit}">
                                 <views:ColorPaletteView DataContext="{Binding Project.Wiring.ColorPicker}" Tag="Цвет перемычки" Margin="3,2"/>
                                 <Border Style="{StaticResource ToolbarSeparator}"/>
                             </StackPanel>
@@ -299,7 +299,7 @@
                 <Grid Grid.Row="1" x:Name="CanvasViewport" ClipToBounds="True">
                     <controls:BreadboardSurface Simulation="{Binding Simulation.State}" ShowVoltage="{Binding Simulation.ShowVoltage}"
                         ShowCurrent="{Binding Simulation.ShowCurrent}" Scene="{Binding}" Revision="{Binding Revision}"
-                        AllowDrop="{Binding Project.CanEdit}" input:CanvasInputBehavior.Command="{Binding InputCommand}"
+                        AllowDrop="True" input:CanvasInputBehavior.Command="{Binding InputCommand}"
                         AutomationProperties.Name="Макет электрической цепи">
                         <controls:BreadboardSurface.Style>
                             <Style TargetType="controls:BreadboardSurface">

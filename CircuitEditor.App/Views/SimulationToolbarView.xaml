@@ -5,12 +5,7 @@
  <WrapPanel DockPanel.Dock="Top">
   <Button Style="{DynamicResource RunAction}" Content="Старт схемы" Command="{Binding StartCircuitCommand}" Margin="0,0,5,5"
           ToolTip="Ручной GPIO или встроенный сценарий"/>
-  <Button Content="Пауза" Command="{Binding PauseCommand}" Margin="0,0,5,5">
-   <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
-    <Style.Triggers><DataTrigger Binding="{Binding IsSketchSession}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
-   </Style></Button.Style>
-  </Button>
-  <Button Content="Шаг" Command="{Binding StepCommand}" ToolTip="Один шаг модельного времени · 1 мс" Margin="0,0,5,5"/>
+  <Button Content="Стоп схемы" Command="{Binding StopCircuitCommand}" Style="{DynamicResource StopAction}" Margin="0,0,5,5"/>
   <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,8,5">
    <Slider Minimum="0.1" Maximum="10" Value="{Binding Speed}" Width="55" VerticalAlignment="Center" AutomationProperties.Name="Скорость симуляции"/>
    <TextBlock Text="{Binding Speed, StringFormat={}{0:0.0}×}" Margin="6,0,0,0" VerticalAlignment="Center"/>

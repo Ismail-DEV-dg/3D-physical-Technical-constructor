@@ -25,16 +25,17 @@ internal sealed class MockupSimulationInput(BreadboardViewModel scene)
             return true;
         }
         if (input.Pan) return false;
-        if (input.Action != CanvasAction.Down) return input.Action is not (CanvasAction.Move or CanvasAction.Wheel);
+        if (input.Action != CanvasAction.Down) return false;
         var part = scene.Project.Components.LastOrDefault(item => scene.Hit(item, point.X, point.Y));
+        if (part is null || !scene.Project.IsComponentLocked(part)) return false;
         scene.Project.Select(part, input.Control);
-        if (part?.Model.Definition.Id == "button")
+        if (part.Model.Definition.Id == "button")
         {
             pressed = part.Model.Id;
             simulation.Press(pressed.Value, true);
         }
-        else if (part?.Model.Definition.Id == "switch") simulation.Switch(part.Model.Id);
-        else if (part?.Footprint.RotaryControl is { } control)
+        else if (part.Model.Definition.Id == "switch") simulation.Switch(part.Model.Id);
+        else if (part.Footprint.RotaryControl is { } control)
         {
             var local = BreadboardViewModel.KnobPoint(part, point.X, point.Y);
             if (local.X * local.X + local.Y * local.Y <= control.Radius * control.Radius)

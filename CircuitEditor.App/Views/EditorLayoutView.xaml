@@ -123,7 +123,7 @@
      </Button>
     </Grid>
     <Grid Grid.Row="1">
-     <ListBox x:Name="PaletteList" input:PaletteDragBehavior.Enabled="{Binding Project.CanEdit}" IsEnabled="{Binding Project.CanEdit}"
+     <ListBox x:Name="PaletteList" input:PaletteDragBehavior.Enabled="True"
               ItemsSource="{Binding Source={StaticResource GroupedPalette}}" SelectedItem="{Binding SelectedPaletteItem}"
               AutomationProperties.Name="Палитра компонентов">
       <ListBox.InputBindings>
@@ -182,20 +182,9 @@
       </TextBlock.Style>
      </TextBlock>
     </Grid>
-    <Border Grid.Row="2" Padding="2,7,0,2"><Border.Style><Style TargetType="Border"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Project.CanEdit}" Value="False"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></Border.Style>
-     <Grid>
-      <StackPanel>
-       <StackPanel.Style>
-        <Style TargetType="StackPanel">
-         <Setter Property="Visibility" Value="Collapsed"/>
-         <Style.Triggers><DataTrigger Binding="{Binding Project.CanEdit}" Value="False"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
-        </Style>
-       </StackPanel.Style>
-       <TextBlock Text="Остановите симуляцию, чтобы добавить компоненты." Foreground="{DynamicResource MutedBrush}" FontSize="11" TextWrapping="Wrap" Margin="0,0,0,6"/>
-       <Button Content="Стоп и редактировать" Style="{DynamicResource StopAction}" Command="{Binding Simulation.ResetCommand}"/>
-      </StackPanel>
-     </Grid>
-    </Border>
+    <TextBlock Grid.Row="2" Margin="2,7,0,2" Text="Новые детали вступят в работу после перезапуска."
+               Foreground="{DynamicResource MutedBrush}" FontSize="11" TextWrapping="Wrap"
+               Visibility="{Binding Project.IsSimulationActive, Converter={StaticResource PaneVisibility}}"/>
    </Grid>
   </controls:DockPane>
  </Grid>
