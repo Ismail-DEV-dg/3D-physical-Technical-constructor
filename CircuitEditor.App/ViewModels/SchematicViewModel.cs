@@ -169,6 +169,17 @@ public sealed partial class SchematicViewModel : WorkspaceViewModel, IDisposable
     private bool moveStarted;
     private LayoutPoint movePress;
 
+    internal ComponentViewModel? SelectForProperties(double x, double y)
+    {
+        if (!Project.CanEdit || Project.InGesture || IsWiring) return null;
+        var part = ComponentAt((x - OffsetX) / Zoom, (y - OffsetY) / Zoom);
+        if (part is not null) Project.Select(part);
+        return part;
+    }
+
+    private ComponentViewModel? ComponentAt(double x, double y) => Components.LastOrDefault(item =>
+        DiagramGeometry.Contains(item.SchematicPlacement, x, y, item.Layout.Width, item.Layout.Height));
+
     private void BeginGesture(CanvasInput input)
     {
         moveStarted = false;
@@ -180,8 +191,7 @@ public sealed partial class SchematicViewModel : WorkspaceViewModel, IDisposable
         {
             panning = true; return;
         }
-        var hit = Components.LastOrDefault(item => DiagramGeometry.Contains(item.SchematicPlacement, CursorX, CursorY,
-            item.Layout.Width, item.Layout.Height));
+        var hit = ComponentAt(CursorX, CursorY);
         if (hit is null)
         {
             additiveSelection = input.Control;

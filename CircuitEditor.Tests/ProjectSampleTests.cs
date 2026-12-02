@@ -36,15 +36,20 @@ public sealed class ProjectSampleTests
         var project = ProjectDocumentResolver.Resolve(document, env.Project.Library, env.Project.StandardFootprints,
             new JsonBreadboardRepository().Load().Value!, new ComponentInsertionService(), families.Load().Value);
         var library = new JsonElectricalLibraryRepository();
-        if (file is "uno-lcd-clock.circ" or "uno-pc-clock.circ" or "uno-buzzer-tone.circ" or "uno-pedestrian-crossing.circ" or "esp32-weather-station.circ")
+        if (file is "uno-lcd-clock.circ" or "uno-pc-clock.circ" or "uno-buzzer-tone.circ" or "uno-parking-sensor.circ" or "uno-pedestrian-crossing.circ" or "esp32-weather-station.circ")
             AssertNoErcErrors(project, library, new NetlistBuilder(library));
         var hostClock = new SampleHostClock();
         var factory = new SimulationSessionFactory(new NetlistBuilder(library), new DcSolver(library), new JsonSimulationModelRepository(),
             new ScenarioRunner(new JsonScenarioRepository()), [new LedBehavior(), new I2cLcdBehavior(), new OledBehavior(),
-                new Dht22Behavior(), new ButtonBehavior(), new BuzzerBehavior(), new ChipBehavior(families, new ChipEvaluator())],
+                new Dht22Behavior(), new ButtonBehavior(), new BuzzerBehavior(), new UltrasonicBehavior(), new ChipBehavior(families, new ChipEvaluator())],
             sketches: new SketchRunner(new JsonCodeTemplateRepository(), hostClock));
         var session = factory.CreateForSketch(project, document.Sketch);
         Assert.False(session.State.IsHalted, session.State.Failure);
+        if (file == "uno-parking-sensor.circ")
+        {
+            CheckParkingSensor(session, project);
+            return;
+        }
         if (file == "uno-blink.circ")
         {
             var emptySketch = factory.CreateForSketch(project, document.Sketch with { Text = SketchDocument.StarterText });
@@ -214,6 +219,39 @@ public sealed class ProjectSampleTests
                 Assert.Contains("11110000", patterns);
                 Assert.True(patterns.Distinct().Count() >= 6);
                 break;
+        }
+    }
+
+    private static void CheckParkingSensor(SimulationSession session, CircuitProject project)
+    {
+        var sensor = project.Circuit.Components.Single(part => part.Definition.Id == "hc-sr04");
+        var buzzer = project.Circuit.Components.Single(part => part.Definition.Id == "buzzer");
+        var medium = Observe(55);
+        var near = Observe(15);
+        var far = Observe(120);
+        Assert.Contains(1000, medium);
+        Assert.DoesNotContain(2000, medium);
+        Assert.Contains(2000, near);
+        Assert.DoesNotContain(1000, near);
+        Assert.All(far, frequency => Assert.Equal(0, frequency));
+        Assert.True(near.Count(frequency => frequency > 0) > medium.Count(frequency => frequency > 0));
+        foreach (var distance in new[] { "55", "15", "120" })
+            Assert.Contains(session.State.Serial, line => line.Text == distance);
+
+        List<double> Observe(int distance)
+        {
+            Assert.True(session.SetInput(sensor.Id, ComponentInput.Distance, distance));
+            var start = session.State.Microseconds;
+            var tones = new List<double>();
+            while (session.State.Microseconds < start + 1_500_000)
+            {
+                var frame = session.Step();
+                Assert.False(frame.IsHalted, frame.Failure);
+                Assert.DoesNotContain(frame.Diagnostics, diagnostic => diagnostic.IsError);
+                if (frame.Microseconds >= start + 650_000)
+                    tones.Add(frame.Components[buzzer.Id].ToneFrequencyHz ?? 0);
+            }
+            return tones;
         }
     }
 

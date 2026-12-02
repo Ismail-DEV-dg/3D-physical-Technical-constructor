@@ -143,7 +143,10 @@ public sealed class BreadboardSurface : FrameworkElement
         if (scene.IsNetInspectionActive)
             NetInspectionDrawing.Draw(dc, scene, viewport, wires, TryFindResource("WarningBrush") as Brush ?? Brushes.Gold);
         foreach (var note in scene.Project.Model.MockupNotes)
-            PhysicalDrawing.Text(dc, note.Text, note.X, note.Y, 2.3, PhysicalDrawing.Ink("#EAF3F1"));
+        {
+            var displayed = scene.DisplayNote(note);
+            PhysicalDrawing.Text(dc, displayed.Text, displayed.X, displayed.Y, 2.3, PhysicalDrawing.Ink("#EAF3F1"));
+        }
         if (scene.RulerStart is { } start && scene.RulerEnd is { } end)
         {
             var ink = PhysicalDrawing.Ink("#FFD47A");

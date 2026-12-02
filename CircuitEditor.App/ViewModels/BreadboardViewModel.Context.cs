@@ -1,23 +1,46 @@
 using CircuitEditor.Core.Layout;
 using CircuitEditor.Core.Physical;
+using CircuitEditor.Core.Placement;
 
 namespace CircuitEditor.App.ViewModels;
 
 public sealed partial class BreadboardViewModel
 {
-    internal (ColorPaletteViewModel? Colors, BoardInteractionViewModel? Board) ContextAt(double x, double y)
+    private LayoutRect ComponentBounds(ComponentViewModel item)
     {
-        if (!Project.CanEdit || Project.InGesture || IsPlacementArmed) return default;
+        var pose = PlacementOf(item);
+        var local = ContactGeometry.Bounds(item.Footprint, pose, Board?.Definition.HolePitch ?? PhysicalSettings.FreeGridMm);
+        return new(pose.X + local.X, pose.Y + local.Y, local.Width, local.Height);
+    }
+
+    internal LayoutRect? SelectedComponentScreenBounds()
+    {
+        if (Project.SelectedComponent is not { } item) return null;
+        var bounds = ComponentBounds(item);
+        return new(OffsetX + PhysicalSettings.ToPixels(bounds.X) * Zoom,
+            OffsetY + PhysicalSettings.ToPixels(bounds.Y) * Zoom,
+            PhysicalSettings.ToPixels(bounds.Width) * Zoom, PhysicalSettings.ToPixels(bounds.Height) * Zoom);
+    }
+
+    internal (ColorPaletteViewModel? Colors, BoardInteractionViewModel? Board, bool ShowProperties) ContextAt(double x, double y)
+    {
+        if (Project.InGesture || IsPlacementArmed) return default;
         var point = new LayoutPoint(PhysicalSettings.ToMillimeters((x - OffsetX) / Zoom),
             PhysicalSettings.ToMillimeters((y - OffsetY) / Zoom));
-        BoardInteraction.ClearSelection();
-        if (Project.Components.LastOrDefault(item => Hit(item, point.X, point.Y)) is { } component)
+        var component = Project.Components.LastOrDefault(item => Hit(item, point.X, point.Y));
+        if (!Project.CanEdit)
         {
-            if (!component.ShowsColor) return default;
+            if (component is null || Simulation?.HasSession != true) return default;
             Project.Select(component);
-            return (Project.LedColorPicker, null);
+            return (null, null, Simulation.RuntimeInputs is not null);
         }
-        if (Project.Wiring.SelectAt(point)) return (Project.Wiring.ColorPicker, null);
-        return BoardInteraction.SelectForMenu(point) ? (null, BoardInteraction) : default;
+        BoardInteraction.ClearSelection();
+        if (component is not null)
+        {
+            Project.Select(component);
+            return (component.ShowsColor ? Project.LedColorPicker : null, null, true);
+        }
+        if (Project.Wiring.SelectAt(point)) return (Project.Wiring.ColorPicker, null, true);
+        return BoardInteraction.SelectForMenu(point) ? (null, BoardInteraction, false) : default;
     }
 }

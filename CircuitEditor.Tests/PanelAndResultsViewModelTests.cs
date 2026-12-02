@@ -46,16 +46,15 @@ public sealed class PanelAndResultsViewModelTests
         vm.Invalidate();Assert.Empty(vm.Entries);Assert.True(vm.IsStale);Assert.False(vm.HasEntries);
     }
     [Fact]
-    public void CalculationAndManualCheckRestoreToolsWithoutOpeningInspector()
+    public void CalculationAndManualCheckRestoreTools()
     {
         using var e=new ElectricalTestCircuit();var repo=new JsonElectricalLibraryRepository();var timer=new TestDebounceService();
         using var analysis=new ProjectAnalysisViewModel(e.Project,new ErcService(repo,[]),timer,e.Environment.Navigation,new DcSolver(repo));
         using var main=new MainViewModel(e.Environment.Navigation,new ThemeService(new TestThemeResources()),new TestWindowService(),analysis:analysis);
-        main.Panels.Inspector.HideCommand.Execute(null);
-        e.Add("resistor");timer.Flush();Assert.False(main.Panels.Inspector.IsVisible);
-        analysis.CalculateCommand.Execute(null);Assert.False(main.Panels.Inspector.IsVisible);Assert.True(main.Panels.Analysis.IsVisible);Assert.Equal(1,main.Panels.ToolTabIndex);
-        main.Panels.Inspector.HideCommand.Execute(null);
-        analysis.CheckCommand.Execute(null);Assert.False(main.Panels.Inspector.IsVisible);Assert.True(main.Panels.Analysis.IsExpanded);Assert.Equal(0,main.Panels.ToolTabIndex);
+        e.Add("resistor");timer.Flush();
+        analysis.CalculateCommand.Execute(null);Assert.True(main.Panels.Analysis.IsVisible);Assert.Equal(1,main.Panels.ToolTabIndex);
+        main.Panels.Analysis.HideCommand.Execute(null);
+        analysis.CheckCommand.Execute(null);Assert.True(main.Panels.Analysis.IsExpanded);Assert.Equal(0,main.Panels.ToolTabIndex);
     }
     [Fact]
     public void PinHideRestoreAndResetPreserveIndependentPanelSizes()
@@ -68,9 +67,9 @@ public sealed class PanelAndResultsViewModelTests
         pane.ShowCommand.Execute(null);pane.TogglePinCommand.Execute(null);pane.CollapseIfUnpinned();Assert.True(pane.IsExpanded);
         pane.HideCommand.Execute(null);Assert.False(pane.IsVisible);
         pane.ShowCommand.Execute(null);Assert.True(pane.IsExpanded);Assert.Equal(320,pane.Size);
-        layout.Inspector.Size=410;layout.Analysis.Size=230;layout.Analysis.HideCommand.Execute(null);
+        layout.Analysis.Size=230;layout.Analysis.HideCommand.Execute(null);
         layout.ResetCommand.Execute(null);
-        Assert.Equal(280,pane.Size);Assert.Equal(280,layout.Inspector.Size);Assert.Equal(280,layout.Analysis.Size);
+        Assert.Equal(280,pane.Size);Assert.Equal(280,layout.Analysis.Size);
         Assert.False(layout.Analysis.IsVisible);Assert.True(layout.Analysis.IsPinned);
     }
 }

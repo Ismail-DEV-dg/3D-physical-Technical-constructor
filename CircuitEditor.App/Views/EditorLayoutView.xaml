@@ -57,10 +57,7 @@
      </RowDefinition.Style>
     </RowDefinition>
    </Grid.RowDefinitions>
-   <DockPanel>
-    <views:ContextPropertiesView DockPanel.Dock="Bottom"/>
-    <ContentControl Content="{Binding SelectedWorkspace}" Focusable="False"/>
-   </DockPanel>
+   <ContentControl Content="{Binding SelectedWorkspace}" Focusable="False"/>
    <GridSplitter Grid.Row="1" VerticalAlignment="Stretch" HorizontalAlignment="Stretch"
                  ResizeDirection="Rows" ResizeBehavior="PreviousAndNext" ToolTip="Изменить высоту диагностики">
     <GridSplitter.Style>

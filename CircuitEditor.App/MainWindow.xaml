@@ -80,7 +80,6 @@
                         <Separator/>
                         <MenuItem Header="Панели">
                             <MenuItem Header="Компоненты" Command="{Binding Panels.Components.ShowCommand}"/>
-                            <MenuItem Header="Свойства" Command="{Binding Panels.Inspector.ShowCommand}"/>
                             <MenuItem Header="Нижняя панель" Command="{Binding Panels.Analysis.ShowCommand}"/>
                             <Separator/><MenuItem Header="Восстановить расположение панелей" Command="{Binding Panels.ResetCommand}"/>
                         </MenuItem>
@@ -134,20 +133,24 @@
                     <TabControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding Title}"/></DataTemplate></TabControl.ItemTemplate>
                 </TabControl>
                 <StackPanel x:Name="SimulationTransport" Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <Button Style="{DynamicResource RunAction}" Command="{Binding Simulation.ToggleSketchCommand}" Margin="0,0,5,0" ToolTip="{Binding Simulation.SketchPlaybackAction}">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock>
-                                <TextBlock.Style><Style TargetType="TextBlock">
-                                    <Setter Property="Text" Value="▶ Запустить"/>
-                                    <Setter Property="Foreground" Value="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"/>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding Simulation.IsSketchRunning}" Value="True"><Setter Property="Text" Value="Ⅱ Пауза"/></DataTrigger>
-                                    </Style.Triggers>
-                                </Style></TextBlock.Style>
-                            </TextBlock>
-                        </StackPanel>
+                    <Button Command="{Binding Simulation.RunOrStopCommand}" MinWidth="96"
+                            AutomationProperties.Name="{Binding ToolTip, RelativeSource={RelativeSource Self}}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource RunAction}">
+                                <Setter Property="Content" Value="▶ Запустить"/>
+                                <Setter Property="ToolTip" Value="Запустить код"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Simulation.CanStopFromHeader}" Value="True">
+                                        <Setter Property="Content" Value="■ Стоп"/>
+                                        <Setter Property="ToolTip" Value="Остановить сеанс"/>
+                                        <Setter Property="Background" Value="{DynamicResource DangerSurfaceBrush}"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource DangerInkBrush}"/>
+                                        <Setter Property="BorderBrush" Value="{DynamicResource DangerBrush}"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Button.Style>
                     </Button>
-                    <Button Style="{DynamicResource StopAction}" Content="■ Стоп" Command="{Binding Simulation.ResetCommand}"/>
                 </StackPanel>
             </Grid>
             </Border>

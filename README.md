@@ -122,7 +122,7 @@ C# 12, .NET 8, WPF, CommunityToolkit.Mvvm, Microsoft.Extensions.DependencyInject
 | [CircuitEditor.Infrastructure](CircuitEditor.Infrastructure/CircuitEditor.Infrastructure.csproj) | Каталоги, репозитории и миграции |
 | [CircuitEditor.Simulation](CircuitEditor.Simulation/CircuitEditor.Simulation.csproj) | События, GPIO, сценарии, поведения и приборы |
 | [CircuitEditor.Tests](CircuitEditor.Tests/CircuitEditor.Tests.csproj) | Автоматические проверки |
-| [Samples](Samples/index.json) | 14 учебных проектов, включая часы с местным временем ПК, зуммер с двумя нотами, светофор и метеостанцию |
+| [Samples](Samples/index.json) | 15 учебных проектов, включая парктроник HC-SR04, часы с местным временем ПК, светофор и метеостанцию |
 | [tools/UmlGenerator](tools/UmlGenerator/UmlGenerator.csproj) | Отдельный генератор Mermaid по исходникам |
 
 ## Тесты

@@ -24,12 +24,16 @@ public sealed partial class BreadboardViewModel : WorkspaceViewModel, IDisposabl
     private bool componentDragStarted;
     private LayoutPoint componentPress;
     private Guid? selectionId;
-    public BreadboardViewModel(ProjectViewModel project, IComponentInsertionService insertion, SimulationViewModel? simulation = null)
+    public BreadboardViewModel(ProjectViewModel project, IComponentInsertionService insertion,
+        SimulationViewModel? simulation = null, CircuitEditor.Core.Repositories.IQuickAccessRepository? quickAccess = null)
         : base(WorkspaceKind.Mockup, "Макет", "01", "Физический макет", "Breadboard и компоненты")
     {
         Simulation = simulation; simulationInput = new(this);
         BoardInteraction=new BoardInteractionViewModel(this);
         Project = project; this.insertion = insertion;
+        this.quickAccess = quickAccess;
+        quickIds = (quickAccess?.Load() ?? ["splitter", "resistor", "arduino-uno"])
+            .Where(id => !string.IsNullOrWhiteSpace(id)).Distinct().ToList();
         Project.PropertyChanged += OnProjectChanged;
         Project.ProjectReplaced += OnProjectReplaced;
     }
@@ -123,7 +127,7 @@ public sealed partial class BreadboardViewModel : WorkspaceViewModel, IDisposabl
         CursorY = PhysicalSettings.ToMillimeters((input.Y - OffsetY) / Zoom);
         if (input.Action == CanvasAction.DropPreview) { PreviewPalette(input); return; }
         if (input.Action == CanvasAction.Drop) { DropFromPalette(input); return; }
-        if (RouteNetInspection(input) || RouteRuler(input) || RouteNote(input)) return;
+        if ((heldNote is not null && RouteNote(input)) || RouteNetInspection(input) || RouteRuler(input) || RouteNote(input)) return;
         if(Project.CanEdit && BoardInteraction.Handle(input,new(CursorX,CursorY))){Revision++;return;}
         var componentDrag=input.Action==CanvasAction.Down && !Project.Wiring.IsWiring && !Project.Wiring.HasSelection && Project.Components.Any(c=>Hit(c,CursorX,CursorY));
         if (dragging is null && rotatingKnob is null && !panning && !componentDrag && Project.Wiring.Handle(input, new(CursorX, CursorY))) { Revision++; return; }
@@ -200,11 +204,10 @@ public sealed partial class BreadboardViewModel : WorkspaceViewModel, IDisposabl
 
     public bool Hit(ComponentViewModel item, double x, double y)
     {
-        var pose = PlacementOf(item);
-        var bounds = ContactGeometry.Bounds(item.Footprint, pose, Board?.Definition.HolePitch ?? PhysicalSettings.FreeGridMm);
+        var bounds = ComponentBounds(item);
         const double pickPaddingMm = 1.2;
-        return x >= pose.X + bounds.X - pickPaddingMm && x <= pose.X + bounds.Right + pickPaddingMm
-            && y >= pose.Y + bounds.Y - pickPaddingMm && y <= pose.Y + bounds.Bottom + pickPaddingMm;
+        return x >= bounds.X - pickPaddingMm && x <= bounds.Right + pickPaddingMm
+            && y >= bounds.Y - pickPaddingMm && y <= bounds.Bottom + pickPaddingMm;
     }
 
     private bool OnBoard(ComponentViewModel item, ComponentPlacement pose)
@@ -320,6 +323,7 @@ public sealed partial class BreadboardViewModel : WorkspaceViewModel, IDisposabl
     private void OnProjectChanged(object? sender, PropertyChangedEventArgs args)
     {
         if (args.PropertyName == nameof(Project.SelectedCount)) OnPropertyChanged(nameof(CanFocusSelection));
+        if (args.PropertyName == nameof(Project.PaletteLibrary)) OnPropertyChanged(nameof(QuickAccessItems));
         if (args.PropertyName == nameof(Project.Revision)) { Revision++; OnPropertyChanged(nameof(SelectedSpan)); }
         if (args.PropertyName == nameof(Project.CanEdit) && !Project.CanEdit) { CancelNote(); ClearPalettePreview(); }
         if (args.PropertyName == nameof(Project.CanEdit)) OnPropertyChanged(nameof(CanAdjustSpan));

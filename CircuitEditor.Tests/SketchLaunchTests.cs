@@ -13,6 +13,30 @@ namespace CircuitEditor.Tests;
 public sealed class SketchLaunchTests
 {
     [Fact]
+    public void HeaderButtonStopsTheSessionAndStartsAnewOnTheNextClick()
+    {
+        using var design = new ElectricalTestCircuit();
+        design.Add("arduino-uno");
+        design.Project.UpdateSketch(new(SketchExecutionTests.Blink));
+        var scenarios = new JsonScenarioRepository();
+        using var playback = CreatePlayback(scenarios);
+        using var sim = new SimulationViewModel(design.Project, playback, new TestSimulationPulse(), scenarios);
+        var starts = 0;
+        sim.SketchStarted += (_, _) => starts++;
+
+        Assert.False(sim.CanStopFromHeader);
+        sim.RunOrStopCommand.Execute(null);
+        Assert.True(sim.IsSketchRunning);
+        Assert.True(sim.CanStopFromHeader);
+        sim.RunOrStopCommand.Execute(null);
+        Assert.False(sim.HasSession);
+        Assert.False(sim.CanStopFromHeader);
+        sim.RunOrStopCommand.Execute(null);
+        Assert.True(sim.IsSketchRunning);
+        Assert.Equal(2, starts);
+    }
+
+    [Fact]
     public void GlobalShortcutKeepsWorkspaceAndCircuitStartUsesSeparateSession()
     {
         using var design = new ElectricalTestCircuit();

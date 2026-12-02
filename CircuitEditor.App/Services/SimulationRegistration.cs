@@ -55,6 +55,7 @@ internal static class SimulationRegistration
         services.AddSingleton<ISimulationSessionFactory, SimulationSessionFactory>();
         services.AddSingleton<ISimulationPlayback, SimulationPlayback>();
         services.AddSingleton<ISimulationUiPulse, SimulationUiPulse>();
+        services.AddSingleton<IBuzzerAudio, BuzzerAudio>();
         services.AddSingleton<SimulationViewModel>();
     }
 }

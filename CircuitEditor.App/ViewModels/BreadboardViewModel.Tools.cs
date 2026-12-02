@@ -39,7 +39,8 @@ public sealed partial class BreadboardViewModel
     [RelayCommand]
     private void ArmQuickPlacement(string? definitionId)
     {
-        if (FindPaletteDefinition(definitionId) is { } definition) ArmPlacement(definition.Id);
+        if (definitionId == PaletteItemViewModel.BreadboardId) ArmPlacement(definitionId);
+        else if (FindPaletteDefinition(definitionId) is { } definition) ArmPlacement(definition.Id);
     }
 
     [RelayCommand]

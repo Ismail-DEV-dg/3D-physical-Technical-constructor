@@ -85,23 +85,22 @@ internal static class PanelPresentationChecks
         splitters.Single(splitter => splitter.ResizeDirection == GridResizeDirection.Rows).RaiseEvent(new KeyEventArgs(Keyboard.PrimaryDevice,PresentationSource.FromVisual(window),0,Key.Up){RoutedEvent=Keyboard.KeyDownEvent});
         window.UpdateLayout();Assert.True(row.ActualHeight>280);
         Assert.Equal(row.ActualHeight,vm.Panels.Analysis.Size,2);
-        vm.Panels.Inspector.Reset();vm.Panels.Analysis.Reset();window.UpdateLayout();
+        vm.Panels.Analysis.Reset();window.UpdateLayout();
         vm.Panels.Components.TogglePinCommand.Execute(null);window.UpdateLayout();
         Assert.Equal(28,column.ActualWidth,2);
         var pane=(DockPane)layout.FindName("PalettePane");
         Assert.Equal(Visibility.Visible,((Button)pane.Template.FindName("Rail",pane)).Visibility);
         vm.Panels.Components.ShowCommand.Execute(null);window.UpdateLayout();Assert.Equal(resized,column.ActualWidth,2);
-        vm.Panels.Inspector.HideCommand.Execute(null);window.UpdateLayout();
         analysis.CalculateCommand.Execute(null);window.UpdateLayout();Assert.Equal(1,vm.Panels.ToolTabIndex);
         Assert.Single(Descendants<CalculationResultsView>(layout));
-        Assert.Single(Descendants<ContextPropertiesView>(layout));
+        Assert.Empty(Descendants<PropertiesView>(layout));
         var results=Descendants<CalculationResultsView>(layout).Single();
         Assert.Equal(analysis.Results.Entries.Count,Descendants<ListBox>(results).Single().Items.Count);
         vm.Panels.Analysis.TogglePinCommand.Execute(null);window.UpdateLayout();Assert.Equal(0,row.ActualHeight,2);
         vm.Panels.Analysis.HideCommand.Execute(null);window.UpdateLayout();Assert.Equal(0,row.ActualHeight,2);
         vm.Panels.ResetCommand.Execute(null);window.UpdateLayout();Assert.Equal(0,row.ActualHeight,2);Assert.Equal(280,column.ActualWidth,2);
         vm.Panels.Analysis.ShowCommand.Execute(null);
-        vm.Panels.Components.Size=450;vm.Panels.Inspector.Size=500;vm.Panels.Analysis.Size=400;
+        vm.Panels.Components.Size=450;vm.Panels.Analysis.Size=400;
         window.Width=1120;window.Height=680;window.UpdateLayout();
         var grid=(Grid)layout.FindName("EditorGrid");var center=(Grid)layout.FindName("CenterGrid");
         Assert.True(column.ActualWidth+320+6<=grid.ActualWidth+1);
@@ -126,8 +125,6 @@ internal static class PanelPresentationChecks
             Assert.Equal(3, vm.Project.ComponentCount);
             vm.Panels.Components.Reset();
             vm.Panels.Analysis.HideCommand.Execute(null);
-            vm.Panels.Inspector.ShowCommand.Execute(null);
-            vm.Panels.Inspector.IsOpen = false;
             vm.Project.Select(vm.Project.Components.Single(part => part.Model.Definition.Id == "resistor"));
             vm.Mockup.ShowWireLabels = true;
             vm.Mockup.ShowNetColors = true;
@@ -152,7 +149,6 @@ internal static class PanelPresentationChecks
                 });
                 try
                 {
-                    vm.Panels.Inspector.IsOpen = true;
                     window.UpdateLayout();
                     Capture(window, light);
                 }
@@ -299,6 +295,7 @@ internal static class PanelPresentationChecks
             window.UpdateLayout();
             var tabs = (FrameworkElement)window.FindName("WorkspaceChooser");
             var transport = (FrameworkElement)window.FindName("SimulationTransport");
+            Assert.Equal("▶ Запустить", Descendants<Button>(transport).Single().Content);
             var status = (FrameworkElement)window.FindName("StatusArea");
             Assert.True(tabs.TranslatePoint(new Point(tabs.ActualWidth, 0), window).X <=
                         transport.TranslatePoint(new Point(), window).X);

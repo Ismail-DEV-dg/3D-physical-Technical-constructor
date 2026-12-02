@@ -55,8 +55,8 @@ internal static class ResistorPresentationChecks
             Arrange(view);
             Assert.Same(led, project.SelectedComponent);
             Assert.False(nominal.IsVisible);
-            Assert.Contains(Descendants(view).OfType<Button>(), button =>
-                button.IsVisible && Equals(button.Content, "Цвет светодиода…"));
+            Assert.Contains(Descendants(view).OfType<TextBlock>(), text =>
+                text.IsVisible && text.Text == led.Name);
             Assert.DoesNotContain(Descendants(view).OfType<TextBox>(), box =>
                 box.IsVisible && AutomationProperties.GetName(box) == "Цвет");
         }

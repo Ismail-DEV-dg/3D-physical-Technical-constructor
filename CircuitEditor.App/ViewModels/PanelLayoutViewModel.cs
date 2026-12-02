@@ -7,12 +7,10 @@ public sealed partial class PanelLayoutViewModel : ObservableObject
 {
     [ObservableProperty] private int toolTabIndex;
     public DockPaneViewModel Components { get; } = new("Библиотека", 280);
-    public DockPaneViewModel Inspector { get; } = new("Свойства", 280);
     public DockPaneViewModel Analysis { get; } = new("Проблемы и расчёты", 280);
     public PanelLayoutViewModel()
     {
         Analysis.IsVisible = false;
-        Inspector.IsOpen = false;
     }
 
     [RelayCommand]
@@ -30,7 +28,6 @@ public sealed partial class PanelLayoutViewModel : ObservableObject
     private void Reset()
     {
         Components.Reset();
-        Inspector.Reset();
         Analysis.Reset();
         Analysis.IsVisible = false;
     }

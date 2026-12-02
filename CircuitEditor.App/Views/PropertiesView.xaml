@@ -5,23 +5,26 @@
  xmlns:input="clr-namespace:CircuitEditor.App.Interaction"
  input:PropertyGestureBehavior.Project="{Binding}"
  xmlns:models="clr-namespace:CircuitEditor.Core.Models;assembly=CircuitEditor.Core">
+    <Border Width="300" MaxHeight="370" Style="{StaticResource Panel}">
     <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-        <StackPanel Margin="14">
-
-            <TextBlock Text="{Binding SelectedCount, StringFormat=Выбрано: {0}}" Foreground="{DynamicResource MutedBrush}" FontSize="12" Margin="0,0,0,12"/>
-            <TextBlock Text="Выберите деталь или перемычку на холсте."
-                       TextWrapping="Wrap" Foreground="{DynamicResource MutedBrush}" FontSize="12" LineHeight="19">
-                <TextBlock.Style><Style TargetType="TextBlock">
-                    <Setter Property="Visibility" Value="Collapsed"/>
-                    <Style.Triggers><DataTrigger Binding="{Binding SelectedComponent}" Value="{x:Null}"><Setter Property="Visibility" Value="Visible"/></DataTrigger><DataTrigger Binding="{Binding Wiring.HasSelection}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
-                </Style></TextBlock.Style>
-            </TextBlock>
-            <StackPanel Margin="0,0,0,14">
+        <StackPanel Margin="14,10">
+            <StackPanel>
+                <StackPanel.Style><Style TargetType="StackPanel">
+                    <Style.Triggers><DataTrigger Binding="{Binding CanEdit}" Value="True"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                </Style></StackPanel.Style>
+                <TextBlock Text="{Binding SelectedComponent.Name}" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                <views:ComponentInputsView DataContext="{Binding Tag.RuntimeInputs, RelativeSource={RelativeSource AncestorType=views:PropertiesView}}"/>
+            </StackPanel>
+            <StackPanel>
+                <StackPanel.Style><Style TargetType="StackPanel">
+                    <Style.Triggers><DataTrigger Binding="{Binding CanEdit}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger></Style.Triggers>
+                </Style></StackPanel.Style>
+            <StackPanel>
                 <StackPanel.Style><Style TargetType="StackPanel"><Style.Triggers>
                     <DataTrigger Binding="{Binding Wiring.Selected}" Value="{x:Null}"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
                 </Style.Triggers></Style></StackPanel.Style>
                 <TextBlock Text="ПЕРЕМЫЧКА" Foreground="{DynamicResource AccentBrush}" Margin="0,10"/>
-                <Button Content="Цвет изоляции…" Command="{Binding Wiring.ColorPicker.OpenCommand}" HorizontalAlignment="Left"/>
+                <CheckBox Content="Прямые сегменты" IsChecked="{Binding Wiring.IsStraight, Mode=TwoWay}"/>
                 <TextBlock Text="Потяните конец или узел. Чтобы добавить изгиб, потяните выбранную линию. Del — удалить." TextWrapping="Wrap" FontSize="10" Margin="0,10"/>
             </StackPanel>
             <StackPanel>
@@ -90,13 +93,6 @@
                 <StackPanel>
                     <StackPanel.Style><Style TargetType="StackPanel">
                         <Setter Property="Visibility" Value="Collapsed"/>
-                        <Style.Triggers><DataTrigger Binding="{Binding SelectedComponent.ShowsColor}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
-                    </Style></StackPanel.Style>
-                    <Button Content="Цвет светодиода…" Command="{Binding LedColorPicker.OpenCommand}" HorizontalAlignment="Left" Margin="0,6,0,0"/>
-                </StackPanel>
-                <StackPanel>
-                    <StackPanel.Style><Style TargetType="StackPanel">
-                        <Setter Property="Visibility" Value="Collapsed"/>
                         <Style.Triggers><DataTrigger Binding="{Binding SelectedComponent.SupportsI2c}" Value="True"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers>
                     </Style></StackPanel.Style>
                     <TextBlock Text="I2C-АДРЕС · HEX" Style="{StaticResource MutedText}" Margin="0,14,0,7"/>
@@ -112,6 +108,8 @@
                 <TextBlock Text="ВЫВОДЫ" Style="{StaticResource MutedText}"/>
                 <TextBlock Text="{Binding SelectedComponent.PinSummary}" FontSize="9" TextWrapping="Wrap" LineHeight="17" Margin="0,8,0,0"/>
             </StackPanel>
+            </StackPanel>
         </StackPanel>
     </ScrollViewer>
+    </Border>
 </UserControl>

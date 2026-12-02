@@ -36,8 +36,8 @@ internal static class DiagnosticsPresentationChecks
             window.Show();window.UpdateLayout();window.Dispatcher.Invoke(()=>{},DispatcherPriority.Loaded);
             main.ShowProblemsCommand.Execute(null);window.UpdateLayout();Assert.Equal(0,main.Panels.ToolTabIndex);
             Assert.Contains(main.Diagnostics.Items,d=>d.Code=="LED_SHORT");
-            var layout=(EditorLayoutView)window.FindName("EditorLayout");var inspector=Find<ContextPropertiesView>(layout).Single();
-            Assert.Equal(Visibility.Collapsed,inspector.Visibility);Assert.Empty(Find<TabControl>(inspector));
+            var layout=(EditorLayoutView)window.FindName("EditorLayout");
+            Assert.Empty(Find<PropertiesView>(layout));
             var tools=(DockPane)layout.FindName("AnalysisPane");var tabs=Find<TabControl>(tools).Single();
             Assert.Equal(new[]{"Проблемы","Расчёт DC","Вывод","Симуляция"},tabs.Items.Cast<TabItem>().Select(t=>t.Header.ToString()));
             var list=Find<DiagnosticsView>(tools).Single();var message=Find<TextBox>(list).First(t=>t.DataContext is DiagnosticItemViewModel {Code:"LED_SHORT"});

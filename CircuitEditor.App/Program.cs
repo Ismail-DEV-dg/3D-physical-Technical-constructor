@@ -91,6 +91,7 @@ public static class Program
         registrations.AddSingleton<CircuitEditor.Core.Electronics.IDcSolver, CircuitEditor.Core.Electronics.DcSolver>();
         registrations.AddSingleton<IShortcutGuideService, ShortcutGuideService>();
         registrations.AddSingleton<IShortcutSettingsRepository, JsonShortcutSettingsRepository>();
+        registrations.AddSingleton<IQuickAccessRepository, JsonQuickAccessRepository>();
         registrations.AddSingleton<IShortcutSettings, ShortcutSettings>();
         registrations.AddSingleton<ICalculatorService, CalculatorService>();
         registrations.AddSingleton<CalculatorViewModel>();

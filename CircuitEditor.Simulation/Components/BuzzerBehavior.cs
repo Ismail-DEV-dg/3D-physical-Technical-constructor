@@ -18,6 +18,6 @@ public sealed class BuzzerBehavior : IComponentBehavior
 
         var minimum = context.Parameter(c, "minimumVolts");
         var active = context.PhaseCurrents(c).Any(branch => branch.Voltage >= minimum);
-        return new(Active: active, Text: active ? $"{frequency:0} Гц" : null);
+        return new(Active: active, Text: active ? $"{frequency:0} Гц" : null, ToneFrequencyHz: active ? frequency : null);
     }
 }

@@ -13,6 +13,35 @@ namespace CircuitEditor.Tests;
 public sealed class ProjectFileTests
 {
     [Fact]
+    public void CanvasNoteFollowsThePointerAndMovesAsOneUndoableEdit()
+    {
+        using var environment = new Stage4TestEnvironment();
+        var scene = environment.Mockup;
+        var scale = PhysicalSettings.ToPixels(1);
+        var x = scene.OffsetX + 10 * scale;
+        var y = scene.OffsetY + 15 * scale;
+        var inputs = scene.InputCommand;
+        scene.BeginNoteCommand.Execute(null);
+        inputs.Execute(new(CanvasAction.Down, x, y));
+        scene.NoteText = "Контроллер";
+        scene.SaveNoteCommand.Execute(null);
+        var note = Assert.Single(environment.Project.Model.MockupNotes);
+        inputs.Execute(new(CanvasAction.Down, x, y));
+        inputs.Execute(new(CanvasAction.Move, x + 2, y));
+        Assert.Same(note, scene.DisplayNote(note));
+        inputs.Execute(new(CanvasAction.Move, x + 5 * scale, y + 6 * scale));
+        Assert.Equal(15, scene.DisplayNote(note).X, 6);
+        Assert.Same(note, Assert.Single(environment.Project.Model.MockupNotes));
+        inputs.Execute(new(CanvasAction.Up, x + 5 * scale, y + 6 * scale));
+        var moved = Assert.Single(environment.Project.Model.MockupNotes);
+        Assert.Equal(21, moved.Y, 6);
+        Assert.Equal(note.Text, moved.Text);
+        Assert.False(scene.IsEditingNote);
+        environment.Project.UndoCommand.Execute(null);
+        Assert.Equal(note, Assert.Single(environment.Project.Model.MockupNotes));
+    }
+
+    [Fact]
     public void RoundTripUsesLibraryReferencesAndPreservesAllInstanceData()
     {
         using var e=new Stage4TestEnvironment();

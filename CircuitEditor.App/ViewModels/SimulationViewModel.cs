@@ -14,12 +14,15 @@ public sealed partial class SimulationViewModel : ObservableObject, IDisposable
     private readonly ProjectViewModel project;
     private readonly ISimulationPlayback playback;
     private readonly ISimulationUiPulse pulse;
+    private readonly IBuzzerAudio? buzzerAudio;
 
-    public SimulationViewModel(ProjectViewModel project, ISimulationPlayback playback, ISimulationUiPulse pulse, IScenarioRepository scenarios)
+    public SimulationViewModel(ProjectViewModel project, ISimulationPlayback playback, ISimulationUiPulse pulse,
+        IScenarioRepository scenarios, IBuzzerAudio? buzzerAudio = null)
     {
         this.project = project;
         this.playback = playback;
         this.pulse = pulse;
+        this.buzzerAudio = buzzerAudio;
         Scenario = new(project, scenarios);
         Controller = new(project, playback);
         Instruments = new(project, playback);
@@ -39,6 +42,7 @@ public sealed partial class SimulationViewModel : ObservableObject, IDisposable
     public bool CanStart => !IsRunning && !State.IsHalted && !project.InGesture;
     public bool CanStep => CanStart;
     public bool CanToggleSketch => !project.InGesture;
+    public bool CanStopFromHeader => HasSession && !State.IsHalted;
     private bool HasLiveSketch => IsSketchSession && HasSession && !State.IsHalted;
     public bool IsSketchRunning => HasLiveSketch && IsRunning;
     public string SketchPlaybackAction => IsSketchRunning ? "Пауза кода" :
@@ -63,6 +67,13 @@ public sealed partial class SimulationViewModel : ObservableObject, IDisposable
         if (HasSession) playback.Resume();
         else Begin(true);
         NotifyPlayback();
+    }
+
+    [RelayCommand(CanExecute = nameof(CanToggleSketch))]
+    private void RunOrStop()
+    {
+        if (CanStopFromHeader) Reset();
+        else ToggleSketch();
     }
 
     [RelayCommand(CanExecute = nameof(CanToggleSketch))]
@@ -135,9 +146,12 @@ public sealed partial class SimulationViewModel : ObservableObject, IDisposable
 
     private void NotifyPlayback()
     {
+        if (!IsRunning) buzzerAudio?.SetFrequency(0);
         OnPropertyChanged(nameof(HasSession));
         OnPropertyChanged(nameof(CanConfigure));
         OnPropertyChanged(nameof(IsRunning));
+        OnPropertyChanged(nameof(CanStopFromHeader));
+        RunOrStopCommand.NotifyCanExecuteChanged();
         StartCommand.NotifyCanExecuteChanged();
         OnPropertyChanged(nameof(IsSketchRunning));
         OnPropertyChanged(nameof(SketchPlaybackAction));
@@ -174,10 +188,26 @@ public sealed partial class SimulationViewModel : ObservableObject, IDisposable
     private void SetFrame(SimulationState value)
     {
         State = value;
+        UpdateBuzzerAudio(value);
         project.Model.SetSimulation(value);
         Controller.Update(HasSession ? value : null);
         Instruments.Observe(value);
         FrameChanged?.Invoke(this, value);
+    }
+
+    private void UpdateBuzzerAudio(SimulationState value)
+    {
+        if (buzzerAudio is null) return;
+        if (IsRunning && !value.IsHalted)
+        {
+            foreach (var signal in value.Components.Values)
+                if (signal.ToneFrequencyHz is { } frequency)
+                {
+                    buzzerAudio.SetFrequency((int)Math.Round(frequency));
+                    return;
+                }
+        }
+        buzzerAudio.SetFrequency(0);
     }
 
     public void Press(Guid component, bool pressed) => playback.Send(s => s.SetInput(component,
@@ -239,6 +269,7 @@ public sealed partial class SimulationViewModel : ObservableObject, IDisposable
         Scenario.Dispose();
         Instruments.Dispose();
         playback.Stop();
+        buzzerAudio?.SetFrequency(0);
         pulse.Stop();
         pulse.Tick -= OnFrame;
         project.ProjectReplaced -= OnProjectReplaced;

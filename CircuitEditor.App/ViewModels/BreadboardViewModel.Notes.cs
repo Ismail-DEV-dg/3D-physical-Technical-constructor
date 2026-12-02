@@ -1,4 +1,5 @@
 using CircuitEditor.App.Interaction;
+using CircuitEditor.Core.Layout;
 using CircuitEditor.Core.Models;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
@@ -12,6 +13,10 @@ public sealed partial class BreadboardViewModel
     private const double WrappedNoteEditorHeight = 76;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(IsNoteModeHighlighted))] private bool isNoteToolActive;
     private MockupNote? editedNote;
+    private MockupNote? heldNote;
+    private MockupNote? notePreview;
+    private LayoutPoint notePress;
+    private LayoutPoint noteGrab;
     private double noteX, noteY;
     [ObservableProperty] private string noteText = "";
     [ObservableProperty, NotifyPropertyChangedFor(nameof(IsNoteModeHighlighted))] private bool isEditingNote;
@@ -37,6 +42,28 @@ public sealed partial class BreadboardViewModel
             CancelNote();
             return false;
         }
+        if (heldNote is { } held)
+        {
+            if (input.Action == CanvasAction.Move)
+            {
+                if (notePreview is not null || input.ExceedsDragThreshold(notePress))
+                    PreviewNote(held);
+                return true;
+            }
+            if (input.Action == CanvasAction.Up)
+            {
+                var preview = notePreview;
+                heldNote = null;
+                notePreview = null;
+                if (preview is null) OpenNoteEditor(input, held);
+                else
+                {
+                    ReplaceNote(held, NoteAtPointer(held), "Перемещение подписи");
+                    Revision++;
+                }
+                return true;
+            }
+        }
         if (!Project.CanEdit || (input.Pan && !input.RightClick) || input.Action != CanvasAction.Down || Project.Wiring.IsWiring) return false;
 
         var hit = Project.Model.MockupNotes.LastOrDefault(note =>
@@ -45,6 +72,18 @@ public sealed partial class BreadboardViewModel
         if (input.RightClick && hit is null || !IsNoteToolActive && hit is null) return false;
         if (Project.InGesture) return true;
 
+        if (hit is not null && !IsNoteToolActive && !input.RightClick && !input.DoubleClick)
+        {
+            heldNote = hit;
+            notePress = input.GesturePoint;
+            noteGrab = new(CursorX - hit.X, CursorY - hit.Y);
+        }
+        else OpenNoteEditor(input, hit);
+        return true;
+    }
+
+    private void OpenNoteEditor(CanvasInput input, MockupNote? hit)
+    {
         editedNote = hit;
         CanDeleteNote = hit is not null;
         noteX = hit?.X ?? CursorX;
@@ -55,8 +94,18 @@ public sealed partial class BreadboardViewModel
         NoteText = hit?.Text ?? "";
         IsNoteToolActive = false;
         IsEditingNote = true;
-        return true;
     }
+
+    internal MockupNote DisplayNote(MockupNote note) =>
+        ReferenceEquals(note, heldNote) && notePreview is { } preview ? preview : note;
+
+    private void PreviewNote(MockupNote note)
+    {
+        notePreview = NoteAtPointer(note);
+        Revision++;
+    }
+
+    private MockupNote NoteAtPointer(MockupNote note) => new(CursorX - noteGrab.X, CursorY - noteGrab.Y, note.Text);
 
     [RelayCommand]
     private void SaveNote()
@@ -77,13 +126,24 @@ public sealed partial class BreadboardViewModel
 
     private void CommitNote(string text)
     {
-        if (!Project.BeginGesture("Подпись на макете")) return;
-        var notes = Project.Model.MockupNotes.Where(note => !ReferenceEquals(note, editedNote)).ToList();
-        if (text.Length != 0) notes.Add(new(noteX, noteY, text));
+        ReplaceNote(editedNote, text.Length == 0 ? null : new MockupNote(noteX, noteY, text), "Подпись на макете");
+        CancelNote();
+    }
+
+    private void ReplaceNote(MockupNote? previous, MockupNote? replacement, string description)
+    {
+        if (previous == replacement || !Project.BeginGesture(description)) return;
+        var notes = Project.Model.MockupNotes.ToList();
+        var index = notes.FindIndex(note => ReferenceEquals(note, previous));
+        if (index >= 0)
+        {
+            if (replacement is null) notes.RemoveAt(index);
+            else notes[index] = replacement;
+        }
+        else if (replacement is not null) notes.Add(replacement);
         Project.Model.SetMockupNotes(notes);
         Project.EndGesture();
         Project.Refresh();
-        CancelNote();
     }
 
     [RelayCommand]
@@ -91,6 +151,12 @@ public sealed partial class BreadboardViewModel
     {
         IsNoteToolActive = false;
         editedNote = null;
+        heldNote = null;
+        if (notePreview is not null)
+        {
+            notePreview = null;
+            Revision++;
+        }
         CanDeleteNote = false;
         IsEditingNote = false;
     }

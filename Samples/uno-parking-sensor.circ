@@ -1,0 +1,192 @@
+{
+  "sketch": {
+    "text": "const int trig = 7;\nconst int echo = 6;\nconst int buzzer = 8;\n\nvoid setup() {\n  pinMode(trig, OUTPUT);\n  pinMode(echo, INPUT);\n  pinMode(buzzer, OUTPUT);\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  digitalWrite(trig, LOW);\n  delayMicroseconds(2);\n  digitalWrite(trig, HIGH);\n  delayMicroseconds(10);\n  digitalWrite(trig, LOW);\n\n  unsigned long us = pulseIn(echo, HIGH, 30000);\n  if (us == 0) {\n    Serial.println(\"No echo\");\n    noTone(buzzer);\n    delay(200);\n    return;\n  }\n\n  int cm = us / 58;\n  Serial.println(cm);\n  if (cm <= 25) {\n    tone(buzzer, 2000, 120);\n    delay(200);\n  } else if (cm <= 75) {\n    tone(buzzer, 1000, 90);\n    delay(600);\n  } else {\n    noTone(buzzer);\n    delay(250);\n  }\n}",
+    "board": "Uno",
+    "name": "Uno_Parking_Sensor",
+    "controllerComponentId": "4b294880-4496-46f0-81ef-46b48d2a9071",
+    "isValid": true
+  },
+  "simulationSetup": {
+    "scenario": null,
+    "instruments": {}
+  },
+  "schemaVersion": 4,
+  "libraryVersion": "1",
+  "components": [
+    {
+      "id": "4b294880-4496-46f0-81ef-46b48d2a9071",
+      "definitionId": "arduino-uno",
+      "footprintId": "arduino-uno-r3",
+      "reference": "U1",
+      "value": "ATmega328P"
+    },
+    {
+      "id": "2a598982-4e33-4da2-a9da-d851e2843063",
+      "definitionId": "hc-sr04",
+      "footprintId": "hcsr04-45x20",
+      "reference": "S1",
+      "value": "2–400 cm",
+      "inputs": {
+        "values": {
+          "Distance": 55
+        }
+      }
+    },
+    {
+      "id": "29c7f332-3ac4-4ce5-9257-96f1e5aa08d1",
+      "definitionId": "buzzer",
+      "footprintId": "buzzer-active-12mm",
+      "reference": "BZ1",
+      "value": "Active 5V"
+    }
+  ],
+  "embeddedChips": [],
+  "counters": {
+    "U": 1,
+    "S": 1,
+    "BZ": 1
+  },
+  "mockup": {
+    "4b294880-4496-46f0-81ef-46b48d2a9071": {
+      "x": 8,
+      "y": 20,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "2a598982-4e33-4da2-a9da-d851e2843063": {
+      "x": 113,
+      "y": 27,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "29c7f332-3ac4-4ce5-9257-96f1e5aa08d1": {
+      "x": 148,
+      "y": 72,
+      "rotation": 0,
+      "spanHoles": 0
+    }
+  },
+  "schematic": {
+    "4b294880-4496-46f0-81ef-46b48d2a9071": {
+      "x": 32,
+      "y": 50,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "2a598982-4e33-4da2-a9da-d851e2843063": {
+      "x": 354,
+      "y": 48,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "29c7f332-3ac4-4ce5-9257-96f1e5aa08d1": {
+      "x": 658,
+      "y": 192,
+      "rotation": 0,
+      "spanHoles": 0
+    }
+  },
+  "breadboards": [],
+  "bindings": [],
+  "wires": [
+    {
+      "id": "00000001-1020-4300-8000-000000000001",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "4b294880-4496-46f0-81ef-46b48d2a9071",
+        "terminalId": "5V"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "2a598982-4e33-4da2-a9da-d851e2843063",
+        "terminalId": "1"
+      },
+      "color": "#FF3B5C",
+      "controlPoints": []
+    },
+    {
+      "id": "00000002-1020-4300-8000-000000000001",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "4b294880-4496-46f0-81ef-46b48d2a9071",
+        "terminalId": "D7"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "2a598982-4e33-4da2-a9da-d851e2843063",
+        "terminalId": "2"
+      },
+      "color": "#E8A32D",
+      "controlPoints": []
+    },
+    {
+      "id": "00000003-1020-4300-8000-000000000001",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "4b294880-4496-46f0-81ef-46b48d2a9071",
+        "terminalId": "D6"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "2a598982-4e33-4da2-a9da-d851e2843063",
+        "terminalId": "3"
+      },
+      "color": "#307EFF",
+      "controlPoints": []
+    },
+    {
+      "id": "00000004-1020-4300-8000-000000000001",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "4b294880-4496-46f0-81ef-46b48d2a9071",
+        "terminalId": "GND"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "2a598982-4e33-4da2-a9da-d851e2843063",
+        "terminalId": "4"
+      },
+      "color": "#666E7B",
+      "controlPoints": []
+    },
+    {
+      "id": "00000005-1020-4300-8000-000000000001",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "4b294880-4496-46f0-81ef-46b48d2a9071",
+        "terminalId": "D8"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "29c7f332-3ac4-4ce5-9257-96f1e5aa08d1",
+        "terminalId": "positive"
+      },
+      "color": "#3AB386",
+      "controlPoints": []
+    },
+    {
+      "id": "00000006-1020-4300-8000-000000000001",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "4b294880-4496-46f0-81ef-46b48d2a9071",
+        "terminalId": "GND"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "29c7f332-3ac4-4ce5-9257-96f1e5aa08d1",
+        "terminalId": "negative"
+      },
+      "color": "#666E7B",
+      "controlPoints": []
+    }
+  ],
+  "view": {
+    "active": "Mockup",
+    "mockupZoom": 0.88,
+    "mockupX": 22,
+    "mockupY": 22,
+    "schematicZoom": 0.85,
+    "schematicX": 28,
+    "schematicY": 22
+  }
+}

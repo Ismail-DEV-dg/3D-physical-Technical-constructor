@@ -154,22 +154,44 @@
                     <Path Style="{StaticResource ToolRailSymbol}" Data="M2,2 H16 V16 H2 Z M2,7 H16 M2,11 H16 M7,2 V16 M11,2 V16"/>
                 </ToggleButton>
                 <Border Height="1" Margin="6,5" Background="{DynamicResource SubtleLineBrush}"/>
-                <TextBlock Text="Детали" FontSize="8" HorizontalAlignment="Center" Foreground="{DynamicResource MutedBrush}" Margin="0,2"/>
-                <Button Style="{StaticResource ToolRailButton}" Command="{Binding ArmQuickPlacementCommand}" CommandParameter="splitter"
-                        input:PaletteDragBehavior.QuickItem="splitter" IsEnabled="{Binding Project.CanEdit}"
-                        ToolTip="Разветвитель" AutomationProperties.Name="Разветвитель">
-                    <Path Style="{StaticResource ToolRailSymbol}" Data="M2,10 H8 M8,4 V16 M8,4 H17 M8,10 H17 M8,16 H17"/>
-                </Button>
-                <Button Style="{StaticResource ToolRailButton}" Command="{Binding ArmQuickPlacementCommand}" CommandParameter="resistor"
-                        input:PaletteDragBehavior.QuickItem="resistor" IsEnabled="{Binding Project.CanEdit}"
-                        ToolTip="Резистор" AutomationProperties.Name="Резистор" Margin="0,3,0,0">
-                    <Path Style="{StaticResource ToolRailSymbol}" Data="M1,10 H4 L6,6 9,14 12,6 15,14 17,10 H19"/>
-                </Button>
-                <Button Style="{StaticResource ToolRailButton}" Command="{Binding ArmQuickPlacementCommand}" CommandParameter="arduino-uno"
-                        input:PaletteDragBehavior.QuickItem="arduino-uno" IsEnabled="{Binding Project.CanEdit}"
-                        ToolTip="Arduino Uno" AutomationProperties.Name="Arduino Uno" Margin="0,3,0,0">
-                    <Path Style="{StaticResource ToolRailSymbol}" Data="M3,3 H15 L18,6 V16 H3 Z M1,7 H5 V11 H1 Z M8,7 H14 V12 H8 Z M7,5 H15 M7,14 H15"/>
-                </Button>
+                <Border Background="Transparent" AllowDrop="True" input:QuickAccessDropBehavior.Command="{Binding AddQuickItemCommand}">
+                    <StackPanel>
+                        <Border Margin="2,0,2,3" Padding="1,4" CornerRadius="5" BorderThickness="1"
+                                BorderBrush="{DynamicResource SubtleLineBrush}"
+                                ToolTip="Перетащите деталь из библиотеки сюда">
+                            <TextBlock Text="Детали +" FontSize="8" HorizontalAlignment="Center" Foreground="{DynamicResource MutedBrush}"/>
+                        </Border>
+                        <ItemsControl ItemsSource="{Binding QuickAccessItems}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Button Style="{StaticResource ToolRailButton}"
+                                            Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                            Command="{Binding Tag.ArmQuickPlacementCommand, RelativeSource={RelativeSource Self}}"
+                                            CommandParameter="{Binding Id}" input:PaletteDragBehavior.QuickItem="{Binding Id}"
+                                            ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}" Margin="0,3,0,0">
+                                        <Button.ContextMenu>
+                                            <ContextMenu>
+                                                <MenuItem Header="Убрать из быстрого доступа"
+                                                          Command="{Binding PlacementTarget.Tag.RemoveQuickItemCommand, RelativeSource={RelativeSource AncestorType=ContextMenu}}"
+                                                          CommandParameter="{Binding PlacementTarget.DataContext.Id, RelativeSource={RelativeSource AncestorType=ContextMenu}}"/>
+                                            </ContextMenu>
+                                        </Button.ContextMenu>
+                                        <Grid>
+                                            <TextBlock Text="{Binding Symbol}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="10"/>
+                                            <Image Source="{Binding Thumbnail}" Width="25" Height="20" Stretch="Uniform">
+                                                <Image.Style><Style TargetType="Image">
+                                                    <Style.Triggers><DataTrigger Binding="{Binding Thumbnail}" Value="{x:Null}">
+                                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                                    </DataTrigger></Style.Triggers>
+                                                </Style></Image.Style>
+                                            </Image>
+                                        </Grid>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
             </StackPanel>
             </ScrollViewer>
         </Border>
