@@ -4,36 +4,81 @@
  xmlns:views="clr-namespace:CircuitEditor.App.Views"
  xmlns:threeD="clr-namespace:CircuitEditor.App.Controls.ThreeD">
     <Grid Background="{DynamicResource WorkSurfaceBrush}">
-        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+        <Grid.Resources><BooleanToVisibilityConverter x:Key="VisibleIf"/></Grid.Resources>
+        <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <Border Grid.Row="0" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource SubtleLineBrush}"
                 BorderThickness="0,0,0,1" Padding="9,7,9,3">
         <DockPanel>
-        <views:SimulationSettingsButton DockPanel.Dock="Right" VerticalAlignment="Top" Margin="8,0,0,0"
+        <views:SimulationSettingsButton DockPanel.Dock="Right" VerticalAlignment="Top" Margin="8,0,0,0" Tag="{Binding Mockup}"
                                         DataContext="{Binding DataContext.Simulation, RelativeSource={RelativeSource AncestorType=Window}}"/>
-        <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
-        <StackPanel Orientation="Horizontal">
+        <WrapPanel>
             <Button Content="Сверху" Command="{Binding TopCommand}" Margin="0,0,6,4"/>
             <Button Content="Спереди" Command="{Binding FrontCommand}" Margin="0,0,6,4"/>
             <Button Content="Изометрия" Command="{Binding IsometricCommand}" Margin="0,0,6,4"/>
             <Button Content="Показать всё" Command="{Binding FitCommand}" Margin="0,0,6,4"/>
-            <Button Content="Сброс вида" Command="{Binding ResetCameraCommand}" Margin="0,0,16,4"/>
-            <CheckBox Content="Провода" IsChecked="{Binding ShowWires}" Margin="0,0,10,4" VerticalAlignment="Center"/>
-            <CheckBox Content="Подписи" IsChecked="{Binding ShowLabels}" Margin="0,0,10,4" VerticalAlignment="Center"/>
-            <CheckBox Content="Платы" IsChecked="{Binding ShowBoards}" Margin="0,0,10,4" VerticalAlignment="Center"/>
+            <Button Content="Сброс" Command="{Binding ResetCameraCommand}" Margin="0,0,10,4" ToolTip="Сброс вида"/>
+            <CheckBox Content="Провода" IsChecked="{Binding ShowWires}" Margin="0,0,8,4" VerticalAlignment="Center"
+                      ToolTip="Видимость проводов в 3D"/>
+            <CheckBox Content="Подписи" IsChecked="{Binding ShowLabels}" Margin="0,0,8,4" VerticalAlignment="Center"
+                      ToolTip="Подписи деталей"/>
+            <CheckBox Content="Платы" IsChecked="{Binding ShowBoards}" Margin="0,0,8,4" VerticalAlignment="Center"/>
             <CheckBox Content="Макетная плата" IsChecked="{Binding ShowBreadboard}" Margin="0,0,0,4" VerticalAlignment="Center"/>
             <Button Content="PNG…" Command="{Binding DataContext.Exports.PngCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                 Margin="12,0,6,4" ToolTip="Снимок области 3D"/>
             <Button Content="OBJ…" Command="{Binding DataContext.Exports.ObjCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                 Margin="0,0,0,4" ToolTip="Геометрия и материалы видимой сцены"/>
-        </StackPanel>
-        </ScrollViewer>
+        </WrapPanel>
         </DockPanel>
         </Border>
-        <threeD:SceneViewport Grid.Row="1" Background="{DynamicResource WorkSurfaceBrush}"
-            AutomationProperties.Name="Трёхмерный вид макета"/>
-        <Border Grid.Row="2" Background="{DynamicResource ChromeBrush}" Padding="12,7">
+        <Border Grid.Row="1" Padding="9,4" Background="{DynamicResource PanelBrush}"
+                BorderBrush="{DynamicResource SubtleLineBrush}" BorderThickness="0,0,0,1">
+                <WrapPanel>
+                    <ToggleButton Content="Провод" IsChecked="{Binding Project.Wiring.IsWiring, Mode=OneWay}"
+                                  Command="{Binding ToggleWireCommand}" IsEnabled="{Binding Project.CanEdit}" Margin="0,0,6,0"/>
+                    <CheckBox Content="Прямые сегменты" IsChecked="{Binding Project.Wiring.IsStraight}"
+                              IsEnabled="{Binding Project.CanEdit}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                    <views:ColorPaletteView DataContext="{Binding Project.Wiring.ColorPicker}" Tag="Цвет перемычки"
+                                            IsEnabled="{Binding DataContext.Project.CanEdit, RelativeSource={RelativeSource AncestorType=Border}}"
+                                            Margin="0,0,8,0"/>
+                    <Button Content="Повернуть" Command="{Binding RotateEditCommand}" Margin="0,0,6,0"/>
+                    <Button Content="Удалить" Command="{Binding DeleteEditCommand}" Margin="0,0,12,0"/>
+                    <Button Content="Подпись" Command="{Binding Mockup.BeginNoteCommand}" IsEnabled="{Binding Project.CanEdit}" Margin="0,0,6,0"/>
+                    <Button Content="Линейка" Command="{Binding Mockup.ToggleRulerCommand}" Margin="0,0,6,0"/>
+                    <ToggleButton Content="Узел" IsChecked="{Binding Mockup.IsNetInspectionActive}" Margin="0,0,8,0"
+                                  ToolTip="Подсветить электрический узел"/>
+                    <CheckBox Content="Контакты" IsChecked="{Binding Mockup.ShowWireLabels}" Margin="0,0,8,0"
+                              VerticalAlignment="Center" ToolTip="Показывать имя контакта под курсором"/>
+                    <Button Content="Проверить" Command="{Binding DataContext.Analysis.CheckCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                            Margin="0,0,6,0"/>
+                    <Button Content="Расчёт DC" Command="{Binding DataContext.Analysis.CalculateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                            Margin="0,0,12,0"/>
+                    <Button Content="↶" Command="{Binding Project.UndoCommand}" Margin="0,0,6,0"
+                            ToolTip="Отменить" AutomationProperties.Name="Отменить"/>
+                    <Button Content="↷" Command="{Binding Project.RedoCommand}"
+                            ToolTip="Повторить" AutomationProperties.Name="Повторить"/>
+                    <views:ComponentSpanView DataContext="{Binding Mockup}"
+                                             Visibility="{Binding CanAdjustSpan, Converter={StaticResource VisibleIf}}"/>
+                </WrapPanel>
+        </Border>
+        <Grid Grid.Row="2">
+            <Grid.ColumnDefinitions><ColumnDefinition Width="62"/><ColumnDefinition/></Grid.ColumnDefinitions>
+            <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource SubtleLineBrush}" BorderThickness="0,0,1,0"
+                    Padding="6">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <ToggleButton Content="⊞" IsChecked="{Binding ShowGrid}" Width="38" Margin="0,0,0,5"
+                                      ToolTip="Сетка 3D" AutomationProperties.Name="Сетка 3D"/>
+                        <views:QuickAccessView DataContext="{Binding Mockup}"/>
+                    </StackPanel>
+                </ScrollViewer>
+            </Border>
+            <threeD:SceneViewport Grid.Column="1" Background="{DynamicResource WorkSurfaceBrush}" AllowDrop="True" Focusable="True"
+                                   AutomationProperties.Name="Трёхмерный вид макета"/>
+            <views:InstrumentDeckView Grid.Column="1" DataContext="{Binding Simulation.Instruments}"/>
+        </Grid>
+        <Border Grid.Row="3" Background="{DynamicResource ChromeBrush}" Padding="12,7">
             <StackPanel>
-                <TextBlock Text="ЛКМ — выбор · ПКМ — вращение · СКМ — панорама · Колесо — масштаб"
+                <TextBlock Text="ЛКМ — выбор и перенос · ПКМ — меню · Перетаскивание ПКМ — вращение · СКМ — панорама · Колесо — масштаб"
                     Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
                 <TextBlock Text="{Binding Notice}" TextWrapping="Wrap">
                     <TextBlock.Style>

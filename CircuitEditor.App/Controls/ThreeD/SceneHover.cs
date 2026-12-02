@@ -13,12 +13,14 @@ internal sealed class SceneHover
     private readonly ToolTip tip;
     private readonly DispatcherTimer timer;
     private readonly Func<Point, SceneNode?> find;
+    private readonly Func<Point, string?>? detail;
     private Point? pending;
 
-    public SceneHover(FrameworkElement target, Func<Point, SceneNode?> find)
+    public SceneHover(FrameworkElement target, Func<Point, SceneNode?> find, Func<Point, string?>? detail = null)
     {
         this.target = target;
         this.find = find;
+        this.detail = detail;
         tip = new ToolTip { PlacementTarget = target, Placement = PlacementMode.Mouse, IsHitTestVisible = false };
         timer = new DispatcherTimer(DispatcherPriority.Background, target.Dispatcher) { Interval = Delay };
         timer.Tick += OnDelay;
@@ -36,9 +38,12 @@ internal sealed class SceneHover
     private void OnDelay(object? sender, EventArgs args)
     {
         timer.Stop();
-        if (pending is not { } point || !target.IsMouseOver || find(point) is not { } node) return;
-        tip.Content = string.Join(" · ", new[] { node.Label, node.Name, node.Value, node.Color }
-            .Where(value => !string.IsNullOrWhiteSpace(value)));
+        if (pending is not { } point || !target.IsMouseOver) return;
+        var title = detail?.Invoke(point);
+        if (title is null && find(point) is { } node)
+            title = string.Join(" · ", new[] { node.Label, node.Name, node.Value }.Where(value => !string.IsNullOrWhiteSpace(value)));
+        if (string.IsNullOrWhiteSpace(title)) return;
+        tip.Content = title;
         tip.IsOpen = true;
     }
 }

@@ -26,7 +26,7 @@
        <DataTrigger Binding="{Binding Panels.Components.IsVisible}" Value="False">
         <Setter Property="Width" Value="0"/><Setter Property="MinWidth" Value="0"/>
        </DataTrigger>
-       <DataTrigger Binding="{Binding IsCanvas}" Value="False">
+       <DataTrigger Binding="{Binding ShowsPalette}" Value="False">
         <Setter Property="Width" Value="0"/><Setter Property="MinWidth" Value="0"/>
        </DataTrigger>
       </Style.Triggers>
@@ -78,7 +78,7 @@
    <GridSplitter.Style>
     <Style TargetType="GridSplitter" BasedOn="{StaticResource {x:Type GridSplitter}}">
      <Style.Triggers>
-      <DataTrigger Binding="{Binding IsCanvas}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+      <DataTrigger Binding="{Binding ShowsPalette}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
       <DataTrigger Binding="{Binding Panels.Components.IsVisible}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
      </Style.Triggers>
     </Style>
@@ -88,7 +88,7 @@
    <controls:DockPane.Style>
     <Style TargetType="controls:DockPane" BasedOn="{StaticResource {x:Type controls:DockPane}}">
      <Style.Triggers>
-      <DataTrigger Binding="{Binding IsCanvas}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
+      <DataTrigger Binding="{Binding ShowsPalette}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
       <DataTrigger Binding="{Binding Panels.Components.IsVisible}" Value="False"><Setter Property="Visibility" Value="Collapsed"/></DataTrigger>
      </Style.Triggers>
     </Style>

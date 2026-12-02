@@ -49,12 +49,17 @@ public sealed partial class BreadboardViewModel
         if (!IsNetInspectionActive || input.Pan || input.Action != CanvasAction.Down)
             return false;
 
-        inspectedContact = WireGeometry.Nearest(Project.Model, new LayoutPoint(CursorX, CursorY));
+        InspectContact(WireGeometry.Nearest(Project.Model, new LayoutPoint(CursorX, CursorY)));
+        return true;
+    }
+
+    internal void InspectContact(WireEndpoint? contact)
+    {
+        inspectedContact = contact;
         Project.StatusMessage = InspectedNet is { } net
             ? $"Узел {net.Name}. Выводов: {net.Pins.Count}."
             : "Контакт не найден. Щёлкните по выводу или отверстию.";
         Revision++;
-        return true;
     }
 
     private void ClearNetInspection() => IsNetInspectionActive = false;

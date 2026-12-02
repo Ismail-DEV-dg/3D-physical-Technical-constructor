@@ -10,7 +10,7 @@ public sealed class NavigationService : ObservableObject, INavigationService
     public NavigationService(BreadboardViewModel mockup, SchematicViewModel schematic, ChipViewModel chip,
         CodeViewModel code, ThreeDViewModel? threeD = null)
     {
-        Workspaces = Array.AsReadOnly<WorkspaceViewModel>([mockup, schematic, code, chip, threeD ?? new ThreeDViewModel(mockup.Project)]);
+        Workspaces = Array.AsReadOnly<WorkspaceViewModel>([mockup, schematic, code, chip, threeD ?? new ThreeDViewModel(mockup.Project, mockup: mockup)]);
         current = mockup;
     }
 

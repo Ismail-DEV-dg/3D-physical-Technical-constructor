@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using CircuitEditor.App.Controls;
+using CircuitEditor.App.Controls.ThreeD;
 using CircuitEditor.App.ViewModels;
 using CircuitEditor.App.Views;
 using System.Windows.Media;
@@ -29,7 +30,8 @@ public static class ProjectShortcutBehavior
         if(codeFocus&&e.Key==Key.Enter&&focus is TextBox {Name: "CodeFind" or "CodeLine" or "CodeReplacement"} box)
         {vm.Code.EditorActionCommand.Execute(box.Name=="CodeLine"?"GoLine":box.Name=="CodeReplacement"?"ReplaceOne":"FindNext");e.Handled=true;return;}
         var editing=codeFocus||focus is TextBoxBase or PasswordBox || focus is ComboBox {IsEditable:true};
-        var canvas=focus is BreadboardSurface or SchematicSurface;
+        var spatial = vm.SelectedWorkspace.Kind == WorkspaceKind.ThreeD;
+        var canvas = focus is BreadboardSurface or SchematicSurface or SceneViewport || spatial && !editing;
         var key = e.Key == Key.System ? e.SystemKey : e.Key;
         if (key == Key.ImeProcessed || key == Key.DeadCharProcessed) return;
         var binding = vm.Shortcuts.Bindings.FirstOrDefault(b => b.Key == key && b.Modifiers == Keyboard.Modifiers &&

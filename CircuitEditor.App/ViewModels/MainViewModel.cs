@@ -108,6 +108,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
 
     public bool IsMockup => SelectedWorkspace.Kind == WorkspaceKind.Mockup;
     public bool IsCanvas => SelectedWorkspace.Kind is WorkspaceKind.Mockup or WorkspaceKind.Schematic;
+    public bool ShowsPalette => IsCanvas || SelectedWorkspace.Kind == WorkspaceKind.ThreeD;
     public bool IsDarkTheme => SelectedTheme == ThemeKind.NeonDark;
     public bool IsLightTheme => SelectedTheme == ThemeKind.LightTech;
 
@@ -122,7 +123,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     }
 
     public IReadOnlyList<PaletteItemViewModel> Palette => library.Where(item =>
-        (IsMockup || !item.IsBreadboard) && (string.IsNullOrWhiteSpace(PaletteFilter)
+        (SelectedWorkspace.Kind != WorkspaceKind.Schematic || !item.IsBreadboard) && (string.IsNullOrWhiteSpace(PaletteFilter)
             || item.Name.Contains(PaletteFilter, StringComparison.OrdinalIgnoreCase)
             || item.Category.Contains(PaletteFilter, StringComparison.OrdinalIgnoreCase)
             || item.Id.Contains(PaletteFilter, StringComparison.OrdinalIgnoreCase)
@@ -147,7 +148,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand] private void CutActive()
     {
         if (SelectedWorkspace.Kind == WorkspaceKind.Code) Code.EditorActionCommand.Execute("Cut");
-        else if (IsCanvas && Project.CanEdit && !Project.InGesture && Project.SelectedCount > 0)
+        else if (ShowsPalette && Project.CanEdit && !Project.InGesture && Project.SelectedCount > 0)
         {
             Project.CopyCommand.Execute(null);
             Project.RemoveSelected();
@@ -156,7 +157,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand] private void DuplicateActive()
     {
         if (SelectedWorkspace.Kind == WorkspaceKind.Code) Code.EditorActionCommand.Execute("DuplicateLine");
-        else if (IsCanvas && Project.CanEdit && !Project.InGesture && Project.SelectedCount > 0)
+        else if (ShowsPalette && Project.CanEdit && !Project.InGesture && Project.SelectedCount > 0)
         {
             Project.CopyCommand.Execute(null);
             Project.PasteCommand.Execute(null);
@@ -165,9 +166,9 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     [RelayCommand] private void SelectAllActive()
     {
         if (SelectedWorkspace.Kind == WorkspaceKind.Code) Code.EditorActionCommand.Execute("SelectAll");
-        else if (IsCanvas && !Project.InGesture)
+        else if (ShowsPalette && !Project.InGesture)
         {
-            var command = IsMockup ? Mockup.InputCommand : Schematic.InputCommand;
+            var command = SelectedWorkspace.Kind == WorkspaceKind.Schematic ? Schematic.InputCommand : Mockup.InputCommand;
             command.Execute(new Interaction.CanvasInput(Interaction.CanvasAction.SelectAll));
         }
     }
@@ -229,7 +230,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
                 (Schematic.ViewportHeight / 2 - Schematic.OffsetY) / Schematic.Zoom);
             return;
         }
-        navigation.Navigate(WorkspaceKind.Mockup);
+        if (SelectedWorkspace.Kind != WorkspaceKind.ThreeD) navigation.Navigate(WorkspaceKind.Mockup);
         Mockup.ArmPlacement(item.Id);
     }
 
@@ -297,6 +298,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
             OnPropertyChanged(nameof(SelectedWorkspace));
             OnPropertyChanged(nameof(IsMockup));
             OnPropertyChanged(nameof(IsCanvas));
+            OnPropertyChanged(nameof(ShowsPalette));
             OnPropertyChanged(nameof(Palette));
             OnPropertyChanged(nameof(PaletteCount));
             UndoActiveCommand.NotifyCanExecuteChanged();RedoActiveCommand.NotifyCanExecuteChanged();

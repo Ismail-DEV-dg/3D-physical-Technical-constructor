@@ -1,10 +1,37 @@
 using CircuitEditor.App.Controls.ThreeD;
+using CircuitEditor.App.Interaction;
+using CircuitEditor.App.ViewModels;
+using CircuitEditor.Core.Breadboards;
+using CircuitEditor.Core.Layout;
 using CircuitEditor.Core.Scene;
 
 namespace CircuitEditor.Tests;
 
 public sealed class SceneInteractionTests
 {
+    [Fact]
+    public void SpatialDropAndMoveUseTheSharedLayoutAndUndoHistory()
+    {
+        using var environment = new Stage4TestEnvironment();
+        var project = environment.Project;
+        var layout = environment.Mockup;
+        var board = layout.Board!;
+        var hole = board.Definition.Holes.First(item => item.Id == "left/A/04");
+        var target = BreadboardGeometry.World(board, hole.Position);
+        var workspace = new ThreeDViewModel(project, mockup: layout);
+        workspace.Route(CanvasAction.DropPreview, target, definitionId: "resistor", rotation: 90);
+        Assert.True(layout.PalettePreview?.Insertion?.Success);
+        workspace.Route(CanvasAction.Drop, target, definitionId: "resistor", rotation: 90);
+        var part = Assert.Single(project.Components);
+        Assert.Equal(2, project.Model.Bindings.Count);
+        var builder = new SceneBuilder(new Infrastructure.Repositories.JsonSceneCatalogRepository());
+        var node = builder.Build(project.Model).Nodes.Single(item => item.Id == part.Model.Id);
+        Assert.True(workspace.MovePart(node, new LayoutPoint(-50, 0), 0));
+        Assert.Empty(project.Model.Bindings);
+        project.UndoCommand.Execute(null);
+        Assert.Equal(2, project.Model.Bindings.Count);
+    }
+
     [Fact]
     public void HiddenWorkspaceDoesNotRequestBuildsOrCaptureTheProject()
     {

@@ -18,7 +18,7 @@ internal sealed class SceneExportAdapter(IExportRepository repository) : IThreeD
     public string? ExportPng(string path, double scale)
     {
         if (current is not { HasScene: true, Viewport: { } view } viewport) return Unavailable;
-        try { return repository.Write(path, ScenePng.Capture(view, viewport.Background, scale)); }
+        try { return viewport.ExportWithoutPreview(() => repository.Write(path, ScenePng.Capture(view, viewport.Background, scale))); }
         catch (Exception error) when (IsExportFailure(error)) { return "Ошибка экспорта PNG: " + error.Message; }
     }
 

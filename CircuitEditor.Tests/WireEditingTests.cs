@@ -7,6 +7,68 @@ using CircuitEditor.Core.Wiring;
 namespace CircuitEditor.Tests;
 public sealed class WireEditingTests
 {
+    [Fact]
+    public void OverlappingWiresCanBeEditedIndividuallyAndTheirSharedContactCanBeReused()
+    {
+        using var environment = new Stage4TestEnvironment();
+        var project = environment.Project;
+        var editor = project.Wiring;
+        var board = environment.Mockup.Board!;
+        var shared = WireEndpoint.Hole(board.Id, "left/A/01");
+        var first = new Wire(shared, WireEndpoint.Hole(board.Id, "left/A/06"), isStraight: true);
+        var second = new Wire(shared, WireEndpoint.Hole(board.Id, "left/A/10"), isStraight: true);
+        project.Model.Circuit.PutWire(first);
+        project.Model.Circuit.PutWire(second);
+        project.Refresh();
+        project.History.Clear();
+
+        var overlap = editor.Points(first)[0] with { Y = editor.Points(first)[0].Y + 5 };
+        Assert.Equal(new[] { second.Id, first.Id }, editor.Hits(overlap).Select(wire => wire.Id));
+        editor.SelectForInspection(first.Id);
+        Assert.True(editor.SelectAt(overlap));
+        Assert.Equal(first.Id, editor.Selected?.Id);
+        Assert.True(editor.BeginSpatialWireEdit(first.Id, null, overlap));
+        var bend = overlap with { X = overlap.X - 7 };
+        editor.UpdateSpatialWireEdit(bend, null);
+        editor.FinishWireEdit();
+        Assert.Equal(bend, Assert.Single(editor.Selected!.ControlPoints));
+        Assert.Empty(project.Model.Circuit.Wires.Single(wire => wire.Id == second.Id).ControlPoints);
+        project.UndoCommand.Execute(null);
+        Assert.All(project.Model.Circuit.Wires, wire => Assert.Empty(wire.ControlPoints));
+
+        var end = WireEndpoint.Hole(board.Id, "left/B/12");
+        Assert.True(editor.PickContact(shared, WireGeometry.Resolve(project.Model, shared)!.Value));
+        Assert.True(editor.PickContact(end, WireGeometry.Resolve(project.Model, end)!.Value));
+        Assert.Equal(3, project.Model.Circuit.Wires.Count(wire => wire.Start == shared));
+    }
+
+    [Fact]
+    public void SpatialRouteKeepsBendsAndReconnectsAnExactContact()
+    {
+        using var environment = new Stage4TestEnvironment();
+        var project = environment.Project;
+        var editor = project.Wiring;
+        var board = environment.Mockup.Board!;
+        WireEndpoint Hole(string id) => WireEndpoint.Hole(board.Id, id);
+        LayoutPoint Position(WireEndpoint endpoint) => WireGeometry.Resolve(project.Model, endpoint)!.Value;
+        var start = Hole("left/A/01");
+        var firstEnd = Hole("right/F/10");
+        var finalEnd = Hole("right/F/11");
+        editor.IsStraight = true;
+        Assert.True(editor.PickContact(start, Position(start)));
+        var corner = new LayoutPoint(Position(firstEnd).X, Position(start).Y);
+        Assert.Equal(corner, editor.ExtendRoute(corner with { Y = corner.Y + .3 }, addPoint: true));
+        Assert.True(editor.PickContact(firstEnd, Position(firstEnd)));
+        var wire = Assert.Single(project.Model.Circuit.Wires);
+        Assert.Equal(corner, Assert.Single(wire.ControlPoints));
+        Assert.True(editor.BeginSpatialWireEdit(wire.Id, 2, Position(firstEnd)));
+        editor.UpdateSpatialWireEdit(Position(firstEnd), finalEnd);
+        editor.FinishWireEdit();
+        Assert.Equal(finalEnd, Assert.Single(project.Model.Circuit.Wires).End);
+        project.UndoCommand.Execute(null);
+        Assert.Equal(firstEnd, Assert.Single(project.Model.Circuit.Wires).End);
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

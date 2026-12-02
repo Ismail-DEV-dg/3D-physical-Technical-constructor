@@ -103,7 +103,7 @@ internal static class WireDrawing
             ? WireGeometry.PinRole(scene.Project.Model, endpoint) : null;
     }
 
-    private static string NetColor(BreadboardViewModel scene, Wire wire) =>
+    internal static string NetColor(BreadboardViewModel scene, Wire wire) =>
         (ControllerRole(scene, wire.Start), ControllerRole(scene, wire.End)) switch
         {
             (PinType.Ground, _) or (_, PinType.Ground) => "#A9B3B3",

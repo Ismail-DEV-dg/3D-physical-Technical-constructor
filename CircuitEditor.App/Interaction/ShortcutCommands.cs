@@ -36,6 +36,26 @@ public static class ShortcutCommands
         if(id.StartsWith("Tab",StringComparison.Ordinal)&&int.TryParse(id.AsSpan(3),out var index)&&(uint)index<(uint)vm.Workspaces.Count)vm.SelectedWorkspace=vm.Workspaces[index];
         else if(id is "NextTab" or "PreviousTab")
         {var indexOf=vm.Workspaces.ToList().IndexOf(vm.SelectedWorkspace);vm.SelectedWorkspace=vm.Workspaces[(indexOf+(id=="NextTab"?1:vm.Workspaces.Count-1))%vm.Workspaces.Count];}
+        else if(vm.SelectedWorkspace is ThreeDViewModel scene)
+        {
+            switch (id)
+            {
+                case "Cancel": case "Select": scene.CancelEditCommand.Execute(null); break;
+                case "Rotate": scene.RotateEditCommand.Execute(null); break;
+                case "Delete": scene.DeleteEditCommand.Execute(null); break;
+                case "Wire": scene.ToggleWireCommand.Execute(null); break;
+                case "Note": vm.Mockup.BeginNoteCommand.Execute(null); break;
+                case "Measure": vm.Mockup.ToggleRulerCommand.Execute(null); break;
+                case "InspectNet": vm.Mockup.IsNetInspectionActive = !vm.Mockup.IsNetInspectionActive; break;
+                case "WireLabels": vm.Mockup.ToggleWireLabelsCommand.Execute(null); break;
+                case "Grid": scene.ShowGrid = !scene.ShowGrid; break;
+                case "FocusSelection": scene.FocusSelectionCommand.Execute(null); break;
+                case "ZoomIn": scene.ZoomEditCommand.Execute("in"); break;
+                case "ZoomOut": scene.ZoomEditCommand.Execute("out"); break;
+                case "Fit": scene.FitCommand.Execute(null); break;
+                case "Reset": scene.ResetCameraCommand.Execute(null); break;
+            }
+        }
         else if(canvas)
         {
             switch(id)

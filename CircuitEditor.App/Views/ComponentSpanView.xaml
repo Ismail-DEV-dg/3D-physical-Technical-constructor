@@ -1,0 +1,34 @@
+<UserControl x:Class="CircuitEditor.App.Views.ComponentSpanView"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ xmlns:input="clr-namespace:CircuitEditor.App.Interaction">
+    <StackPanel Orientation="Horizontal">
+        <Border Style="{StaticResource ToolbarSeparator}"/>
+        <TextBlock Text="{Binding SpanLabel}" Foreground="{DynamicResource MutedBrush}"
+                   VerticalAlignment="Center" Width="68" Margin="0,0,5,0"/>
+        <Grid Margin="0,2,3,2">
+            <ComboBox ItemsSource="{Binding SpanOptions}" SelectedItem="{Binding SelectedSpan, Mode=TwoWay}"
+                      input:SelectionRefreshBehavior.Enabled="True" IsEnabled="{Binding CanAdjustSpan}"
+                      Width="58" Height="28" FontFamily="{StaticResource ReadoutFont}"
+                      AutomationProperties.Name="{Binding SpanLabel}">
+                <ComboBox.ItemTemplate>
+                    <DataTemplate>
+                        <TextBlock Text="{Binding}" FontFamily="{StaticResource ReadoutFont}"/>
+                    </DataTemplate>
+                </ComboBox.ItemTemplate>
+            </ComboBox>
+            <TextBlock Text="—" FontFamily="{StaticResource ReadoutFont}" Foreground="{DynamicResource MutedBrush}"
+                       Margin="9,0,0,0" VerticalAlignment="Center" IsHitTestVisible="False">
+                <TextBlock.Style>
+                    <Style TargetType="TextBlock">
+                        <Setter Property="Visibility" Value="Collapsed"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding SpanOptions.Count}" Value="0"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBlock.Style>
+            </TextBlock>
+        </Grid>
+        <TextBlock Text="{Binding SpanUnit}" Foreground="{DynamicResource MutedBrush}" VerticalAlignment="Center" Width="23"/>
+    </StackPanel>
+</UserControl>

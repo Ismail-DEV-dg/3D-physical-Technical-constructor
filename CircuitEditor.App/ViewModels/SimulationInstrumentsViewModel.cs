@@ -63,10 +63,14 @@ public sealed partial class SimulationInstrumentsViewModel : ObservableObject, I
         return true;
     }
 
-    public bool TryPick(LayoutPoint position)
+    public bool TryPick(LayoutPoint position) => picking is not null && TryPickEndpoint(WireGeometry.Nearest(project.Model, position));
+
+    internal bool IsPicking => picking is not null;
+
+    internal bool TryPickEndpoint(WireEndpoint? end)
     {
         if (picking is null) return false;
-        if (WireGeometry.Nearest(project.Model, position) is not { } end)
+        if (end is null)
         {
             Hint = "Зонд: укажите контакт компонента или отверстие breadboard.";
             return true;

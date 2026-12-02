@@ -16,6 +16,7 @@ internal sealed class SceneViewportSimulation(SceneViewport owner)
     private SimulationState? latestFrame;
     private long lastFrame;
     private SceneNode? interacting;
+    private IReadOnlyDictionary<Guid, string>? netColors;
 
     public bool IsInteracting => interacting is not null;
 
@@ -43,7 +44,8 @@ internal sealed class SceneViewportSimulation(SceneViewport owner)
                 var source = owner.SceneNodes.Values.Select(v => v.Source).ToArray();
                 var builder = reactions;
                 var voltage = vm.Simulation?.ShowVoltage == true;
-                var frame = await Task.Run(() => builder.Build(source, state, voltage, run.Token), run.Token);
+                var colors = netColors;
+                var frame = await Task.Run(() => builder.Build(source, state, voltage, run.Token, colors), run.Token);
                 if (animation != run) return;
                 var selection = vm.SelectedId;
                 foreach (var value in frame)
@@ -72,6 +74,14 @@ internal sealed class SceneViewportSimulation(SceneViewport owner)
         animation = null;
         latestFrame = null;
         reactions = new();
+    }
+
+    public void RefreshNetColors()
+    {
+        netColors = owner.Workspace?.Mockup is { ShowNetColors: true } mockup
+            ? mockup.Project.Model.Circuit.Wires.ToDictionary(wire => wire.Id, wire => WireDrawing.NetColor(mockup, wire))
+            : null;
+        QueueFrame(owner, owner.Workspace?.Simulation?.State ?? new());
     }
 
     public bool BeginInteraction(Point point)

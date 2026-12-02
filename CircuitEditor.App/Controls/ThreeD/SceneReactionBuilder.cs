@@ -9,7 +9,7 @@ internal sealed class SceneReactionBuilder
     private readonly Dictionary<(Guid Id, string Role), (SceneMeshPart Part, string Key, SceneReaction Reaction)> cache = [];
 
     public IReadOnlyList<SceneReaction> Build(IReadOnlyList<PreparedSceneNode> nodes, SimulationState state,
-        bool showVoltage, CancellationToken token)
+        bool showVoltage, CancellationToken token, IReadOnlyDictionary<Guid, string>? netColors = null)
     {
         List<SceneReaction> result = [];
         foreach (var prepared in nodes)
@@ -27,7 +27,8 @@ internal sealed class SceneReactionBuilder
                     "rgb-r" => Light(node, part, Channel(signal, 0), "#FF391F"),
                     "rgb-g" => Light(node, part, Channel(signal, 1), "#42EF28"),
                     "rgb-b" => Light(node, part, Channel(signal, 2), "#2DA2FF"),
-                    "wire" => Wire(node, part, showVoltage ? state.Wires.GetValueOrDefault(node.Id)?.Voltage : null),
+                    "wire" => Wire(node, part, showVoltage ? state.Wires.GetValueOrDefault(node.Id)?.Voltage : null,
+                        netColors?.GetValueOrDefault(node.Id)),
                     "screen" => Screen(node, part, signal),
                     "servo" => Rotate(node, part, signal?.Angle ?? 0),
                     "knob" => Rotate(node, part, signal?.Angle ?? node.Angle),
@@ -56,9 +57,9 @@ internal sealed class SceneReactionBuilder
                 ? SceneFinish.Gloss : SceneFinish.Matte)));
     }
 
-    private SceneReaction Wire(SceneNode n, SceneMeshPart p, double? voltage)
+    private SceneReaction Wire(SceneNode n, SceneMeshPart p, double? voltage, string? netColor)
     {
-        var color = voltage is double v ? SceneSignalStyle.VoltageColor(v) : p.MaterialKey;
+        var color = voltage is double v ? SceneSignalStyle.VoltageColor(v) : netColor ?? p.MaterialKey;
         return Get(n, p, color, () => color == p.MaterialKey ? p.Model :
             SceneMeshes.Model(p.Model.Geometry, SceneMaterials.Solid(color)));
     }

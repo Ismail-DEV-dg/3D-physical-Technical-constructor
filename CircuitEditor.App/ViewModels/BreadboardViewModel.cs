@@ -231,13 +231,18 @@ public sealed partial class BreadboardViewModel : WorkspaceViewModel, IDisposabl
     private void UpdateDraft(ComponentPlacement proposed)
     {
         if (dragging is null) return;
-        draft = proposed; Preview = null;
-        if (dragging.Footprint.Mounting == "breadboard" && OnBoard(dragging, proposed) && Board is { } board)
-        {
-            draft = CaptureHole(dragging, proposed);
-            Preview = insertion.Preview(Project.Model, dragging.Model.Id, dragging.Footprint, board.Id, draft);
-            if (Preview.Success) draft = Preview.Placement;
-        }
+        var plan = PreviewMove(dragging, proposed);
+        draft = plan.Pose;
+        Preview = plan.Insertion;
+    }
+
+    internal PalettePlacementPreview PreviewMove(ComponentViewModel item, ComponentPlacement proposed)
+    {
+        if (item.Footprint.Mounting != "breadboard" || !OnBoard(item, proposed) || Board is not { } board)
+            return new(item.Footprint, proposed, null);
+        var captured = CaptureHole(item, proposed);
+        var result = insertion.Preview(Project.Model, item.Model.Id, item.Footprint, board.Id, captured);
+        return new(item.Footprint, result.Placement ?? captured, result);
     }
 
     public bool TryPlace(ComponentViewModel item, ComponentPlacement proposed)

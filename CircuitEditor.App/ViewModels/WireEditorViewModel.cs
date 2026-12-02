@@ -45,7 +45,8 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
         }
     }
 
-    private string DescribeEndpoint(WireEndpoint endpoint, bool includeBoard)
+    internal string DescribeWire(Wire wire) => $"{DescribeEndpoint(wire.Start)} — {DescribeEndpoint(wire.End)}";
+    internal string DescribeEndpoint(WireEndpoint endpoint, bool includeBoard = true)
     {
         if (endpoint.Kind == WireEndpointKind.ComponentContact)
         {
@@ -134,7 +135,8 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
     public void SelectForInspection(Guid? id) { if (selectedId != id) { selectedId = id; Refresh(); } }
     internal bool SelectAt(LayoutPoint point)
     {
-        if (Hit(point) is not { } wire) return false;
+        var wire = Selected is { } selected && Hits(selected, point) ? selected : Hit(point);
+        if (wire is null) return false;
         project.Select(null);
         SelectForInspection(wire.Id);
         return true;
@@ -153,18 +155,15 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
         {
             if (draggingNode is not null && original is not null) { Drag(point); return true; }
             if (first is not null) { Pointer = point; return true; }
-            var hover = Hit(point)?.Id;
+            var hover = Selected is { } active && Hits(active, point) ? active.Id : Hit(point)?.Id;
             if (hover != HoveredId) { HoveredId = hover; return true; }
             return false;
         }
         if (input.Action == CanvasAction.Up && draggingNode is not null)
         {
             Drag(point);
-            var error = invalidEnd ? "Конец должен находиться на контакте или отверстии." : Selected is { } wire ? WireGeometry.Validate(project.Model, wire) : "Перемычка удалена.";
-            draggingNode = null; original = null; invalidEnd = false; DragAlignment = null;
-            if (error is not null) { project.CancelGesture(); project.StatusMessage = error; }
-            else project.EndGesture();
-            project.Refresh(); Refresh(); return true;
+            FinishWireEdit();
+            return true;
         }
         if (input.Action != CanvasAction.Down) return false;
         if (first is not null)
@@ -192,27 +191,22 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
                 if (Distance(points[i], point) <= PickRadiusMm)
                 { BeginDrag(selected, i - 1); return true; }
         }
-        var hit = Hit(point);
+        if (IsWiring && Selected is null && WireGeometry.Nearest(project.Model, point) is { } contact)
+            return PickContact(contact, point);
+        var hit = Selected is { } selectedWire && Hits(selectedWire, point) ? selectedWire : Hit(point);
         if (hit is not null)
         {
             var alreadySelected = selectedId == hit.Id;
             selectedId = hit.Id; project.Select(null); Refresh();
             if (alreadySelected)
             {
-                project.BeginGesture("Изгиб перемычки"); original = hit;
-                var nodes = hit.ControlPoints.ToList();
-                draggingNode = WireCurve.FindInsertionIndex(Points(hit), point, hit.IsStraight);
-                nodes.Insert(draggingNode.Value, point);
-                project.Model.Circuit.PutWire(new Wire(hit.Id, hit.Start, hit.End, hit.Color, nodes, hit.IsStraight)); project.Refresh();
+                BeginBend(hit, point);
             }
             return true;
         }
         if (IsWiring && WireGeometry.Nearest(project.Model, point) is { } endpoint)
         {
-            first = endpoint; Pointer = point;
-            project.StatusMessage = straightForNewWires ? "Щёлкните на холсте, чтобы поставить изгиб, или выберите конечный контакт." :
-                "Выберите второй конец; Esc — отмена.";
-            return true;
+            return PickContact(endpoint, point);
         }
         selectedId = null; Refresh(); return false;
     }
@@ -243,7 +237,7 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
     }
     private void BeginDrag(Wire wire, int index)
     { original = wire; draggingNode = index; Pointer = Points(wire)[index+1]; project.BeginGesture("Изменение перемычки"); }
-    private void Drag(LayoutPoint point)
+    private void Drag(LayoutPoint point, WireEndpoint? picked = null, bool spatial = false)
     {
         DragAlignment = null;
         Pointer = point;
@@ -251,7 +245,7 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
         var start = wire.Start; var end = wire.End; var nodes = wire.ControlPoints.ToArray();
         if (draggingNode == -1 || draggingNode == nodes.Length)
         {
-            var endpoint = WireGeometry.Nearest(project.Model, point);
+            var endpoint = spatial ? picked : WireGeometry.Nearest(project.Model, point);
             invalidEnd = endpoint is null;
             if (endpoint is null) { Pointer = point; return; }
             if (draggingNode == -1) start = endpoint; else end = endpoint;
@@ -303,20 +297,23 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
         return path;
     }
 
-    private Wire? Hit(LayoutPoint point)
+    internal IEnumerable<Wire> Hits(LayoutPoint point)
     {
         var wires = project.Model.Circuit.Wires;
-        for (var index = wires.Count - 1; index >= 0; index--)
-        {
-            var wire = wires[index];
-            if (GetPath(wire) is not { } path) continue;
-            var b = path.Bounds;
-            if (point.X < b.X - PickRadiusMm || point.X > b.Right + PickRadiusMm ||
-                point.Y < b.Y - PickRadiusMm || point.Y > b.Bottom + PickRadiusMm) continue;
-            for (var i = 1; i < path.Points.Count; i++)
-                if (SegmentDistance(point, path.Points[i - 1], path.Points[i]) <= PickRadiusMm) return wire;
-        }
-        return null;
+        for (var i = wires.Count - 1; i >= 0; i--)
+            if (Hits(wires[i], point)) yield return wires[i];
+    }
+    private Wire? Hit(LayoutPoint point) => Hits(point).FirstOrDefault();
+
+    private bool Hits(Wire wire, LayoutPoint point)
+    {
+        if (GetPath(wire) is not { } path) return false;
+        var b = path.Bounds;
+        if (point.X < b.X - PickRadiusMm || point.X > b.Right + PickRadiusMm ||
+            point.Y < b.Y - PickRadiusMm || point.Y > b.Bottom + PickRadiusMm) return false;
+        for (var i = 1; i < path.Points.Count; i++)
+            if (SegmentDistance(point, path.Points[i - 1], path.Points[i]) <= PickRadiusMm) return true;
+        return false;
     }
 
     private static double SegmentDistance(LayoutPoint p, LayoutPoint a, LayoutPoint b)

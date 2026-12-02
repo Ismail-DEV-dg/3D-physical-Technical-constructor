@@ -1,6 +1,7 @@
 using System.ComponentModel;
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media;
 using System.Windows.Media.Media3D;
 using CircuitEditor.App.ViewModels;
 using CircuitEditor.Core.Scene;
@@ -8,13 +9,20 @@ using HelixToolkit.Wpf;
 
 namespace CircuitEditor.App.Controls.ThreeD;
 
-public sealed class SceneViewport : HelixViewport3D
+public sealed partial class SceneViewport : HelixViewport3D
 {
     private readonly ScenePicking picking;
     private readonly Dictionary<Guid, SceneVisualNode> nodes = [];
     private readonly ModelVisual3D sceneRoot = new();
     private readonly ModelVisual3D shadowRoot = new();
+    private readonly GridLinesVisual3D grid = new()
+    {
+        Width = 240, Length = 240, MajorDistance = 20, MinorDistance = 10,
+        Normal = new(0, 0, 1), LengthDirection = new(1, 0, 0), Thickness = .1, Fill = Brushes.SlateGray
+    };
     private readonly SceneClick click = new();
+    private readonly SceneClick contextClick = new();
+    private readonly SceneEditing editing;
     private readonly SceneViewportSimulation playback;
     private readonly SceneHover hover;
     private ThreeDViewModel? workspace;
@@ -35,7 +43,6 @@ public sealed class SceneViewport : HelixViewport3D
     {
         picking = new(sceneRoot, nodes);
         playback = new(this);
-        hover = new(this, Find);
         RotateGesture = new MouseGesture(MouseAction.RightClick);
         PanGesture = new MouseGesture(MouseAction.MiddleClick);
         RotateGesture2 = new MouseGesture(MouseAction.None);
@@ -49,6 +56,8 @@ public sealed class SceneViewport : HelixViewport3D
         ModelUpDirection = new(0, 0, 1);
         Children.Add(shadowRoot);
         Children.Add(sceneRoot);
+        editing = new(this);
+        hover = new(this, Find, editing.HoverLabel);
         Loaded += (_, _) => Connect();
         Unloaded += (_, _) => Disconnect();
         IsVisibleChanged += (_, _) => { if (IsVisible) Connect(); else Disconnect(); };
@@ -79,6 +88,11 @@ public sealed class SceneViewport : HelixViewport3D
         vm.CameraRequested += MoveCamera;
         vm.SelectionChanged += SelectionChanged;
         vm.PropertyChanged += LayersChanged;
+        vm.EditCancelled += CancelEditing;
+        vm.EditPreviewChanged += RefreshEditingPreview;
+        vm.FocusSelectionRequested += FocusSelected;
+        vm.ZoomRequested += ZoomCamera;
+        if (vm.Mockup is { } mockup) mockup.PropertyChanged += MockupChanged;
         if (vm.Simulation is { } sim)
         {
             sim.FrameChanged += playback.QueueFrame;
@@ -91,6 +105,7 @@ public sealed class SceneViewport : HelixViewport3D
     {
         var vm = workspace;
         if (vm is null) return;
+        editing.Cancel();
         playback.ReleaseInteraction();
         playback.ClearFrames();
         if (vm.Simulation is { } sim)
@@ -105,6 +120,11 @@ public sealed class SceneViewport : HelixViewport3D
         vm.CameraRequested -= MoveCamera;
         vm.SelectionChanged -= SelectionChanged;
         vm.PropertyChanged -= LayersChanged;
+        vm.EditCancelled -= CancelEditing;
+        vm.EditPreviewChanged -= RefreshEditingPreview;
+        vm.FocusSelectionRequested -= FocusSelected;
+        vm.ZoomRequested -= ZoomCamera;
+        if (vm.Mockup is { } mockup) mockup.PropertyChanged -= MockupChanged;
         exportTarget?.Detach(this);
         exportTarget = null;
         workspace = null;
@@ -149,6 +169,7 @@ public sealed class SceneViewport : HelixViewport3D
             Remove(old);
         if (!ReferenceEquals(sceneRoot.Content, prepared.Lights)) sceneRoot.Content = prepared.Lights;
         bounds = prepared.Bounds;
+        UpdateGrid();
         foreach (var item in prepared.Nodes)
         {
             if (nodes.TryGetValue(item.Node.Id, out var previous))
@@ -161,7 +182,8 @@ public sealed class SceneViewport : HelixViewport3D
             picking.Add(visual);
         }
         UpdateLayers();
-        playback.QueueFrame(this, workspace?.Simulation?.State ?? new());
+        editing.RefreshAdorners();
+        playback.RefreshNetColors();
         if (!initialized && nodes.Count > 0 && Camera is ProjectionCamera camera)
         {
             SceneCamera.Apply(camera, bounds, SceneCameraView.Initial, Aspect, false);
@@ -184,18 +206,52 @@ public sealed class SceneViewport : HelixViewport3D
         if (Camera is ProjectionCamera camera) SceneCamera.Apply(camera, bounds, view, Aspect, true);
     }
 
+    private void FocusSelected(object? sender, EventArgs args)
+    {
+        if (workspace?.SelectedId is { } id && nodes.TryGetValue(id, out var visual) && Camera is ProjectionCamera camera)
+            SceneCamera.Apply(camera, visual.Node.Bounds, SceneCameraView.Fit, Aspect, true);
+    }
+
+    private void ZoomCamera(object? sender, double factor)
+    {
+        if (Camera is not ProjectionCamera camera) return;
+        var look = camera.LookDirection * factor;
+        camera.AnimateTo(camera.Position + camera.LookDirection - look, look, camera.UpDirection, 140);
+    }
+
     private double Aspect => ActualWidth / Math.Max(1, ActualHeight);
-    private void SelectionChanged(object? sender, EventArgs args) => UpdateLayers();
+    private void SelectionChanged(object? sender, EventArgs args)
+    {
+        UpdateLayers();
+        editing.RefreshAdorners();
+    }
     private void LayersChanged(object? sender, PropertyChangedEventArgs args)
     {
+        if (args.PropertyName == nameof(ThreeDViewModel.ShowGrid)) UpdateGrid();
         if (args.PropertyName is nameof(ThreeDViewModel.ShowBoards) or nameof(ThreeDViewModel.ShowBreadboard)
-            or nameof(ThreeDViewModel.ShowLabels) or nameof(ThreeDViewModel.ShowWires)) UpdateLayers();
+            or nameof(ThreeDViewModel.ShowLabels) or nameof(ThreeDViewModel.ShowWires))
+        {
+            UpdateLayers();
+            editing.RefreshAdorners();
+        }
+    }
+
+    private void UpdateGrid()
+    {
+        if (workspace?.ShowGrid != true)
+        {
+            Children.Remove(grid);
+            return;
+        }
+        grid.Center = new((bounds.Min.X + bounds.Max.X) / 2, -(bounds.Min.Y + bounds.Max.Y) / 2, -.25);
+        if (!Children.Contains(grid)) Children.Insert(0, grid);
     }
 
     private void UpdateLayers()
     {
         if (workspace is not { } vm) return;
         var selection = vm.SelectedId;
+        var selectedParts = vm.Project?.Components.Where(part => part.IsSelected).Select(part => part.Model.Id).ToHashSet();
         foreach (var visual in nodes.Values)
         {
             var show = vm.Layers.Shows(visual.Node.Layer);
@@ -203,7 +259,8 @@ public sealed class SceneViewport : HelixViewport3D
                 Attach(shadow, show, shadowRoot);
             Attach(visual.Body, show);
             Attach(visual.Labels, show && labelsReadable && vm.Layers.Labels && visual.Labels.Content is not null);
-            Attach(visual.Outline, show && selection == visual.Node.Id && visual.Node.Layer != SceneLayer.Wire);
+            Attach(visual.Outline, show && visual.Node.Layer != SceneLayer.Wire &&
+                (selection == visual.Node.Id || selectedParts?.Contains(visual.Node.Id) == true));
             if (visual.Node.Layer == SceneLayer.Wire)
                 visual.SelectWire(selection == visual.Node.Id);
         }
@@ -223,9 +280,16 @@ public sealed class SceneViewport : HelixViewport3D
     internal string? ExportWithoutShadows(Func<string?> export)
     {
         Children.Remove(shadowRoot);
-        try { return export(); }
-        finally { Children.Insert(0, shadowRoot); }
+        var hasGrid = Children.Remove(grid);
+        try { return editing.WithoutPreview(export, hideNotes: true); }
+        finally
+        {
+            if (hasGrid) Children.Insert(0, grid);
+            Children.Insert(hasGrid ? 1 : 0, shadowRoot);
+        }
     }
+
+    internal string? ExportWithoutPreview(Func<string?> export) => editing.WithoutPreview(export, hideNotes: false);
 
     private void Attach(ModelVisual3D visual, bool visible, ModelVisual3D? root = null)
     {
@@ -236,60 +300,11 @@ public sealed class SceneViewport : HelixViewport3D
         else root.Children.Remove(visual);
     }
 
-    protected override void OnPreviewMouseDown(MouseButtonEventArgs args)
-    {
-        if (Viewport is { } viewport && args.ChangedButton == MouseButton.Left)
-        {
-            var at = args.GetPosition(viewport);
-            click.Begin(at.X, at.Y);
-            if (playback.BeginInteraction(at)) args.Handled = true;
-        }
-        else click.Cancel();
-        base.OnPreviewMouseDown(args);
-    }
-
-    protected override void OnPreviewMouseUp(MouseButtonEventArgs args)
-    {
-        if (Viewport is { } viewport && args.ChangedButton == MouseButton.Left)
-        {
-            var at = args.GetPosition(viewport);
-            playback.ReleaseInteraction();
-            if (click.Release(at.X, at.Y))
-            {
-                var node = Find(at);
-                workspace?.Pick(node?.Id, node?.Layer);
-                if (node?.Family == "switch" && workspace?.Simulation is { HasSession: true } sim) sim.Switch(node.Id);
-            }
-        }
-        base.OnPreviewMouseUp(args);
-    }
-
-    protected override void OnPreviewMouseMove(MouseEventArgs args)
-    {
-        if (Viewport is { } viewport)
-        {
-            var at = args.GetPosition(viewport);
-            click.Move(at.X, at.Y);
-            if (args.LeftButton == MouseButtonState.Pressed) playback.MoveKnob(at);
-            if (args.LeftButton == MouseButtonState.Released && args.RightButton == MouseButtonState.Released &&
-                args.MiddleButton == MouseButtonState.Released) hover.Observe(at);
-            else hover.Observe(null);
-        }
-        base.OnPreviewMouseMove(args);
-    }
-
-    protected override void OnMouseLeave(MouseEventArgs args)
-    {
-        if (!playback.IsInteracting) click.Cancel();
-        hover.Observe(null);
-        base.OnMouseLeave(args);
-    }
-
-    protected override void OnLostMouseCapture(MouseEventArgs args)
-    {
-        playback.ReleaseInteraction();
-        base.OnLostMouseCapture(args);
-    }
-
     internal SceneNode? Find(Point at) => Viewport is { } viewport ? picking.Find(viewport, at) : null;
+    private void CancelEditing(object? sender, EventArgs args) => editing.Cancel();
+    private void RefreshEditingPreview(object? sender, EventArgs args) => editing.RefreshAdorners();
+    private void MockupChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(BreadboardViewModel.ShowNetColors)) playback.RefreshNetColors();
+    }
 }

@@ -66,9 +66,7 @@ public sealed partial class BreadboardViewModel
         }
         if (!Project.CanEdit || (input.Pan && !input.RightClick) || input.Action != CanvasAction.Down || Project.Wiring.IsWiring) return false;
 
-        var hit = Project.Model.MockupNotes.LastOrDefault(note =>
-            CursorX >= note.X - 1 && CursorX <= note.X + Math.Max(5, note.Text.Length * 1.45) + 1 &&
-            CursorY >= note.Y - 1 && CursorY <= note.Y + 4);
+        var hit = NoteAt(new(CursorX, CursorY));
         if (input.RightClick && hit is null || !IsNoteToolActive && hit is null) return false;
         if (Project.InGesture) return true;
 
@@ -81,6 +79,10 @@ public sealed partial class BreadboardViewModel
         else OpenNoteEditor(input, hit);
         return true;
     }
+
+    internal MockupNote? NoteAt(LayoutPoint point) => Project.Model.MockupNotes.LastOrDefault(note =>
+        point.X >= note.X - 1 && point.X <= note.X + Math.Max(5, note.Text.Length * 1.45) + 1 &&
+        point.Y >= note.Y - 1 && point.Y <= note.Y + 4);
 
     private void OpenNoteEditor(CanvasInput input, MockupNote? hit)
     {

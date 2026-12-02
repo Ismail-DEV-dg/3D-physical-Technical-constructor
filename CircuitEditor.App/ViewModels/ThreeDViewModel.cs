@@ -7,8 +7,8 @@ using System.ComponentModel;
 namespace CircuitEditor.App.ViewModels;
 
 public sealed partial class ThreeDViewModel(ProjectViewModel? project = null, ISceneBuilder? builder = null,
-    SimulationViewModel? simulation = null)
-    : WorkspaceViewModel(WorkspaceKind.ThreeD, "3D", "04", "Трёхмерный вид", "Просмотр макета под любым углом")
+    SimulationViewModel? simulation = null, BreadboardViewModel? mockup = null)
+    : WorkspaceViewModel(WorkspaceKind.ThreeD, "3D", "04", "Трёхмерный вид", "Редактирование макета под любым углом")
 {
     public event EventHandler? SceneInvalidated;
     public event EventHandler<SceneCameraView>? CameraRequested;
@@ -18,6 +18,7 @@ public sealed partial class ThreeDViewModel(ProjectViewModel? project = null, IS
     [ObservableProperty] private bool showLabels = true;
     [ObservableProperty] private bool showBoards = true;
     [ObservableProperty] private bool showBreadboard = true;
+    [ObservableProperty] private bool showGrid;
     [ObservableProperty] private string notice = "";
     private bool active;
     private Guid? boardId;
@@ -34,6 +35,7 @@ public sealed partial class ThreeDViewModel(ProjectViewModel? project = null, IS
             project.ModelCommitted += Invalidate;
             project.ProjectReplaced += Replace;
             project.PropertyChanged += ProjectChanged;
+            project.Wiring.PropertyChanged += WireChanged;
             SceneInvalidated?.Invoke(this, EventArgs.Empty);
         }
         else
@@ -41,19 +43,23 @@ public sealed partial class ThreeDViewModel(ProjectViewModel? project = null, IS
             project.ModelCommitted -= Invalidate;
             project.ProjectReplaced -= Replace;
             project.PropertyChanged -= ProjectChanged;
+            project.Wiring.PropertyChanged -= WireChanged;
         }
     }
 
-    public void Pick(Guid? id, SceneLayer? layer)
+    public void Pick(Guid? id, SceneLayer? layer, bool additive = false)
     {
         boardId = layer == SceneLayer.Breadboard ? id : null;
         project?.Wiring.SelectForInspection(layer == SceneLayer.Wire ? id : null);
         project?.Select(layer is SceneLayer.Component or SceneLayer.Board
-            ? project.Components.FirstOrDefault(c => c.Model.Id == id) : null);
+            ? project.Components.FirstOrDefault(c => c.Model.Id == id) : null, additive);
+        mockup?.BoardInteraction.ClearSelection();
         SelectionChanged?.Invoke(this, EventArgs.Empty);
     }
 
     public SimulationViewModel? Simulation => simulation;
+    public ProjectViewModel? Project => project;
+    public BreadboardViewModel? Mockup => mockup;
 
     public ProjectSnapshot? Capture() => active && project is not null ? new(project.Model) : null;
     public SceneModel Build(ProjectSnapshot snapshot, CancellationToken token) =>
@@ -72,4 +78,22 @@ public sealed partial class ThreeDViewModel(ProjectViewModel? project = null, IS
         if (args.PropertyName is nameof(ProjectViewModel.SelectedComponent) or nameof(ProjectViewModel.Wiring))
             SelectionChanged?.Invoke(this, EventArgs.Empty);
     }
+
+    private void WireChanged(object? sender, PropertyChangedEventArgs args)
+    {
+        if (args.PropertyName == nameof(WireEditorViewModel.Selected) && project?.Wiring.Selected is { } wire &&
+            wire.Id != lastWireSelection)
+        {
+            lastWireSelection = wire.Id;
+            boardId = null;
+            SelectionChanged?.Invoke(this, EventArgs.Empty);
+        }
+        else if (args.PropertyName == nameof(WireEditorViewModel.Selected) && project?.Wiring.Selected is null &&
+                 lastWireSelection is not null)
+        {
+            lastWireSelection = null;
+            SelectionChanged?.Invoke(this, EventArgs.Empty);
+        }
+    }
+    private Guid? lastWireSelection;
 }

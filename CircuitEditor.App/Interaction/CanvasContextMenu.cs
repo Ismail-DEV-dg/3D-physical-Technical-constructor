@@ -6,6 +6,8 @@ using CircuitEditor.App.Controls;
 using CircuitEditor.App.ViewModels;
 using CircuitEditor.App.Views;
 using CircuitEditor.Core.Layout;
+using CircuitEditor.Core.Physical;
+using CircuitEditor.Core.Wiring;
 
 namespace CircuitEditor.App.Interaction;
 
@@ -26,6 +28,15 @@ internal static class CanvasContextMenu
         var menu = new ContextMenu { PlacementTarget = surface, Placement = PlacementMode.MousePoint };
         if (surface is BreadboardSurface { Scene: { IsEditingNote: false } mockup })
         {
+            var point = new LayoutPoint(PhysicalSettings.ToMillimeters((input.X - mockup.OffsetX) / mockup.Zoom),
+                PhysicalSettings.ToMillimeters((input.Y - mockup.OffsetY) / mockup.Zoom));
+            var hits = mockup.Project.Wiring.Hits(point).ToArray();
+            var contact = WireGeometry.Nearest(mockup.Project.Model, point);
+            if (hits.Length > 1 || hits.Length == 1 && contact is not null)
+            {
+                WirePickMenu.Add(menu, mockup.Project, hits.Select(wire => wire.Id),
+                    contact is null ? [] : [contact], point);
+            }
             var (colors, board, properties) = mockup.ContextAt(input.X, input.Y);
             if (colors is not null) AddColor(menu, surface, colors);
             if (properties) AddProperties(menu, surface, input, mockup.Project, mockup.Simulation, mockup.SelectedComponentScreenBounds());
@@ -42,14 +53,14 @@ internal static class CanvasContextMenu
         if (menu.HasItems) menu.IsOpen = true;
     }
 
-    private static void AddColor(ContextMenu menu, FrameworkElement surface, ColorPaletteViewModel colors)
+    internal static void AddColor(ContextMenu menu, FrameworkElement surface, ColorPaletteViewModel colors)
     {
         var item = new MenuItem { Header = "Изменить цвет" };
         item.Click += (_, _) => surface.Dispatcher.BeginInvoke(new Action(() => colors.OpenCommand.Execute(null)));
         menu.Items.Add(item);
     }
 
-    private static void AddProperties(ContextMenu menu, FrameworkElement surface, CanvasInput input,
+    internal static void AddProperties(ContextMenu menu, FrameworkElement surface, CanvasInput input,
         ProjectViewModel project, SimulationViewModel? simulation = null, LayoutRect? bounds = null)
     {
         var item = new MenuItem { Header = "Свойства" };
