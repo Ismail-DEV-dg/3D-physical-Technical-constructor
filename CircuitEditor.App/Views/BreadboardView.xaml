@@ -3,11 +3,11 @@
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:views="clr-namespace:CircuitEditor.App.Views"
  xmlns:controls="clr-namespace:CircuitEditor.App.Controls"
- xmlns:converters="clr-namespace:CircuitEditor.App.Converters"
+
  xmlns:input="clr-namespace:CircuitEditor.App.Interaction">
     <UserControl.Resources>
         <BooleanToVisibilityConverter x:Key="VisibleIf"/>
-        <converters:ToolbarLabelVisibilityConverter x:Key="ToolbarLabelVisibility"/>
+
         <Style x:Key="ToolRailButton" TargetType="Button" BasedOn="{StaticResource QuietAction}">
             <Setter Property="Width" Value="36"/>
             <Setter Property="Height" Value="36"/>
@@ -89,7 +89,7 @@
     </UserControl.Resources>
     <Grid>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="58"/>
+            <ColumnDefinition Width="65"/>
             <ColumnDefinition Width="*"/>
         </Grid.ColumnDefinitions>
 
@@ -168,6 +168,7 @@
                                             Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                             Command="{Binding Tag.ArmQuickPlacementCommand, RelativeSource={RelativeSource Self}}"
                                             CommandParameter="{Binding Id}" input:PaletteDragBehavior.QuickItem="{Binding Id}"
+                                            Width="44" Height="38" UseLayoutRounding="True" SnapsToDevicePixels="True"
                                             ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}" Margin="0,3,0,0">
                                         <Button.ContextMenu>
                                             <ContextMenu>
@@ -178,7 +179,8 @@
                                         </Button.ContextMenu>
                                         <Grid>
                                             <TextBlock Text="{Binding Symbol}" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="10"/>
-                                            <Image Source="{Binding Thumbnail}" Width="25" Height="20" Stretch="Uniform">
+                                            <Image Source="{Binding Thumbnail}" Width="42" Height="33" Stretch="Uniform"
+                                                   RenderOptions.BitmapScalingMode="HighQuality" SnapsToDevicePixels="True">
                                                 <Image.Style><Style TargetType="Image">
                                                     <Style.Triggers><DataTrigger Binding="{Binding Thumbnail}" Value="{x:Null}">
                                                         <Setter Property="Visibility" Value="Collapsed"/>
@@ -197,26 +199,18 @@
         </Border>
 
         <Border Grid.Column="1" Style="{StaticResource Panel}" ClipToBounds="True" Background="{DynamicResource WorkSurfaceBrush}">
-            <Grid x:Name="CanvasHost">
+            <Grid>
                 <Grid.RowDefinitions>
-                    <RowDefinition Height="Auto"/>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
-                <Border x:Name="CanvasToolbar" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource SubtleLineBrush}"
+                <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource SubtleLineBrush}"
                         BorderThickness="0,0,0,1" CornerRadius="7,7,0,0" Padding="7,3">
                     <DockPanel>
-                        <ToggleButton x:Name="SimulationHeader" DockPanel.Dock="Right" VerticalAlignment="Top"
-                                      Style="{StaticResource CanvasToggle}" IsChecked="{Binding IsSimulationSettingsOpen, Mode=TwoWay}"
-                                      ToolTip="Параметры симуляции" AutomationProperties.Name="Параметры симуляции">
-                            <StackPanel Orientation="Horizontal">
-                                <Path x:Name="Chevron" Style="{StaticResource CanvasToggleIcon}"
-                                      Data="M5,1 H8 L9,3 11,3 12,5 11,6 11,8 12,9 11,11 9,11 8,13 H5 L4,11 2,11 1,9 2,8 2,6 1,5 2,3 H4 Z M8.5,7 A2,2 0 1 1 4.5,7 A2,2 0 1 1 8.5,7"/>
-                                <TextBlock Text="Параметры симуляции" VerticalAlignment="Center"
-                                           Visibility="{Binding ActualWidth, ElementName=CanvasToolbar, Converter={StaticResource ToolbarLabelVisibility}}"/>
-                            </StackPanel>
-                        </ToggleButton>
+                        <views:SimulationSettingsButton DockPanel.Dock="Right" VerticalAlignment="Top"
+                                                        Tag="{Binding}"
+                                                        DataContext="{Binding DataContext.Simulation, RelativeSource={RelativeSource AncestorType=Window}}"/>
                         <WrapPanel VerticalAlignment="Center" IsEnabled="{Binding Project.CanEdit}">
                             <StackPanel Orientation="Horizontal">
                                 <Button Style="{StaticResource CanvasAction}" Content="↶ Отменить"
@@ -302,35 +296,7 @@
                     </DockPanel>
                 </Border>
 
-                    <Border x:Name="SimulationBody" Grid.Row="1"
-                            Margin="7" Padding="10,8" Style="{StaticResource Panel}"
-                            Visibility="{Binding IsSimulationSettingsOpen, Converter={StaticResource VisibleIf}}">
-                        <Border.MaxHeight>
-                            <MultiBinding Converter="{StaticResource PaneLimit}" ConverterParameter="InlineSimulation">
-                                <Binding ElementName="CanvasHost" Path="ActualHeight"/>
-                                <Binding ElementName="CanvasToolbar" Path="ActualHeight"/>
-                                <Binding ElementName="CanvasFooter" Path="ActualHeight"/>
-                            </MultiBinding>
-                        </Border.MaxHeight>
-                        <DockPanel>
-                            <DockPanel DockPanel.Dock="Top" Margin="5,0,0,4">
-                                <Button DockPanel.Dock="Right" Style="{StaticResource CanvasAction}" Content="×"
-                                        Command="{Binding CloseSimulationSettingsCommand}" ToolTip="Закрыть параметры"
-                                        AutomationProperties.Name="Закрыть параметры симуляции"/>
-                                <TextBlock Text="Параметры симуляции" VerticalAlignment="Center" FontWeight="SemiBold"/>
-                            </DockPanel>
-                            <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                                <StackPanel>
-                                    <views:SimulationToolbarView DataContext="{Binding Simulation}"/>
-                                    <CheckBox Margin="9,3,9,6" Content="Цвета по назначению выводов платы"
-                                              IsChecked="{Binding ShowNetColors}"
-                                              ToolTip="Питание — медный, сигналы — циан, земля — серый"/>
-                                </StackPanel>
-                            </ScrollViewer>
-                        </DockPanel>
-                    </Border>
-
-                <Grid Grid.Row="2" x:Name="CanvasViewport" ClipToBounds="True">
+                <Grid Grid.Row="1" x:Name="CanvasViewport" ClipToBounds="True">
                     <controls:BreadboardSurface Simulation="{Binding Simulation.State}" ShowVoltage="{Binding Simulation.ShowVoltage}"
                         ShowCurrent="{Binding Simulation.ShowCurrent}" Scene="{Binding}" Revision="{Binding Revision}"
                         AllowDrop="{Binding Project.CanEdit}" input:CanvasInputBehavior.Command="{Binding InputCommand}"
@@ -369,7 +335,7 @@
                         </Border>
                     </Canvas>
                 </Grid>
-                <Border Grid.Row="3" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource SubtleLineBrush}"
+                <Border Grid.Row="2" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource SubtleLineBrush}"
                         BorderThickness="0,1,0,0" Padding="10,6">
                     <TextBlock x:Name="CanvasFooter" TextTrimming="CharacterEllipsis" FontSize="11"
                                ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}">

@@ -11,7 +11,6 @@
    <TabItem Style="{StaticResource WorkspaceTab}" Padding="9,7" Header="Проблемы"><views:DiagnosticsView DataContext="{Binding DataContext.Diagnostics, RelativeSource={RelativeSource AncestorType=views:EditorLayoutView}}"/></TabItem>
    <TabItem Style="{StaticResource WorkspaceTab}" Padding="9,7" Header="Расчёт DC"><views:CalculationResultsView DataContext="{Binding Results}"/></TabItem>
    <TabItem Style="{StaticResource WorkspaceTab}" Padding="9,7" Header="Вывод"><views:OutputView DataContext="{Binding DataContext.Code.Output, RelativeSource={RelativeSource AncestorType=views:EditorLayoutView}}"/></TabItem>
-   <TabItem Style="{StaticResource WorkspaceTab}" Padding="9,7" Header="Симуляция"><views:SimulationInspectorView DataContext="{Binding DataContext.Simulation, RelativeSource={RelativeSource AncestorType=views:EditorLayoutView}}"/></TabItem>
   </TabControl>
  </Grid>
 </UserControl>

@@ -79,7 +79,13 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
         Diagnostics.Search = "";
         Code.RevealProblem(new(error.Message, error.SketchLine!.Value, error.SketchColumn ?? 1, "Error", error.Code));
     }
-    private void OpenSimulationPanel(object? sender, EventArgs e) => OnCodeTools(sender, 3);
+    private void OpenSimulationPanel(object? sender, EventArgs e)
+    {
+        if (Simulation is not { } simulation) return;
+        if (SelectedWorkspace.Kind is not (WorkspaceKind.Mockup or WorkspaceKind.ThreeD))
+            navigation.Navigate(WorkspaceKind.Mockup);
+        simulation.IsSettingsOpen = true;
+    }
     private void OnInspectRequested(object? sender, EventArgs e) => OnCodeTools(sender,Analysis?.InspectorTabIndex==2?1:0);
     [RelayCommand] private void Documentation(string? section) => errorHelp?.ShowSection(section ?? "home");
     [RelayCommand] private void ShowProblems(){Diagnostics.Source="Все";Diagnostics.Severity="Все";Diagnostics.Search="";OnCodeTools(this,0);}
@@ -279,6 +285,7 @@ public sealed partial class MainViewModel : ObservableObject, IDisposable
     {
         if (args.PropertyName == nameof(INavigationService.Current))
         {
+            if (Simulation is { } simulation) simulation.IsSettingsOpen = false;
             Project.LedColorPicker.IsOpen = false;
             Project.Wiring.ColorPicker.IsOpen = false;
             if (!IsMockup && !Project.InGesture) Project.Wiring.Cancel();

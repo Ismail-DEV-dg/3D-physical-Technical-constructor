@@ -9,16 +9,12 @@ public sealed partial class BreadboardViewModel
 {
     [ObservableProperty] private bool showWireLabels;
     [ObservableProperty] private bool showNetColors;
-    [ObservableProperty] private bool isSimulationSettingsOpen;
     partial void OnShowWireLabelsChanged(bool value) => Revision++;
     partial void OnShowNetColorsChanged(bool value) => Revision++;
 
     private string? pendingComponent;
     private int? pendingRotation;
     internal bool IsPlacementArmed => pendingComponent is not null;
-
-    [RelayCommand]
-    private void CloseSimulationSettings() => IsSimulationSettingsOpen = false;
 
     [RelayCommand]
     private void ToggleWireLabels() => ShowWireLabels = !ShowWireLabels;
@@ -58,7 +54,7 @@ public sealed partial class BreadboardViewModel
 
     private CanvasInput RouteTool(CanvasInput input)
     {
-        if (input.Action == CanvasAction.Cancel) CloseSimulationSettings();
+        if (input.Action == CanvasAction.Cancel && Simulation is { } simulation) simulation.IsSettingsOpen = false;
         if (input.Action == CanvasAction.Cancel || Project.Wiring.IsWiring)
         {
             pendingComponent = null;

@@ -2,9 +2,11 @@ using System.Globalization;
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using System.Windows.Threading;
 using CircuitEditor.App.Controls;
 using CircuitEditor.App.Services;
 using CircuitEditor.App.ViewModels;
@@ -308,26 +310,33 @@ internal static class PanelPresentationChecks
         }
         vm.NavigateCommand.Execute(WorkspaceKind.Mockup);
         window.UpdateLayout();
+        window.Dispatcher.Invoke(() => { }, DispatcherPriority.Loaded);
         var layout = (EditorLayoutView)window.FindName("EditorLayout");
         var mockup = Descendants<BreadboardView>(layout).Single();
-        var flyout = (FrameworkElement)mockup.FindName("SimulationBody");
+        var settings = Descendants<SimulationSettingsButton>(mockup).Single();
+        var flyout = (Popup)settings.FindName("SettingsPopup");
         var viewport = (FrameworkElement)mockup.FindName("CanvasViewport");
         var footer = (TextBlock)mockup.FindName("CanvasFooter");
         Assert.True(footer.TranslatePoint(new Point(), mockup).Y >=
                     viewport.TranslatePoint(new Point(0, viewport.ActualHeight), mockup).Y);
         var height = viewport.ActualHeight;
         var width = viewport.ActualWidth;
-        vm.Mockup.IsSimulationSettingsOpen = true;
+        vm.Simulation!.ShowConfigurationCommand.Execute(null);
         window.UpdateLayout();
-        Assert.True(flyout.IsVisible);
-        Assert.True(viewport.ActualHeight < height);
-        Assert.True(flyout.TranslatePoint(new Point(0, flyout.ActualHeight), mockup).Y
-                    <= viewport.TranslatePoint(new Point(), mockup).Y);
+        window.Dispatcher.Invoke(() => { }, DispatcherPriority.Loaded);
+        Assert.True(vm.Simulation.IsSettingsOpen);
+        Assert.True(flyout.IsOpen);
+        Assert.False(vm.Panels.Analysis.IsExpanded);
+        Assert.Equal(height, viewport.ActualHeight, 2);
         Assert.Equal(width, viewport.ActualWidth, 2);
-        Assert.True(flyout.ActualWidth <= width);
-         Assert.True(viewport.ActualHeight > 0 && flyout.ActualHeight <= height,
-             $"Settings {flyout.ActualHeight:F1}, viewport {height:F1} → {viewport.ActualHeight:F1}");
-        vm.Mockup.IsSimulationSettingsOpen = false;
+        vm.Simulation.ToggleSettingsSectionCommand.Execute(SimulationSettingsSection.Instruments);
+        Assert.Equal(SimulationSettingsSection.Instruments, vm.Simulation.SettingsSection);
+        vm.Simulation.ToggleSettingsSectionCommand.Execute(SimulationSettingsSection.Controller);
+        Assert.Equal(SimulationSettingsSection.Controller, vm.Simulation.SettingsSection);
+        vm.Simulation.ToggleSettingsSectionCommand.Execute(SimulationSettingsSection.Controller);
+        Assert.Equal(SimulationSettingsSection.None, vm.Simulation.SettingsSection);
+        vm.Simulation.CloseSettingsCommand.Execute(null);
+        Assert.False(flyout.IsOpen);
     }
 
     private static void Capture(FrameworkElement window, string file)

@@ -39,7 +39,7 @@ internal static class DiagnosticsPresentationChecks
             var layout=(EditorLayoutView)window.FindName("EditorLayout");
             Assert.Empty(Find<PropertiesView>(layout));
             var tools=(DockPane)layout.FindName("AnalysisPane");var tabs=Find<TabControl>(tools).Single();
-            Assert.Equal(new[]{"Проблемы","Расчёт DC","Вывод","Симуляция"},tabs.Items.Cast<TabItem>().Select(t=>t.Header.ToString()));
+            Assert.Equal(new[]{"Проблемы","Расчёт DC","Вывод"},tabs.Items.Cast<TabItem>().Select(t=>t.Header.ToString()));
             var list=Find<DiagnosticsView>(tools).Single();var message=Find<TextBox>(list).First(t=>t.DataContext is DiagnosticItemViewModel {Code:"LED_SHORT"});
             Assert.True(message.IsReadOnly);var row=(DiagnosticItemViewModel)message.DataContext;
             row.CopyCommand.Execute(null);Assert.Contains("LED_SHORT",services.Copied!);

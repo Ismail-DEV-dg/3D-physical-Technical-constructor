@@ -55,11 +55,23 @@ public sealed partial class SimulationViewModel : ObservableObject, IDisposable
     [ObservableProperty] private bool showCurrent;
     [ObservableProperty] private ComponentInputsViewModel? runtimeInputs;
     [ObservableProperty] private string status = "Сеанс остановлен";
+    [ObservableProperty] private bool isSettingsOpen;
+    [ObservableProperty] private SimulationSettingsSection settingsSection;
     public event EventHandler<SimulationState>? FrameChanged;
     public event EventHandler? ConfigurationRequested;
     public event EventHandler? SketchStarted;
 
     [RelayCommand] private void ShowConfiguration() => ConfigurationRequested?.Invoke(this, EventArgs.Empty);
+    [RelayCommand] private void CloseSettings() => IsSettingsOpen = false;
+
+    [RelayCommand]
+    private void ToggleSettingsSection(SimulationSettingsSection section) =>
+        SettingsSection = SettingsSection == section ? SimulationSettingsSection.None : section;
+
+    partial void OnIsSettingsOpenChanged(bool value)
+    {
+        if (!value) SettingsSection = SimulationSettingsSection.None;
+    }
 
     [RelayCommand(CanExecute = nameof(CanStart))]
     private void Start()

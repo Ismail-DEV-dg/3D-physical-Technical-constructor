@@ -7,6 +7,9 @@
         <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
         <Border Grid.Row="0" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource SubtleLineBrush}"
                 BorderThickness="0,0,0,1" Padding="9,7,9,3">
+        <DockPanel>
+        <views:SimulationSettingsButton DockPanel.Dock="Right" VerticalAlignment="Top" Margin="8,0,0,0"
+                                        DataContext="{Binding DataContext.Simulation, RelativeSource={RelativeSource AncestorType=Window}}"/>
         <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
         <StackPanel Orientation="Horizontal">
             <Button Content="Сверху" Command="{Binding TopCommand}" Margin="0,0,6,4"/>
@@ -14,7 +17,6 @@
             <Button Content="Изометрия" Command="{Binding IsometricCommand}" Margin="0,0,6,4"/>
             <Button Content="Показать всё" Command="{Binding FitCommand}" Margin="0,0,6,4"/>
             <Button Content="Сброс вида" Command="{Binding ResetCameraCommand}" Margin="0,0,16,4"/>
-            <Button Content="⚙" AutomationProperties.Name="Параметры симуляции" ToolTip="Параметры симуляции" Command="{Binding Simulation.ShowConfigurationCommand}" Margin="0,0,12,4"/>
             <CheckBox Content="Провода" IsChecked="{Binding ShowWires}" Margin="0,0,10,4" VerticalAlignment="Center"/>
             <CheckBox Content="Подписи" IsChecked="{Binding ShowLabels}" Margin="0,0,10,4" VerticalAlignment="Center"/>
             <CheckBox Content="Платы" IsChecked="{Binding ShowBoards}" Margin="0,0,10,4" VerticalAlignment="Center"/>
@@ -25,6 +27,7 @@
                 Margin="0,0,0,4" ToolTip="Геометрия и материалы видимой сцены"/>
         </StackPanel>
         </ScrollViewer>
+        </DockPanel>
         </Border>
         <threeD:SceneViewport Grid.Row="1" Background="{DynamicResource WorkSurfaceBrush}"
             AutomationProperties.Name="Трёхмерный вид макета"/>

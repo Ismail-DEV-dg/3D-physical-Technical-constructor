@@ -13,8 +13,6 @@ public sealed class PaneLimitConverter : IMultiValueConverter
     {
         if (values[0] is not double available) return BottomMaximum;
         if (parameter is "Bottom") return Math.Max(0, Math.Min(BottomMaximum, available - CanvasMinimumHeight - VerticalGap));
-        if (parameter is "InlineSimulation" && values.Length == 3 && values[1] is double toolbar && values[2] is double footer)
-            return Math.Clamp((available - toolbar - footer) * .4, 0, 145);
         if (values.Length < 7 || values[1] is not double leftSize || values[2] is not double rightSize
             || values[3] is not bool leftExpanded || values[4] is not bool rightExpanded
             || values[5] is not bool leftVisible || values[6] is not bool rightVisible) return RightMaximum;
