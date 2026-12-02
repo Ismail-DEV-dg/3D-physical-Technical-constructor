@@ -19,7 +19,8 @@ namespace CircuitEditor.Tests;
 public sealed class ProjectSampleTests
 {
     public static IEnumerable<object[]> SketchExamples() =>
-        new JsonProjectSampleRepository().Load().Select(sample => new object[] { sample.File });
+        new JsonProjectSampleRepository().Load().Where(sample => sample.ComponentId is null)
+            .Select(sample => new object[] { sample.File });
 
     [Theory]
     [MemberData(nameof(SketchExamples))]
@@ -255,7 +256,7 @@ public sealed class ProjectSampleTests
         }
     }
 
-    private static void AssertNoErcErrors(CircuitProject project, JsonElectricalLibraryRepository library, NetlistBuilder nets)
+    internal static void AssertNoErcErrors(CircuitProject project, JsonElectricalLibraryRepository library, NetlistBuilder nets)
     {
         IErcRule[] rules = [new SupplyShortRule(), new SourceConflictRule(), new BatteryShortRule(),
             new EspOvervoltageRule(), new DisconnectedSupplyRule(), new ChipSupplyRule(), new RequiredPinRule(),

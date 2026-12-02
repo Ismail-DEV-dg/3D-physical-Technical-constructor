@@ -1,0 +1,157 @@
+{
+  "sketch": {
+    "text": "void setup() {\n  Serial.begin(9600);\n}\n\nvoid loop() {\n  Serial.println(analogRead(A0));\n  delay(200);\n}\n",
+    "board": "Uno",
+    "name": "Lesson_thermistor",
+    "isValid": true,
+    "controllerComponentId": "732aa121-1000-4a74-8000-000000000001"
+  },
+  "simulationSetup": {
+    "scenario": null,
+    "instruments": {}
+  },
+  "schemaVersion": 4,
+  "libraryVersion": "1",
+  "components": [
+    {
+      "id": "732aa121-1000-4a74-8000-000000000001",
+      "definitionId": "arduino-uno",
+      "footprintId": "arduino-uno-r3",
+      "reference": "U1",
+      "value": "ATmega328P"
+    },
+    {
+      "id": "732aa121-1000-4a74-8000-000000000002",
+      "definitionId": "thermistor",
+      "footprintId": "ntc-10k-formed-axial",
+      "reference": "NTC1",
+      "value": "10 kΩ @ 25°C"
+    },
+    {
+      "id": "732aa121-1000-4a74-8000-000000000003",
+      "definitionId": "resistor",
+      "footprintId": "resistor-axial",
+      "reference": "R1",
+      "value": "10 kΩ"
+    }
+  ],
+  "embeddedChips": [],
+  "counters": {
+    "U": 1,
+    "NTC": 1,
+    "R": 1
+  },
+  "mockup": {
+    "732aa121-1000-4a74-8000-000000000001": {
+      "x": 8,
+      "y": 12,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "732aa121-1000-4a74-8000-000000000002": {
+      "x": 97,
+      "y": 28,
+      "rotation": 0,
+      "spanHoles": 6
+    },
+    "732aa121-1000-4a74-8000-000000000003": {
+      "x": 131,
+      "y": 55,
+      "rotation": 0,
+      "spanHoles": 4
+    }
+  },
+  "schematic": {
+    "732aa121-1000-4a74-8000-000000000001": {
+      "x": 32,
+      "y": 50,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "732aa121-1000-4a74-8000-000000000002": {
+      "x": 350,
+      "y": 69,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "732aa121-1000-4a74-8000-000000000003": {
+      "x": 645,
+      "y": 94,
+      "rotation": 0,
+      "spanHoles": 0
+    }
+  },
+  "breadboards": [],
+  "bindings": [],
+  "wires": [
+    {
+      "id": "732aa121-1000-4a74-8000-000000000300",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000001",
+        "terminalId": "5V"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000002",
+        "terminalId": "lead-1"
+      },
+      "color": "#FF525E",
+      "controlPoints": []
+    },
+    {
+      "id": "732aa121-1000-4a74-8000-000000000301",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000002",
+        "terminalId": "lead-2"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000003",
+        "terminalId": "lead-1"
+      },
+      "color": "#4A92FF",
+      "controlPoints": []
+    },
+    {
+      "id": "732aa121-1000-4a74-8000-000000000302",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000001",
+        "terminalId": "A0"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000003",
+        "terminalId": "lead-1"
+      },
+      "color": "#E8A32D",
+      "controlPoints": []
+    },
+    {
+      "id": "732aa121-1000-4a74-8000-000000000303",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000001",
+        "terminalId": "GND"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000003",
+        "terminalId": "lead-2"
+      },
+      "color": "#777F90",
+      "controlPoints": []
+    }
+  ],
+  "view": {
+    "active": "Mockup",
+    "mockupZoom": 0.89,
+    "mockupX": 24,
+    "mockupY": 22,
+    "schematicZoom": 0.7,
+    "schematicX": 30,
+    "schematicY": 25
+  }
+}

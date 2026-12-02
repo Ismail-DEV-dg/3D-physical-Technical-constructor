@@ -1,0 +1,240 @@
+{
+  "sketch": {
+    "text": "void setup() {\n  pinMode(4, OUTPUT);\n  pinMode(5, OUTPUT);\n  pinMode(6, OUTPUT);\n  digitalWrite(5, HIGH);\n  digitalWrite(6, HIGH);\n}\n\nvoid loop() {\n  digitalWrite(4, LOW);\n  delay(600);\n  digitalWrite(4, HIGH);\n  delay(600);\n}\n",
+    "board": "Uno",
+    "name": "Lesson_seven_segment",
+    "isValid": true,
+    "controllerComponentId": "732aa121-1000-4a74-8000-000000000001"
+  },
+  "simulationSetup": {
+    "scenario": null,
+    "instruments": {}
+  },
+  "schemaVersion": 4,
+  "libraryVersion": "1",
+  "components": [
+    {
+      "id": "732aa121-1000-4a74-8000-000000000001",
+      "definitionId": "arduino-uno",
+      "footprintId": "arduino-uno-r3",
+      "reference": "U1",
+      "value": "ATmega328P"
+    },
+    {
+      "id": "732aa121-1000-4a74-8000-000000000002",
+      "definitionId": "seven-segment",
+      "footprintId": "sc56-11ewa-common-cathode",
+      "reference": "SEG1",
+      "value": "Common cathode"
+    },
+    {
+      "id": "732aa121-1000-4a74-8000-000000000003",
+      "definitionId": "resistor",
+      "footprintId": "resistor-axial",
+      "reference": "R1",
+      "value": "330 Ω"
+    },
+    {
+      "id": "732aa121-1000-4a74-8000-000000000004",
+      "definitionId": "resistor",
+      "footprintId": "resistor-axial",
+      "reference": "R2",
+      "value": "330 Ω"
+    },
+    {
+      "id": "732aa121-1000-4a74-8000-000000000005",
+      "definitionId": "resistor",
+      "footprintId": "resistor-axial",
+      "reference": "R3",
+      "value": "330 Ω"
+    }
+  ],
+  "embeddedChips": [],
+  "counters": {
+    "U": 1,
+    "SEG": 1,
+    "R": 3
+  },
+  "mockup": {
+    "732aa121-1000-4a74-8000-000000000001": {
+      "x": 8,
+      "y": 12,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "732aa121-1000-4a74-8000-000000000002": {
+      "x": 143,
+      "y": 33,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "732aa121-1000-4a74-8000-000000000003": {
+      "x": 94,
+      "y": 22,
+      "rotation": 0,
+      "spanHoles": 4
+    },
+    "732aa121-1000-4a74-8000-000000000004": {
+      "x": 94,
+      "y": 39,
+      "rotation": 0,
+      "spanHoles": 4
+    },
+    "732aa121-1000-4a74-8000-000000000005": {
+      "x": 94,
+      "y": 56,
+      "rotation": 0,
+      "spanHoles": 4
+    }
+  },
+  "schematic": {
+    "732aa121-1000-4a74-8000-000000000001": {
+      "x": 32,
+      "y": 50,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "732aa121-1000-4a74-8000-000000000002": {
+      "x": 668,
+      "y": 85,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "732aa121-1000-4a74-8000-000000000003": {
+      "x": 350,
+      "y": 36,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "732aa121-1000-4a74-8000-000000000004": {
+      "x": 350,
+      "y": 266,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "732aa121-1000-4a74-8000-000000000005": {
+      "x": 350,
+      "y": 496,
+      "rotation": 0,
+      "spanHoles": 0
+    }
+  },
+  "breadboards": [],
+  "bindings": [],
+  "wires": [
+    {
+      "id": "732aa121-1000-4a74-8000-000000000300",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000001",
+        "terminalId": "GND"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000002",
+        "terminalId": "8"
+      },
+      "color": "#777F90",
+      "controlPoints": []
+    },
+    {
+      "id": "732aa121-1000-4a74-8000-000000000301",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000001",
+        "terminalId": "D4"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000003",
+        "terminalId": "lead-1"
+      },
+      "color": "#E8A32D",
+      "controlPoints": []
+    },
+    {
+      "id": "732aa121-1000-4a74-8000-000000000302",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000003",
+        "terminalId": "lead-2"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000002",
+        "terminalId": "7"
+      },
+      "color": "#E8A32D",
+      "controlPoints": []
+    },
+    {
+      "id": "732aa121-1000-4a74-8000-000000000303",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000001",
+        "terminalId": "D5"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000004",
+        "terminalId": "lead-1"
+      },
+      "color": "#4A92FF",
+      "controlPoints": []
+    },
+    {
+      "id": "732aa121-1000-4a74-8000-000000000304",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000004",
+        "terminalId": "lead-2"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000002",
+        "terminalId": "6"
+      },
+      "color": "#4A92FF",
+      "controlPoints": []
+    },
+    {
+      "id": "732aa121-1000-4a74-8000-000000000305",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000001",
+        "terminalId": "D6"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000005",
+        "terminalId": "lead-1"
+      },
+      "color": "#45BB84",
+      "controlPoints": []
+    },
+    {
+      "id": "732aa121-1000-4a74-8000-000000000306",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000005",
+        "terminalId": "lead-2"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000002",
+        "terminalId": "4"
+      },
+      "color": "#45BB84",
+      "controlPoints": []
+    }
+  ],
+  "view": {
+    "active": "Mockup",
+    "mockupZoom": 0.89,
+    "mockupX": 24,
+    "mockupY": 22,
+    "schematicZoom": 0.7,
+    "schematicX": 30,
+    "schematicY": 25
+  }
+}

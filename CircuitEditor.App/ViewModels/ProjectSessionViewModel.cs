@@ -41,6 +41,16 @@ public sealed partial class ProjectSessionViewModel : ObservableObject, IDisposa
         project.PropertyChanged += OnProjectChanged;
     }
     public IReadOnlyList<ProjectSampleViewModel> Samples { get; }
+    [ObservableProperty] private string sampleSearch = "";
+    public bool HasSampleMatches => Samples.Any(sample => sample.MatchesSearch);
+
+    partial void OnSampleSearchChanged(string value)
+    {
+        var terms = value.Replace('ё', 'е').Replace('Ё', 'Е').Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries);
+        foreach (var sample in Samples) sample.MatchSearch(terms);
+        OnPropertyChanged(nameof(HasSampleMatches));
+    }
+
     public ObservableCollection<RecentProjectViewModel> RecentFiles { get; } = [];
     public string ProjectName => $"{(project.IsDirty ? "* " : "")}{(path is null ? "Новый проект" : Path.GetFileName(path))}";
     public string Title => $"{ProjectName} — Circuit Editor";

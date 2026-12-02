@@ -1,0 +1,142 @@
+{
+  "sketch": {
+    "text": "void setup() {\n\n}\n\nvoid loop() {\n\n}\n",
+    "board": "Uno",
+    "name": "Lesson_battery",
+    "isValid": true
+  },
+  "simulationSetup": {
+    "scenario": null,
+    "instruments": {}
+  },
+  "schemaVersion": 4,
+  "libraryVersion": "1",
+  "components": [
+    {
+      "id": "732aa121-1000-4a74-8000-000000000001",
+      "definitionId": "battery",
+      "footprintId": "battery-block-with-leads",
+      "reference": "BAT1",
+      "value": "9 V"
+    },
+    {
+      "id": "732aa121-1000-4a74-8000-000000000002",
+      "definitionId": "resistor",
+      "footprintId": "resistor-axial",
+      "reference": "R1",
+      "value": "1 kΩ"
+    },
+    {
+      "id": "732aa121-1000-4a74-8000-000000000003",
+      "definitionId": "led",
+      "footprintId": "led-5mm",
+      "reference": "LED1",
+      "value": "Red LED",
+      "color": "#FF3B5C"
+    }
+  ],
+  "embeddedChips": [],
+  "counters": {
+    "BAT": 1,
+    "R": 1,
+    "LED": 1
+  },
+  "mockup": {
+    "732aa121-1000-4a74-8000-000000000001": {
+      "x": 65,
+      "y": 36,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "732aa121-1000-4a74-8000-000000000002": {
+      "x": 90,
+      "y": 38,
+      "rotation": 0,
+      "spanHoles": 4
+    },
+    "732aa121-1000-4a74-8000-000000000003": {
+      "x": 117,
+      "y": 38,
+      "rotation": 0,
+      "spanHoles": 0
+    }
+  },
+  "schematic": {
+    "732aa121-1000-4a74-8000-000000000001": {
+      "x": 32,
+      "y": 55,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "732aa121-1000-4a74-8000-000000000002": {
+      "x": 330,
+      "y": 55,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "732aa121-1000-4a74-8000-000000000003": {
+      "x": 630,
+      "y": 55,
+      "rotation": 0,
+      "spanHoles": 0
+    }
+  },
+  "breadboards": [],
+  "bindings": [],
+  "wires": [
+    {
+      "id": "732aa121-1000-4a74-8000-000000000300",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000001",
+        "terminalId": "positive"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000002",
+        "terminalId": "lead-1"
+      },
+      "color": "#4A92FF",
+      "controlPoints": []
+    },
+    {
+      "id": "732aa121-1000-4a74-8000-000000000301",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000002",
+        "terminalId": "lead-2"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000003",
+        "terminalId": "anode"
+      },
+      "color": "#E8A32D",
+      "controlPoints": []
+    },
+    {
+      "id": "732aa121-1000-4a74-8000-000000000302",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000003",
+        "terminalId": "cathode"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000001",
+        "terminalId": "negative"
+      },
+      "color": "#777F90",
+      "controlPoints": []
+    }
+  ],
+  "view": {
+    "active": "Mockup",
+    "mockupZoom": 0.89,
+    "mockupX": 24,
+    "mockupY": 22,
+    "schematicZoom": 0.7,
+    "schematicX": 30,
+    "schematicY": 25
+  }
+}

@@ -1,0 +1,161 @@
+{
+  "sketch": {
+    "text": "void setup() {\n\n}\n\nvoid loop() {\n\n}\n",
+    "board": "Uno",
+    "name": "Lesson_breadboard",
+    "isValid": true,
+    "controllerComponentId": "732aa121-1000-4a74-8000-000000000001"
+  },
+  "simulationSetup": {
+    "scenario": null,
+    "instruments": {}
+  },
+  "schemaVersion": 4,
+  "libraryVersion": "1",
+  "components": [
+    {
+      "id": "732aa121-1000-4a74-8000-000000000001",
+      "definitionId": "arduino-uno",
+      "footprintId": "arduino-uno-r3",
+      "reference": "U1",
+      "value": "ATmega328P"
+    },
+    {
+      "id": "732aa121-1000-4a74-8000-000000000002",
+      "definitionId": "resistor",
+      "footprintId": "resistor-axial",
+      "reference": "R1",
+      "value": "1 kΩ"
+    },
+    {
+      "id": "732aa121-1000-4a74-8000-000000000003",
+      "definitionId": "led",
+      "footprintId": "led-5mm",
+      "reference": "LED1",
+      "value": "Red LED",
+      "color": "#FF3B5C"
+    }
+  ],
+  "embeddedChips": [],
+  "counters": {
+    "U": 1,
+    "R": 1,
+    "LED": 1
+  },
+  "mockup": {
+    "732aa121-1000-4a74-8000-000000000001": {
+      "x": 8,
+      "y": 12,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "732aa121-1000-4a74-8000-000000000002": {
+      "x": 105.16,
+      "y": 15.62,
+      "rotation": 90,
+      "spanHoles": 4
+    },
+    "732aa121-1000-4a74-8000-000000000003": {
+      "x": 112.78,
+      "y": 25.78,
+      "rotation": 90,
+      "spanHoles": 0
+    }
+  },
+  "schematic": {
+    "732aa121-1000-4a74-8000-000000000001": {
+      "x": 32,
+      "y": 50,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "732aa121-1000-4a74-8000-000000000002": {
+      "x": 350,
+      "y": 85,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "732aa121-1000-4a74-8000-000000000003": {
+      "x": 650,
+      "y": 85,
+      "rotation": 0,
+      "spanHoles": 0
+    }
+  },
+  "breadboards": [
+    {
+      "id": "732aa121-1000-4a74-8000-000000000500",
+      "definitionId": "breadboard-half-400",
+      "x": 95,
+      "y": 8,
+      "rotation": 0
+    }
+  ],
+  "bindings": [
+    {
+      "componentId": "732aa121-1000-4a74-8000-000000000002",
+      "contactId": "lead-1",
+      "boardId": "732aa121-1000-4a74-8000-000000000500",
+      "holeId": "left/A/02"
+    },
+    {
+      "componentId": "732aa121-1000-4a74-8000-000000000002",
+      "contactId": "lead-2",
+      "boardId": "732aa121-1000-4a74-8000-000000000500",
+      "holeId": "left/A/06"
+    },
+    {
+      "componentId": "732aa121-1000-4a74-8000-000000000003",
+      "contactId": "anode",
+      "boardId": "732aa121-1000-4a74-8000-000000000500",
+      "holeId": "left/D/06"
+    },
+    {
+      "componentId": "732aa121-1000-4a74-8000-000000000003",
+      "contactId": "cathode",
+      "boardId": "732aa121-1000-4a74-8000-000000000500",
+      "holeId": "left/D/07"
+    }
+  ],
+  "wires": [
+    {
+      "id": "732aa121-1000-4a74-8000-000000000300",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000001",
+        "terminalId": "5V"
+      },
+      "end": {
+        "kind": "BreadboardHole",
+        "ownerId": "732aa121-1000-4a74-8000-000000000500",
+        "terminalId": "left/B/02"
+      },
+      "color": "#FF525E",
+      "controlPoints": []
+    },
+    {
+      "id": "732aa121-1000-4a74-8000-000000000301",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000001",
+        "terminalId": "GND"
+      },
+      "end": {
+        "kind": "BreadboardHole",
+        "ownerId": "732aa121-1000-4a74-8000-000000000500",
+        "terminalId": "left/E/07"
+      },
+      "color": "#777F90",
+      "controlPoints": []
+    }
+  ],
+  "view": {
+    "active": "Mockup",
+    "mockupZoom": 0.85,
+    "mockupX": 24,
+    "mockupY": 22,
+    "schematicZoom": 0.7,
+    "schematicX": 30,
+    "schematicY": 25
+  }
+}

@@ -1,0 +1,149 @@
+{
+  "sketch": {
+    "text": "// Монтаж RL: 5V -> 1 kΩ -> 10 mH -> GND.\n// tau = L / R = 10 us. Нарастание тока здесь не моделируется.\n\nvoid setup() {}\nvoid loop() {}\n",
+    "board": "Uno",
+    "name": "Lesson_inductor",
+    "isValid": true,
+    "controllerComponentId": "732aa121-1000-4a74-8000-000000000001"
+  },
+  "simulationSetup": {
+    "scenario": null,
+    "instruments": {}
+  },
+  "schemaVersion": 4,
+  "libraryVersion": "1",
+  "components": [
+    {
+      "id": "732aa121-1000-4a74-8000-000000000001",
+      "definitionId": "arduino-uno",
+      "footprintId": "arduino-uno-r3",
+      "reference": "U1",
+      "value": "ATmega328P"
+    },
+    {
+      "id": "732aa121-1000-4a74-8000-000000000002",
+      "definitionId": "resistor",
+      "footprintId": "resistor-axial",
+      "reference": "R1",
+      "value": "1 kΩ"
+    },
+    {
+      "id": "732aa121-1000-4a74-8000-000000000003",
+      "definitionId": "inductor",
+      "footprintId": "inductor-axial-wound",
+      "reference": "L1",
+      "value": "10 mH"
+    }
+  ],
+  "embeddedChips": [],
+  "counters": {
+    "U": 1,
+    "R": 1,
+    "L": 1
+  },
+  "mockup": {
+    "732aa121-1000-4a74-8000-000000000001": {
+      "x": 8,
+      "y": 12,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "732aa121-1000-4a74-8000-000000000002": {
+      "x": 95,
+      "y": 25,
+      "rotation": 0,
+      "spanHoles": 4
+    },
+    "732aa121-1000-4a74-8000-000000000003": {
+      "x": 131,
+      "y": 42,
+      "rotation": 0,
+      "spanHoles": 6
+    }
+  },
+  "schematic": {
+    "732aa121-1000-4a74-8000-000000000001": {
+      "x": 32,
+      "y": 50,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "732aa121-1000-4a74-8000-000000000002": {
+      "x": 340,
+      "y": 72,
+      "rotation": 0,
+      "spanHoles": 0
+    },
+    "732aa121-1000-4a74-8000-000000000003": {
+      "x": 660,
+      "y": 100,
+      "rotation": 0,
+      "spanHoles": 0
+    }
+  },
+  "breadboards": [],
+  "bindings": [],
+  "wires": [
+    {
+      "id": "732aa121-1000-4a74-8000-000000000300",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000001",
+        "terminalId": "5V"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000002",
+        "terminalId": "lead-1"
+      },
+      "color": "#FF525E",
+      "controlPoints": []
+    },
+    {
+      "id": "732aa121-1000-4a74-8000-000000000301",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000002",
+        "terminalId": "lead-2"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000003",
+        "terminalId": "lead-1"
+      },
+      "color": "#4A92FF",
+      "controlPoints": []
+    },
+    {
+      "id": "732aa121-1000-4a74-8000-000000000302",
+      "start": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000003",
+        "terminalId": "lead-2"
+      },
+      "end": {
+        "kind": "ComponentContact",
+        "ownerId": "732aa121-1000-4a74-8000-000000000001",
+        "terminalId": "GND"
+      },
+      "color": "#777F90",
+      "controlPoints": []
+    }
+  ],
+  "view": {
+    "active": "Mockup",
+    "mockupZoom": 0.89,
+    "mockupX": 24,
+    "mockupY": 22,
+    "schematicZoom": 0.7,
+    "schematicX": 30,
+    "schematicY": 25
+  },
+  "mockupNotes": [
+    {
+      "x": 96,
+      "y": 55,
+      "text": "L/R = 10 мкс"
+    }
+  ]
+}

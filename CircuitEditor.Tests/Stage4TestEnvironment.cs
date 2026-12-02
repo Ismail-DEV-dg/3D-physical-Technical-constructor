@@ -27,13 +27,13 @@ internal sealed class Stage4TestEnvironment : IDialogService, IAutosaveService, 
     { ChipVersionQuestions++; return UseLibraryChip; }
     public Action? Tick { get; private set; }
     public byte[]? Exported { get; private set; }
-    public Stage4TestEnvironment()
+    public Stage4TestEnvironment(IProjectSampleRepository? samples = null)
     {
         Directory.CreateDirectory(Folder);
         Repository = new([new ProjectMigrationV1ToV2(), new ProjectMigrationV2ToV3(), new ProjectMigrationV3ToV4()],Path.Combine(Folder,"recovery.circ"));
         Mockup=TestProjectFactory.Mockup(Project); Schematic=new(Project);
         Navigation=new(Mockup,Schematic,new ChipViewModel(),new CodeViewModel());
-        Session=new(Project,Mockup,Schematic,Navigation,Repository,this,this,this,new JsonBreadboardRepository(),new Core.Services.ComponentInsertionService());
+        Session=new(Project,Mockup,Schematic,Navigation,Repository,this,this,this,new JsonBreadboardRepository(),new Core.Services.ComponentInsertionService(), samples: samples);
     }
     public string? OpenProject() => Target;
     public string? SaveFile(string filter,string extension,string? suggested=null) => Target;

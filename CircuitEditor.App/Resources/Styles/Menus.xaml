@@ -31,11 +31,33 @@
                 <Popup x:Name="PART_Popup" IsOpen="{Binding IsSubmenuOpen, RelativeSource={RelativeSource TemplatedParent}}"
                        PlacementTarget="{Binding RelativeSource={RelativeSource TemplatedParent}}"
                        Placement="Right" AllowsTransparency="True" Focusable="False" PopupAnimation="None">
-                    <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
-                            CornerRadius="8" Padding="5" MinWidth="210">
-                        <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
-                            <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" KeyboardNavigation.TabNavigation="Cycle"/>
-                        </ScrollViewer>
+                    <Border x:Name="SubmenuFrame" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource LineBrush}" BorderThickness="1"
+                            CornerRadius="8" Padding="5" MinWidth="320" Tag="{TemplateBinding Tag}">
+                        <DockPanel>
+                            <Grid x:Name="SampleSearch" DockPanel.Dock="Top" Margin="3,3,3,6">
+                                <TextBox x:Name="SampleQuery" AutomationProperties.Name="Поиск учебных примеров"
+                                         ToolTip="Название примера или компонента"
+                                         Text="{Binding Tag.SampleSearch, RelativeSource={RelativeSource TemplatedParent}, UpdateSourceTrigger=PropertyChanged}"/>
+                                <TextBlock Text="Найти пример или компонент…" Margin="9,0" VerticalAlignment="Center"
+                                           IsHitTestVisible="False" Foreground="{DynamicResource MutedBrush}">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Visibility" Value="Collapsed"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding Text, ElementName=SampleQuery}" Value="">
+                                                    <Setter Property="Visibility" Value="Visible"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                            <TextBlock x:Name="NoSampleResults" DockPanel.Dock="Top" Text="Ничего не найдено" Visibility="Collapsed"
+                                       Foreground="{DynamicResource MutedBrush}" Margin="9,4,9,8"/>
+                            <ScrollViewer x:Name="SubmenuScroll" MaxHeight="310" VerticalScrollBarVisibility="Auto" Focusable="False">
+                                <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Cycle" KeyboardNavigation.TabNavigation="Cycle"/>
+                            </ScrollViewer>
+                        </DockPanel>
                     </Border>
                 </Popup>
             </Grid>
@@ -47,6 +69,14 @@
                 </Trigger>
                 <Trigger Property="InputGestureText" Value=""><Setter TargetName="Shortcut" Property="Visibility" Value="Collapsed"/></Trigger>
                 <Trigger Property="HasItems" Value="True"><Setter TargetName="Arrow" Property="Visibility" Value="Visible"/></Trigger>
+                <Trigger Property="Tag" Value="{x:Null}">
+                    <Setter TargetName="SubmenuFrame" Property="MinWidth" Value="210"/>
+                    <Setter TargetName="SampleSearch" Property="Visibility" Value="Collapsed"/>
+                    <Setter TargetName="SubmenuScroll" Property="MaxHeight" Value="Infinity"/>
+                </Trigger>
+                <DataTrigger Binding="{Binding Tag.HasSampleMatches, ElementName=SubmenuFrame}" Value="False">
+                    <Setter TargetName="NoSampleResults" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
                 <Trigger Property="Role" Value="TopLevelHeader">
                     <Setter TargetName="PART_Popup" Property="Placement" Value="Bottom"/>
                     <Setter TargetName="Arrow" Property="Visibility" Value="Collapsed"/>

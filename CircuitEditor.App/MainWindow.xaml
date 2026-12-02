@@ -15,9 +15,22 @@
     <Window.Resources>
         <Style x:Key="ExampleItem" TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
             <Setter Property="Header" Value="{Binding Title}"/>
-            <Setter Property="ToolTip" Value="{Binding Description}"/>
+            <Setter Property="ToolTip">
+                <Setter.Value>
+                    <ToolTip Content="{Binding PlacementTarget.DataContext.Description, RelativeSource={RelativeSource Self}}">
+                        <ToolTip.ContentTemplate>
+                            <DataTemplate><TextBlock Text="{Binding}" TextWrapping="Wrap"/></DataTemplate>
+                        </ToolTip.ContentTemplate>
+                    </ToolTip>
+                </Setter.Value>
+            </Setter>
             <Setter Property="Command" Value="{Binding OpenCommand}"/>
             <Setter Property="CommandParameter" Value="{Binding Sample}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding MatchesSearch}" Value="False">
+                    <Setter Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
     </Window.Resources>
     <shell:WindowChrome.WindowChrome>
@@ -47,7 +60,7 @@
                         <MenuItem Header="Открыть…" Command="{Binding Session.OpenCommand}" ToolTip="{input:ShortcutHint Open}" InputGestureText="{input:ShortcutHint Open, KeysOnly=True}"/>
                         <MenuItem Header="Сохранить" Command="{Binding Session.SaveCommand}" ToolTip="{input:ShortcutHint Save}" InputGestureText="{input:ShortcutHint Save, KeysOnly=True}"/>
                         <MenuItem Header="Сохранить как…" Command="{Binding Session.SaveAsCommand}" ToolTip="{input:ShortcutHint SaveAs}" InputGestureText="{input:ShortcutHint SaveAs, KeysOnly=True}"/>
-                        <MenuItem Header="Примеры" ItemsSource="{Binding Session.Samples}" ItemContainerStyle="{StaticResource ExampleItem}"/>
+                        <MenuItem Header="Примеры" Tag="{Binding Session}" ItemsSource="{Binding Session.Samples}" ItemContainerStyle="{StaticResource ExampleItem}"/>
                         <MenuItem Header="Последние файлы" ItemsSource="{Binding Session.RecentFiles}">
                             <MenuItem.ItemContainerStyle><Style TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
                                 <Setter Property="Header" Value="{Binding Path}"/><Setter Property="Command" Value="{Binding OpenCommand}"/>
@@ -96,7 +109,7 @@
                     </MenuItem>
                     <MenuItem Header="_Справка">
                         <MenuItem Header="Документация…" Command="{Binding DocumentationCommand}"/>
-                        <MenuItem Header="Учебные примеры" ItemsSource="{Binding Session.Samples}" ItemContainerStyle="{StaticResource ExampleItem}"/>
+                        <MenuItem Header="Учебные примеры" Tag="{Binding Session}" ItemsSource="{Binding Session.Samples}" ItemContainerStyle="{StaticResource ExampleItem}"/>
                         <Separator/>
                         <MenuItem Header="Горячие клавиши…" ToolTip="{input:ShortcutHint Help}" InputGestureText="{input:ShortcutHint Help, KeysOnly=True}" Command="{Binding ShortcutHelpCommand}"/>
                         <MenuItem Header="Показать все компоненты" Command="{Binding ShowAllComponentsCommand}"/>
