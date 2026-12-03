@@ -13,6 +13,38 @@ namespace CircuitEditor.Tests;
 public sealed class SketchLaunchTests
 {
     [Fact]
+    public void HeaderStartsAndStopsABatteryCircuitWithAnEmptySketch()
+    {
+        using var design = new ElectricalTestCircuit();
+        var battery = design.Add("battery");
+        var resistor = design.Add("resistor");
+        var led = design.Add("led");
+        design.Wire(battery, "+", resistor, "1");
+        design.Wire(resistor, "2", led, "A");
+        design.Wire(led, "K", battery, "-");
+        design.Project.Refresh();
+        design.Project.UpdateSketch(new(""));
+        var scenarios = new JsonScenarioRepository();
+        using var playback = CreatePlayback(scenarios);
+        var pulse = new TestSimulationPulse();
+        using var simulation = new SimulationViewModel(design.Project, playback, pulse, scenarios);
+
+        Assert.Empty(simulation.State.Components);
+        Assert.False(design.Project.IsComponentLocked(battery));
+        simulation.RunOrStopCommand.Execute(null);
+        Assert.True(SpinWait.SpinUntil(() =>
+        {
+            pulse.TickOnce();
+            return simulation.State.Components.GetValueOrDefault(led.Model.Id)?.Intensity > 0;
+        }, TimeSpan.FromSeconds(5)), simulation.State.Failure);
+        Assert.Equal(Core.Code.SketchDocument.StarterText, design.Project.Model.Sketch.Text);
+        Assert.True(simulation.CanStopFromHeader);
+        simulation.RunOrStopCommand.Execute(null);
+        Assert.Empty(simulation.State.Components);
+        Assert.False(design.Project.IsComponentLocked(battery));
+    }
+
+    [Fact]
     public void HeaderButtonStopsTheSessionAndStartsAnewOnTheNextClick()
     {
         using var design = new ElectricalTestCircuit();
@@ -139,7 +171,7 @@ public sealed class SketchLaunchTests
     {
         var electrical = new JsonElectricalLibraryRepository();
         return new(new SimulationSessionFactory(new NetlistBuilder(electrical), new DcSolver(electrical),
-            new JsonSimulationModelRepository(), new ScenarioRunner(scenarios), [],
+            new JsonSimulationModelRepository(), new ScenarioRunner(scenarios), [new Simulation.Components.LedBehavior()],
             sketches: new SketchRunner(new JsonCodeTemplateRepository())));
     }
 }

@@ -27,6 +27,8 @@ public sealed partial class BreadboardViewModel
         if (Project.InGesture || IsPlacementArmed) return default;
         var point = new LayoutPoint(PhysicalSettings.ToMillimeters((x - OffsetX) / Zoom),
             PhysicalSettings.ToMillimeters((y - OffsetY) / Zoom));
+        BoardInteraction.ClearSelection();
+        if (Project.CanEdit && Project.Wiring.SelectAt(point)) return (Project.Wiring.ColorPicker, null, true);
         var component = Project.Components.LastOrDefault(item => Hit(item, point.X, point.Y));
         if (component is not null && Project.IsComponentLocked(component))
         {
@@ -34,14 +36,12 @@ public sealed partial class BreadboardViewModel
             Project.Select(component);
             return (null, null, Simulation.RuntimeInputs is not null);
         }
-        BoardInteraction.ClearSelection();
         if (component is not null)
         {
             Project.Select(component);
             return (component.ShowsColor ? Project.LedColorPicker : null, null, true);
         }
         if (!Project.CanEdit) return default;
-        if (Project.Wiring.SelectAt(point)) return (Project.Wiring.ColorPicker, null, true);
         return BoardInteraction.SelectForMenu(point) ? (null, BoardInteraction, false) : default;
     }
 }

@@ -8,6 +8,37 @@ namespace CircuitEditor.Tests;
 public sealed class WireEditingTests
 {
     [Fact]
+    public void ShortJumperOnUnoCanBeSelectedRecoloredAndDeleted()
+    {
+        using var design = new ElectricalTestCircuit();
+        var board = design.Add("arduino-uno");
+        var layout = design.Environment.Mockup;
+        design.Wire(board, "D0", board, "D1");
+        design.Project.Refresh();
+        var wire = Assert.Single(design.Project.Model.Circuit.Wires);
+        var ends = design.Project.Wiring.Points(wire);
+        var x = layout.OffsetX + PhysicalSettings.ToPixels((ends[0].X + ends[1].X) / 2) * layout.Zoom;
+        var y = layout.OffsetY + PhysicalSettings.ToPixels((ends[0].Y + ends[1].Y) / 2) * layout.Zoom;
+        layout.InputCommand.Execute(new(CanvasAction.Down, x, y));
+        layout.InputCommand.Execute(new(CanvasAction.Up, x, y));
+        Assert.Null(design.Project.SelectedComponent);
+        Assert.Equal(wire.Id, design.Project.Wiring.Selected?.Id);
+        var (palette, _, _) = layout.ContextAt(x, y);
+        Assert.Same(design.Project.Wiring.ColorPicker, palette);
+        palette!.IsOpen = true;
+        design.Project.Select(board);
+        palette.Hue = 120;
+        palette.Saturation = 1;
+        palette.Brightness = 1;
+        palette.ApplyCommand.Execute(null);
+        Assert.Equal("#00FF00", Assert.Single(design.Project.Model.Circuit.Wires).Color);
+        layout.InputCommand.Execute(new(CanvasAction.Down, x, y));
+        layout.InputCommand.Execute(new(CanvasAction.Up, x, y));
+        layout.InputCommand.Execute(new(CanvasAction.Delete));
+        Assert.Empty(design.Project.Model.Circuit.Wires);
+        Assert.Single(design.Project.Components);
+    }
+    [Fact]
     public void OverlappingWiresCanBeEditedIndividuallyAndTheirSharedContactCanBeReused()
     {
         using var environment = new Stage4TestEnvironment();

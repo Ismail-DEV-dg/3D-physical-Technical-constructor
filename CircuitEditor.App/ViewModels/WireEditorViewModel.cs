@@ -29,6 +29,13 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
     private Guid? hoveredId;
     [ObservableProperty] private LayoutPoint pointer;
     public Wire? Selected => selectedId is Guid id ? project.Model.Circuit.Wires.FirstOrDefault(w => w.Id == id) : null;
+    internal Guid? MenuPreviewId { get; private set; }
+    internal void PreviewMenuWire(Guid? id)
+    {
+        if (MenuPreviewId == id) return;
+        MenuPreviewId = id;
+        project.InvalidatePresentation();
+    }
     public bool HasSelection => Selected is not null;
     public string? EndpointSummary
     {
@@ -96,24 +103,32 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
         return dx <= AlignmentCaptureMm ? point with { X = anchor.X } : point;
     }
     private ColorPaletteViewModel? colorPicker;
-    public ColorPaletteViewModel ColorPicker => colorPicker ??= new(() => Color, value => Color = value);
+    private Guid? paletteWire;
+    private Wire? GetWire(Guid? id) => id is not null ? project.Model.Circuit.Wires.FirstOrDefault(wire => wire.Id == id) : null;
+    public ColorPaletteViewModel ColorPicker => colorPicker ??= new(
+        () => colorPicker?.IsOpen == true ? GetWire(paletteWire)?.Color ?? color : Color,
+        value => Recolor(paletteWire, value),
+        opened => paletteWire = opened ? selectedId : null);
     private string color = WirePalette.Colors[0];
     public string Color
     {
         get => Selected?.Color ?? color;
-        set
+        set => Recolor(selectedId, value);
+    }
+    private void Recolor(Guid? id, string value)
+    {
+        if (!project.CanEdit || !ComponentProperties.IsColor(value)) return;
+        var wire = GetWire(id);
+        if (id is not null && wire is null) return;
+        value = value.ToUpperInvariant();
+        color = value;
+        if (wire is not null && wire.Color != value)
         {
-            if (!project.CanEdit || !ComponentProperties.IsColor(value)) return;
-            value = value.ToUpperInvariant();
-            color = value;
-            if (Selected is { } wire && wire.Color != value)
-            {
-                project.Model.Circuit.PutWire(new Wire(wire.Id, wire.Start, wire.End, value, wire.ControlPoints, wire.IsStraight));
-                project.Refresh();
-            }
-            OnPropertyChanged();
-            colorPicker?.Refresh();
+            project.Model.Circuit.PutWire(new Wire(wire.Id, wire.Start, wire.End, value, wire.ControlPoints, wire.IsStraight));
+            project.Refresh();
         }
+        OnPropertyChanged(nameof(Color));
+        colorPicker?.Refresh();
     }
     private bool straightForNewWires;
     public bool IsStraight

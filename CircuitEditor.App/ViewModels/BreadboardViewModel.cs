@@ -128,9 +128,15 @@ public sealed partial class BreadboardViewModel : WorkspaceViewModel, IDisposabl
         if (input.Action == CanvasAction.DropPreview) { PreviewPalette(input); return; }
         if (input.Action == CanvasAction.Drop) { DropFromPalette(input); return; }
         if ((heldNote is not null && RouteNote(input)) || RouteNetInspection(input) || RouteRuler(input) || RouteNote(input)) return;
-        if(Project.CanEdit && BoardInteraction.Handle(input,new(CursorX,CursorY))){Revision++;return;}
-        var componentDrag=input.Action==CanvasAction.Down && !Project.Wiring.IsWiring && !Project.Wiring.HasSelection && Project.Components.Any(c=>Hit(c,CursorX,CursorY));
-        if (dragging is null && rotatingKnob is null && !panning && !componentDrag && Project.Wiring.Handle(input, new(CursorX, CursorY))) { Revision++; return; }
+        var pointer = new LayoutPoint(CursorX, CursorY);
+        if (!BoardInteraction.IsDragging && dragging is null && rotatingKnob is null && !panning &&
+            Project.Wiring.Handle(input, pointer))
+        {
+            if (input.Action == CanvasAction.Down) BoardInteraction.ClearSelection();
+            Revision++;
+            return;
+        }
+        if (Project.CanEdit && BoardInteraction.Handle(input, pointer)) { Revision++; return; }
         switch (input.Action)
         {
             case CanvasAction.Down:

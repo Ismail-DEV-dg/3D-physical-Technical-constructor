@@ -8,7 +8,8 @@ namespace CircuitEditor.App.Interaction;
 internal static class WirePickMenu
 {
     internal static void Add(ContextMenu menu, ProjectViewModel project, IEnumerable<Guid> wires,
-        IEnumerable<WireEndpoint> contacts, LayoutPoint point, Action? selected = null, bool orthogonal = false)
+        IEnumerable<WireEndpoint> contacts, LayoutPoint point, Action? selected = null, bool orthogonal = false,
+        bool previewWires = false)
     {
         var editor = project.Wiring;
         foreach (var id in wires.Distinct())
@@ -16,6 +17,11 @@ internal static class WirePickMenu
             if (project.Model.Circuit.Wires.FirstOrDefault(wire => wire.Id == id) is not { } wire) continue;
             var entry = new MenuItem { Header = $"Провод  {editor.DescribeWire(wire)}", IsCheckable = true,
                 IsChecked = editor.Selected?.Id == wire.Id };
+            if (previewWires)
+            {
+                entry.MouseEnter += (_, _) => editor.PreviewMenuWire(id);
+                entry.MouseLeave += (_, _) => { if (editor.MenuPreviewId == id) editor.PreviewMenuWire(null); };
+            }
             entry.Click += (_, _) =>
             {
                 editor.Cancel();
@@ -26,6 +32,7 @@ internal static class WirePickMenu
             };
             menu.Items.Add(entry);
         }
+        if (previewWires) menu.Closed += (_, _) => editor.PreviewMenuWire(null);
         if (!project.CanEdit) return;
         foreach (var contact in contacts.Distinct())
         {

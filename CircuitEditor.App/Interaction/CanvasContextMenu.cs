@@ -35,7 +35,7 @@ internal static class CanvasContextMenu
             if (hits.Length > 1 || hits.Length == 1 && contact is not null)
             {
                 WirePickMenu.Add(menu, mockup.Project, hits.Select(wire => wire.Id),
-                    contact is null ? [] : [contact], point);
+                    contact is null ? [] : [contact], point, previewWires: true);
             }
             var (colors, board, properties) = mockup.ContextAt(input.X, input.Y);
             if (colors is not null) AddColor(menu, surface, colors);

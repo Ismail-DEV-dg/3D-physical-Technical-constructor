@@ -32,7 +32,7 @@ internal static class LedDrawing
             path.LineTo(new(right, baseY), true, false);
         }
         var fill = new LinearGradientBrush(
-            Color.FromRgb((byte)(color.R * .47), (byte)(color.G * .47), (byte)(color.B * .47)), color, 20);
+            Shade(color, .24), Shade(color, .58), 20);
         var edge = new SolidColorBrush(Color.FromRgb(
             (byte)(color.R * .26 + 14), (byte)(color.G * .26 + 14), (byte)(color.B * .26 + 14)));
         dc.DrawGeometry(fill, new Pen(edge, .18), shape);
@@ -40,4 +40,7 @@ internal static class LedDrawing
             new Rect(body.X, baseY - .35, body.Width, .75), .18, .18);
         dc.DrawRoundedRectangle(PhysicalDrawing.Ink("#65FFFFFF"), null, new Rect(left + .65, shoulder - .15, .28, 1.8), .14, .14);
     }
+
+    private static Color Shade(Color color, double factor) =>
+        Color.FromRgb((byte)(color.R * factor), (byte)(color.G * factor), (byte)(color.B * factor));
 }

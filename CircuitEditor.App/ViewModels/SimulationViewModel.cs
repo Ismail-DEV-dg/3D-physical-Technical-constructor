@@ -156,7 +156,9 @@ public sealed partial class SimulationViewModel : ObservableObject, IDisposable
     private void OnFrame(object? sender, EventArgs e)
     {
         if (playback.TakeFrame() is not { } frame) return;
-        SetFrame(frame);
+        SetFrame(frame.IsHalted
+            ? new(frame.Microseconds, true, frame.Failure) { Diagnostics = frame.Diagnostics, Serial = frame.Serial }
+            : frame);
         if (frame.IsHalted)
         {
             pulse.Stop();

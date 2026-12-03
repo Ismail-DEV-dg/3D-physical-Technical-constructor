@@ -13,6 +13,10 @@ public sealed record SketchDocument(string Text = SketchDocument.StarterText, Bo
         return text == Text ? this : this with { Text = text };
     }
 
+    /// <summary>Определяет шаблон без команд с учётом пробелов и комментариев.</summary>
+    public bool ContainsOnlyStarter() => CppTokenScanner.Scan(WithEntryPoints().Text, includeLiterals: true)
+        .Select(token => token.Text).SequenceEqual(CppTokenScanner.Scan(StarterText).Select(token => token.Text));
+
     /// <summary>Максимальный размер текста для защиты загрузки и редактора.</summary>
     public const int MaximumTextLength = 2_000_000;
     /// <summary>Проверяет поля, не обращаясь к файловой системе.</summary>

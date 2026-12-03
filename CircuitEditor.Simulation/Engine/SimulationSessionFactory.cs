@@ -32,6 +32,11 @@ public sealed class SimulationSessionFactory(INetlistBuilder nets, IDcSolver sol
         cancellationToken.ThrowIfCancellationRequested();
         var session = Create(project);
         if (session.HasHalted) return session;
+        if (session.Circuit.Controllers.Count == 0 && sketch.ContainsOnlyStarter())
+        {
+            session.Step(cancellationToken);
+            return session;
+        }
         var error = sketches is null
             ? new CodeProblem("Режим запуска скетча недоступен.", Severity: "Error", Code: "CODE_RUN")
             : sketches.Start(sketch, session, cancellationToken);

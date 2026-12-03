@@ -15,12 +15,14 @@ internal static class WireDrawing
     private const double ViewportPaddingMm = 1.5;
     private static readonly Pen Outline = Ink(PhysicalDrawing.Ink("#71807A"), .85);
     private static readonly Pen Highlight = Ink(new SolidColorBrush(Color.FromArgb(135, 112, 217, 238)), 1.5);
+    private static readonly Pen MenuHighlight = Ink(Brushes.Cyan, 1.75);
     private static readonly Pen Handle = Ink(PhysicalDrawing.Ink("#70D9EE"), .22);
     private static readonly Pen Preview = Ink(Brushes.Cyan, .45);
     private static readonly Pen ValidTarget = Ink(PhysicalDrawing.Ink("#41D98B"), .48);
     private static readonly Pen InvalidTarget = Ink(PhysicalDrawing.Ink("#FF5E73"), .48);
     private static readonly Pen Alignment = CreateAlignmentPen();
     private static readonly ConcurrentDictionary<string, Pen> ColorPens = new();
+    private static readonly ConcurrentDictionary<string, Pen> NetPens = new();
 
     internal static void Draw(DrawingContext dc, BreadboardViewModel scene, bool adorners = true,
         SimulationState? simulation = null, bool showVoltage = false, bool showCurrent = false,
@@ -31,6 +33,9 @@ internal static class WireDrawing
         var editor = scene.Project.Wiring;
         var selectedId = adorners ? editor.Selected?.Id : null;
         var hoveredId = adorners ? editor.HoveredId : null;
+        var menuId = adorners ? editor.MenuPreviewId : null;
+        Geometry? menuGeometry = null;
+        Pen? menuColor = null;
         var draggedStart = adorners ? editor.DraggedStart : null;
         var draggedEnd = adorners ? editor.DraggedEnd : null;
         if (adorners && viewport is { } viewBounds && editor.DragAlignment is { } alignment)
@@ -48,11 +53,15 @@ internal static class WireDrawing
 
             var geometry = cache.Get(path);
             if (selected || hoveredId == wire.Id) dc.DrawGeometry(null, Highlight, geometry);
-            dc.DrawGeometry(null, Outline, geometry);
+            var outline = adorners && scene.ShowNetColors
+                ? NetPens.GetOrAdd(NetColor(scene, wire), static value => Ink(PhysicalDrawing.Ink(value), 1.05))
+                : Outline;
+            dc.DrawGeometry(null, outline, geometry);
             var signal = simulation?.Wires.GetValueOrDefault(wire.Id);
-            var baseColor = adorners && scene.ShowNetColors ? NetColor(scene, wire) : wire.Color;
-            var color = showVoltage && signal?.Voltage is double volts ? SceneSignalStyle.VoltageColor(volts) : baseColor;
-            dc.DrawGeometry(null, ColorPens.GetOrAdd(color, static value => Ink(PhysicalDrawing.Ink(value), .55)), geometry);
+            var color = showVoltage && signal?.Voltage is double volts ? SceneSignalStyle.VoltageColor(volts) : wire.Color;
+            var pen = ColorPens.GetOrAdd(color, static value => Ink(PhysicalDrawing.Ink(value), .55));
+            dc.DrawGeometry(null, pen, geometry);
+            if (menuId == wire.Id) { menuGeometry = geometry; menuColor = pen; }
             if (showCurrent && signal?.Current is double amps)
                 budget -= SimulationDrawing.Flow(dc, path.Points, amps, simulation!.Microseconds, budget);
             if (selected)
@@ -63,6 +72,11 @@ internal static class WireDrawing
                 if (ControllerRole(scene, wire.Start) is not null) DrawTerminal(dc, wire.Start.TerminalId, path.Terminals[0]);
                 if (ControllerRole(scene, wire.End) is not null) DrawTerminal(dc, wire.End.TerminalId, path.Terminals[^1]);
             }
+        }
+        if (menuGeometry is not null)
+        {
+            dc.DrawGeometry(null, MenuHighlight, menuGeometry);
+            dc.DrawGeometry(null, menuColor, menuGeometry);
         }
         if (adorners && editor.PreviewStart is { } endpoint && scene.ResolveEndpoint(endpoint) is { } start)
         {
