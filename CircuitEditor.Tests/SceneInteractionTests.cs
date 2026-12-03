@@ -5,11 +5,56 @@ using CircuitEditor.Core.Breadboards;
 using CircuitEditor.Core.Layout;
 using CircuitEditor.Core.Scene;
 using System.Windows.Media.Media3D;
+using System.Windows;
+using System.Windows.Controls;
+using HelixToolkit.Wpf;
 
 namespace CircuitEditor.Tests;
 
 public sealed class SceneInteractionTests
 {
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void ZoomKeepsAnOffCenterPartUnderTheCursor(bool orthographic)
+    {
+        StaRunner.Run(() =>
+        {
+            ProjectionCamera camera = orthographic ? new OrthographicCamera { Width = 160 } :
+                new PerspectiveCamera { FieldOfView = 45 };
+            camera.Position = new(0, -90, 75);
+            camera.LookDirection = new(0, 90, -75);
+            camera.UpDirection = new(0, 0, 1);
+            var view = new Viewport3D { Camera = camera };
+            view.Measure(new Size(900, 600));
+            view.Arrange(new Rect(0, 0, 900, 600));
+            var arduino = new Point3D(44, 12, 5);
+            var before = Viewport3DHelper.Point3DtoPoint2D(view, arduino);
+            Assert.True(Math.Abs(before.X - 450) > 100);
+            var distance = (arduino - camera.Position).Length;
+
+            SceneCamera.Zoom(camera, arduino, .65);
+            var after = Viewport3DHelper.Point3DtoPoint2D(view, arduino);
+            Assert.Equal(before.X, after.X, 7);
+            Assert.Equal(before.Y, after.Y, 7);
+            if (orthographic)
+                Assert.Equal(104d, ((OrthographicCamera)camera).Width, 7);
+            else
+                Assert.Equal(distance * .65, (arduino - camera.Position).Length, 7);
+        });
+    }
+
+    [Fact]
+    public void PerspectiveZoomStopsBeforeCrossingTheFocusedSurface()
+    {
+        StaRunner.Run(() =>
+        {
+            var camera = new PerspectiveCamera { Position = new(0, 0, 8), LookDirection = new(0, 0, -8) };
+            SceneCamera.Zoom(camera, new Point3D(2, 3, 0), .001);
+            Assert.Equal(3d, camera.Position.Z, 7);
+            Assert.Equal(new Vector3D(0, 0, -3), camera.LookDirection);
+        });
+    }
     [Fact]
     public void WirePlanePreservesPointerMovementAndRejectsGrazingRays()
     {

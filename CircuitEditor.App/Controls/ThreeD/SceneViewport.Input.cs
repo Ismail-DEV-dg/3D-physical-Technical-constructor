@@ -1,5 +1,6 @@
 using System.Windows;
 using System.Windows.Input;
+using System.Windows.Media.Media3D;
 using CircuitEditor.Core.Scene;
 using CircuitEditor.App.Interaction;
 
@@ -12,6 +13,8 @@ public sealed partial class SceneViewport
         if (Viewport is { } viewport && args.ChangedButton == MouseButton.Left)
         {
             Focus();
+            wheelAnchor = null;
+            if (Camera is ProjectionCamera camera) SceneCamera.StopAnimation(camera);
             var at = args.GetPosition(viewport);
             if (editing.Begin(at)) { click.Cancel(); args.Handled = true; }
             else
@@ -23,14 +26,28 @@ public sealed partial class SceneViewport
         else
         {
             click.Cancel();
-            if (Viewport is { } target && args.ChangedButton == MouseButton.Right)
+            contextClick.Cancel();
+            if (Viewport is { } target && args.ChangedButton is MouseButton.Right or MouseButton.Middle)
             {
                 Focus();
                 var at = args.GetPosition(target);
-                contextClick.Begin(at.X, at.Y);
+                var orbit = args.ChangedButton == MouseButton.Right && Keyboard.Modifiers == ModifierKeys.None;
+                StartCameraDrag(at, orbit);
+                if (orbit) contextClick.Begin(at.X, at.Y);
             }
         }
         base.OnPreviewMouseDown(args);
+    }
+
+    protected override void OnPreviewMouseWheel(MouseWheelEventArgs args)
+    {
+        if (Viewport is { } viewport && workspace is not null)
+        {
+            if (!editing.HasGesture && !playback.IsInteracting)
+                WheelZoom(args.GetPosition(viewport), args.Delta);
+            args.Handled = true;
+        }
+        base.OnPreviewMouseWheel(args);
     }
 
     protected override void OnPreviewMouseUp(MouseButtonEventArgs args)

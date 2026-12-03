@@ -31,7 +31,7 @@ public sealed partial class SceneViewport : HelixViewport3D
     private PreparedScene? applied;
     private SceneBounds bounds;
     internal event EventHandler? SceneApplied;
-    private const double MinimumLabelHeight = 8;
+    private const double MinimumLabelHeight = 7;
     internal bool HasScene => applied is not null && IsVisible;
     private ISceneViewportRegistration? exportTarget;
     private bool initialized;
@@ -46,10 +46,13 @@ public sealed partial class SceneViewport : HelixViewport3D
         RotateGesture = new MouseGesture(MouseAction.RightClick);
         PanGesture = new MouseGesture(MouseAction.MiddleClick);
         RotateGesture2 = new MouseGesture(MouseAction.None);
-        PanGesture2 = new MouseGesture(MouseAction.None);
+        PanGesture2 = new MouseGesture(MouseAction.RightClick, ModifierKeys.Shift);
         ZoomGesture = new MouseGesture(MouseAction.None);
         ZoomGesture2 = new MouseGesture(MouseAction.None);
         IsHeadLightEnabled = false;
+        IsZoomEnabled = false;
+        IsInertiaEnabled = false;
+        FixedRotationPointEnabled = true;
         ShowCoordinateSystem = false;
         ShowViewCube = false;
         ClipToBounds = true;
@@ -128,6 +131,7 @@ public sealed partial class SceneViewport : HelixViewport3D
         exportTarget?.Detach(this);
         exportTarget = null;
         workspace = null;
+        wheelAnchor = null;
         click.Cancel();
         hover.Observe(null);
     }
@@ -164,6 +168,7 @@ public sealed partial class SceneViewport : HelixViewport3D
     {
         playback.ClearFrames();
         applied = prepared;
+        wheelAnchor = null;
         var remaining = prepared.Nodes.Select(item => item.Node.Id).ToHashSet();
         foreach (var old in nodes.Values.Where(item => !remaining.Contains(item.Node.Id)).ToArray())
             Remove(old);
@@ -201,25 +206,6 @@ public sealed partial class SceneViewport : HelixViewport3D
         picking.Remove(old);
     }
 
-    private void MoveCamera(object? sender, SceneCameraView view)
-    {
-        if (Camera is ProjectionCamera camera) SceneCamera.Apply(camera, bounds, view, Aspect, true);
-    }
-
-    private void FocusSelected(object? sender, EventArgs args)
-    {
-        if (workspace?.SelectedId is { } id && nodes.TryGetValue(id, out var visual) && Camera is ProjectionCamera camera)
-            SceneCamera.Apply(camera, visual.Node.Bounds, SceneCameraView.Fit, Aspect, true);
-    }
-
-    private void ZoomCamera(object? sender, double factor)
-    {
-        if (Camera is not ProjectionCamera camera) return;
-        var look = camera.LookDirection * factor;
-        camera.AnimateTo(camera.Position + camera.LookDirection - look, look, camera.UpDirection, 140);
-    }
-
-    private double Aspect => ActualWidth / Math.Max(1, ActualHeight);
     private void SelectionChanged(object? sender, EventArgs args)
     {
         UpdateLayers();
@@ -274,10 +260,14 @@ public sealed partial class SceneViewport : HelixViewport3D
 
     private void EnsureLabelScale()
     {
-        if (workspace is null || Camera is not PerspectiveCamera camera) return;
-        const double labelHeightMm = 4.5;
-        var visibleHeight = 2 * camera.LookDirection.Length * Math.Tan(camera.FieldOfView * Math.PI / 360);
-        var readable = visibleHeight > 0 && labelHeightMm * ActualWidth / visibleHeight >= MinimumLabelHeight;
+        if (workspace is null || Viewport is not { } viewport) return;
+        var visibleWidth = Camera switch
+        {
+            PerspectiveCamera camera => 2 * camera.LookDirection.Length * Math.Tan(camera.FieldOfView * Math.PI / 360),
+            OrthographicCamera camera => camera.Width,
+            _ => 0
+        };
+        var readable = visibleWidth > 0 && ScenePreparation.LabelHeightMm * viewport.ActualWidth / visibleWidth >= MinimumLabelHeight;
         if (readable == labelsReadable) return;
         labelsReadable = readable;
         UpdateLayers();

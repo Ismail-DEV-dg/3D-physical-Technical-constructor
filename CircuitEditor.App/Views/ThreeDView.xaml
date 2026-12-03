@@ -13,7 +13,8 @@
                                         DataContext="{Binding DataContext.Simulation, RelativeSource={RelativeSource AncestorType=Window}}"/>
         <WrapPanel>
             <Button Content="Сверху" Command="{Binding TopCommand}" Margin="0,0,6,4"/>
-            <Button Content="Спереди" Command="{Binding FrontCommand}" Margin="0,0,6,4"/>
+            <Button Content="Спереди" Command="{Binding FrontCommand}" Margin="0,0,6,4"
+                    ToolTip="Вид спереди с небольшим наклоном для редактирования"/>
             <Button Content="Изометрия" Command="{Binding IsometricCommand}" Margin="0,0,6,4"/>
             <Button Content="Показать всё" Command="{Binding FitCommand}" Margin="0,0,6,4"/>
             <Button Content="Сброс" Command="{Binding ResetCameraCommand}" Margin="0,0,10,4" ToolTip="Сброс вида"/>
@@ -78,7 +79,7 @@
         </Grid>
         <Border Grid.Row="3" Background="{DynamicResource ChromeBrush}" Padding="12,7">
             <StackPanel>
-                <TextBlock Text="ЛКМ — выбор и перенос · ПКМ — меню · Перетаскивание ПКМ — вращение · СКМ — панорама · Колесо — масштаб"
+                <TextBlock Text="ЛКМ — выбор · ПКМ — меню · Потянуть ПКМ — вращение вокруг детали · СКМ или Shift + ПКМ — сдвиг · Колесо — зум к курсору"
                     Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
                 <TextBlock Text="{Binding Notice}" TextWrapping="Wrap">
                     <TextBlock.Style>

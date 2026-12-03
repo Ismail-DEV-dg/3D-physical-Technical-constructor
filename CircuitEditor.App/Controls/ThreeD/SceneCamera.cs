@@ -10,6 +10,8 @@ internal static class SceneCamera
     private const double AnimationMilliseconds = 260;
     private const double FitMargin = 1.18;
     private const double MinimumRadius = 6;
+    private const double MinimumZoomDepth = 3;
+    private const double MaximumZoomDistance = 100_000;
 
     public static void Apply(ProjectionCamera camera, SceneBounds bounds, SceneCameraView view, double aspect, bool animated)
     {
@@ -19,7 +21,7 @@ internal static class SceneCamera
         var direction = view switch
         {
             SceneCameraView.Top => new Vector3D(0, 0, -1),
-            SceneCameraView.Front => new Vector3D(0, 1, 0),
+            SceneCameraView.Front => new Vector3D(0, 1, -.33),
             SceneCameraView.Isometric => new Vector3D(-1, 1, -1),
             SceneCameraView.Fit => camera.LookDirection,
             _ => new Vector3D(.34, .72, -1)
@@ -56,5 +58,45 @@ internal static class SceneCamera
             camera.LookDirection = look;
             camera.UpDirection = up;
         }
+    }
+
+    internal static void Zoom(ProjectionCamera camera, Point3D anchor, double factor)
+    {
+        var direction = camera.LookDirection;
+        var distance = direction.Length;
+        if (!double.IsFinite(distance) || distance <= 0 || !double.IsFinite(factor) || factor <= 0) return;
+        direction /= distance;
+        var offset = anchor - camera.Position;
+        var depth = Vector3D.DotProduct(offset, direction);
+        if (!double.IsFinite(depth) || depth <= 0) return;
+        StopAnimation(camera);
+        if (camera is OrthographicCamera orthographic)
+        {
+            var nextWidth = Math.Clamp(orthographic.Width * factor, MinimumZoomDepth, MaximumZoomDistance);
+            var lateral = offset - direction * depth;
+            camera.Position += lateral * (1 - nextWidth / orthographic.Width);
+            orthographic.Width = nextWidth;
+            return;
+        }
+        var minimum = Math.Max(MinimumZoomDepth, camera.NearPlaneDistance * 1.5);
+        var lower = Math.Min(1, minimum / Math.Min(depth, distance));
+        var upper = Math.Max(1, MaximumZoomDistance / distance);
+        var scale = Math.Clamp(factor, lower, upper);
+        camera.Position = anchor - offset * scale;
+        camera.LookDirection *= scale;
+    }
+
+    internal static void StopAnimation(ProjectionCamera camera)
+    {
+        if (!camera.HasAnimatedProperties) return;
+        var position = camera.Position;
+        var direction = camera.LookDirection;
+        var up = camera.UpDirection;
+        camera.BeginAnimation(ProjectionCamera.PositionProperty, null);
+        camera.BeginAnimation(ProjectionCamera.LookDirectionProperty, null);
+        camera.BeginAnimation(ProjectionCamera.UpDirectionProperty, null);
+        camera.Position = position;
+        camera.LookDirection = direction;
+        camera.UpDirection = up;
     }
 }

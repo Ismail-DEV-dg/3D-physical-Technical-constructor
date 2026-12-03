@@ -10,6 +10,8 @@ internal sealed class ScenePreparation(ISceneMeshFactory meshes)
 {
     private const int CacheLimit = 512;
     private const int MaximumLabels = 80;
+    internal const double LabelHeightMm = 3.3;
+    private const double LabelGapMm = .65;
     private readonly ConcurrentDictionary<string, (ImmutableArray<SceneMeshPart> Parts, GeometryModel3D? Outline)> cache = new();
     private readonly Lazy<Model3DGroup> lights = new(Lights);
 
@@ -54,8 +56,9 @@ internal sealed class ScenePreparation(ISceneMeshFactory meshes)
     private static ImmutableArray<SceneMeshPart> Label(SceneNode node)
     {
         var b = node.Body;
+        var width = Math.Max(8.5, node.Label.Length * 1.8);
         SceneMeshes m = new();
-        m.Text(new(b.X, b.Y - 5, Math.Max(13, node.Label.Length * 2.4), 4.5),
+        m.Text(new(b.X + (b.Width - width) / 2, b.Y - LabelHeightMm - LabelGapMm, width, LabelHeightMm),
             node.Profile.Clearance + node.Profile.Height + node.Profile.DetailHeight,
             node.Label, "#F1F5FF", "#192338");
         return m.Finish();
