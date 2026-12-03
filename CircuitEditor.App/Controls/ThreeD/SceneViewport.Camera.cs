@@ -14,6 +14,7 @@ public sealed partial class SceneViewport
     private Point wheelPosition;
     private Point3D? wheelAnchor;
     private long lastWheel;
+    private Point3D orbitPoint;
 
     private double Aspect => (Viewport?.ActualWidth ?? ActualWidth) / Math.Max(1, Viewport?.ActualHeight ?? ActualHeight);
 
@@ -55,7 +56,18 @@ public sealed partial class SceneViewport
         wheelAnchor = null;
         if (Camera is not ProjectionCamera camera) return;
         SceneCamera.StopAnimation(camera);
-        if (orbit) FixedRotationPoint = CameraPoint(at, camera);
+        if (orbit) orbitPoint = CameraPoint(at, camera);
+    }
+
+    private void MoveCameraDrag(Point at)
+    {
+        if (Camera is not ProjectionCamera camera || Viewport is not { } viewport) return;
+        var delta = navigation.Move(at);
+        if (delta.LengthSquared == 0) return;
+        if (navigation.Panning)
+            orbitPoint += SceneCamera.Pan(camera, delta, viewport.ActualWidth, orbitPoint);
+        else
+            SceneCamera.Orbit(camera, orbitPoint, delta);
     }
 
     private Point3D CameraPoint(Point at, ProjectionCamera camera)

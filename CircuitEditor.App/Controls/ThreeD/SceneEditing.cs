@@ -25,6 +25,7 @@ internal sealed partial class SceneEditing
     private bool moving;
     private bool routeClick;
     private bool toolClick;
+    private bool placementClick;
     private double? notePlane;
     private const double DragThresholdSquared = 16;
     private const double PreviewLift = .6;
@@ -56,7 +57,8 @@ internal sealed partial class SceneEditing
                 notePlane = editingNote ?? PlacementHeight(point) + PreviewLift;
             if (ToolPoint(point) is not { } position) { notePlane = null; return true; }
             toolClick = true;
-            vm.Route(CanvasAction.Down, position, new(point.X, point.Y));
+            placementClick = mockup.IsPlacementArmed;
+            if (!placementClick) vm.Route(CanvasAction.Down, position, new(point.X, point.Y));
             owner.CaptureMouse();
             UpdatePreview(point);
             return true;
@@ -167,6 +169,7 @@ internal sealed partial class SceneEditing
         }
         else if (toolPoint is { } at)
         {
+            if (placementClick) vm.Route(CanvasAction.Down, at, new(point.X, point.Y));
             vm.Route(CanvasAction.Up, at, new(point.X, point.Y));
             if (mockup.IsEditingNote) OpenNoteEditor(vm);
         }
@@ -190,6 +193,20 @@ internal sealed partial class SceneEditing
 
     internal bool HasGesture => held is not null || routeClick || toolClick;
 
+    internal void InterruptForNavigation()
+    {
+        var vm = owner.Workspace;
+        if (moving && held is { Layer: SceneLayer.Wire })
+        {
+            vm?.Project?.Wiring.CancelSpatialWireDrag();
+            ReplaceWire(null);
+        }
+        else if (toolClick && !placementClick)
+            vm?.Route(CanvasAction.Cancel);
+        ClearGesture();
+        ClearPreview();
+    }
+
     internal void Cancel()
     {
         var vm = owner.Workspace;
@@ -204,7 +221,7 @@ internal sealed partial class SceneEditing
     {
         held = null;
         vertex = null;
-        moving = routeClick = toolClick = false;
+        moving = routeClick = toolClick = placementClick = false;
         notePlane = null;
         if (owner.Workspace is { } vm) vm.SpatialRotation = null;
     }

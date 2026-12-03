@@ -21,7 +21,7 @@ public sealed partial class SceneViewport : HelixViewport3D
         Normal = new(0, 0, 1), LengthDirection = new(1, 0, 0), Thickness = .1, Fill = Brushes.SlateGray
     };
     private readonly SceneClick click = new();
-    private readonly SceneClick contextClick = new();
+    private readonly SceneNavigationGesture navigation = new();
     private readonly SceneEditing editing;
     private readonly SceneViewportSimulation playback;
     private readonly SceneHover hover;
@@ -43,7 +43,7 @@ public sealed partial class SceneViewport : HelixViewport3D
     {
         picking = new(sceneRoot, nodes);
         playback = new(this);
-        RotateGesture = new MouseGesture(MouseAction.RightClick);
+        RotateGesture = new MouseGesture(MouseAction.None);
         PanGesture = new MouseGesture(MouseAction.MiddleClick);
         RotateGesture2 = new MouseGesture(MouseAction.None);
         PanGesture2 = new MouseGesture(MouseAction.RightClick, ModifierKeys.Shift);
@@ -52,7 +52,6 @@ public sealed partial class SceneViewport : HelixViewport3D
         IsHeadLightEnabled = false;
         IsZoomEnabled = false;
         IsInertiaEnabled = false;
-        FixedRotationPointEnabled = true;
         ShowCoordinateSystem = false;
         ShowViewCube = false;
         ClipToBounds = true;
@@ -108,6 +107,9 @@ public sealed partial class SceneViewport : HelixViewport3D
     {
         var vm = workspace;
         if (vm is null) return;
+        navigation.Cancel();
+        cameraConsumedLeft = false;
+        if (IsMouseCaptured) ReleaseMouseCapture();
         editing.Cancel();
         playback.ReleaseInteraction();
         playback.ClearFrames();

@@ -38,6 +38,8 @@ public static class SceneGeometryKey
             foreach (var hole in board.Holes) Text(hole.GroupId);
         }
         foreach (var pt in node.Path) Point(pt);
+        if (node.WireRoute is { } route)
+            key.Append(route.Departure == default ? '0' : '1').Append(route.Arrival == default ? '0' : '1');
         Text(node.Color);
         Text(node.Variant);
         if (node.Family is "axial-resistor" or "battery" or "capacitor" or "inductor" or "potentiometer") Text(node.Value);

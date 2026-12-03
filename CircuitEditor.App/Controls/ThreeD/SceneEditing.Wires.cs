@@ -95,7 +95,10 @@ internal sealed partial class SceneEditing
             {
                 var end = new LayoutPoint(tip.Tip.X, tip.Tip.Y);
                 var bends = target is null ? editor.DraftNodes : editor.SpatialRouteTo(end);
-                var path = SceneWirePath.Build(origin.Tip, tip.Tip, bends, editor.IsStraight, style, origin.IsSocket, tip.IsSocket);
+                var path = target is null || target == start
+                    ? SceneWirePath.Build(origin.Tip, tip.Tip, bends, editor.IsStraight, style, origin.IsSocket, tip.IsSocket)
+                    : SceneWireClearance.Arrange(origin.Tip, tip.Tip, bends, editor.IsStraight, style, origin.IsSocket, tip.IsSocket,
+                        EarlierWireRoutes(project));
                 var valid = target is null || WireGeometry.Validate(project.Model, start, target) is null;
                 ShowWire(path, valid ? Accepted : Rejected);
                 if (target is not null) Marker(guides, path.Vertices[^1], .9);
@@ -116,7 +119,12 @@ internal sealed partial class SceneEditing
                 if (editor.SpatialStart) a = (new(free.X, free.Y, b.Tip.Z), false);
                 else if (editor.SpatialEnd) b = (new(free.X, free.Y, a.Tip.Z), false);
             }
-            var path = SceneWirePath.Build(a.Tip, b.Tip, draft.ControlPoints, draft.IsStraight, style, a.IsSocket, b.IsSocket);
+            var oldRoute = held?.WireRoute;
+            var path = valid && (editor.SpatialStart || editor.SpatialEnd)
+                ? SceneWireClearance.Arrange(a.Tip, b.Tip, draft.ControlPoints, draft.IsStraight, style, a.IsSocket, b.IsSocket,
+                    EarlierWireRoutes(project, draft.Id))
+                : SceneWirePath.Build(a.Tip, b.Tip, draft.ControlPoints, draft.IsStraight, style, a.IsSocket, b.IsSocket,
+                    oldRoute?.Lift ?? 0, oldRoute?.Departure ?? default, oldRoute?.Arrival ?? default);
             if (valid) committedPreview = path;
             ShowWire(path, valid ? SelectedWireInk : Rejected);
             foreach (var handle in path.Vertices) Marker(guides, handle, .85);
@@ -135,6 +143,16 @@ internal sealed partial class SceneEditing
             }
         }
         return false;
+    }
+
+    private IEnumerable<SceneWirePath> EarlierWireRoutes(ProjectViewModel project, Guid? current = null)
+    {
+        foreach (var wire in project.Model.Circuit.Wires)
+        {
+            if (wire.Id == current) yield break;
+            if (owner.SceneNodes.TryGetValue(wire.Id, out var visual) && visual.Node.WireRoute is { } route)
+                yield return route;
+        }
     }
 
     private void ShowWire(SceneWirePath path, Color color)

@@ -13,6 +13,54 @@ namespace CircuitEditor.Tests;
 
 public sealed class SceneInteractionTests
 {
+    [Fact]
+    public void RightDragSwitchesToPanAndBackWithoutJumpingOrOpeningAMenu()
+    {
+        SceneNavigationGesture gesture = new();
+        gesture.Begin(new(10, 10), bothButtons: false);
+        Assert.False(gesture.Panning);
+        Assert.Equal(default, gesture.Move(new(11, 11)));
+        Assert.Equal(new Vector(10, 0), gesture.Move(new(20, 10)));
+        gesture.SetPan(true, new(32, 11));
+        Assert.True(gesture.Panning);
+        Assert.Equal(new Vector(0, 7), gesture.Move(new(32, 18)));
+        gesture.SetPan(false, new(33, 19));
+        Assert.Equal(new Vector(3, -2), gesture.Move(new(36, 17)));
+        Assert.False(gesture.End(new(36, 17)));
+        gesture.Begin(new(10, 10), bothButtons: true);
+        Assert.False(gesture.End(new(10, 10)));
+        gesture.Begin(new(10, 10), bothButtons: false);
+        Assert.True(gesture.End(new(11, 11)));
+    }
+
+    [Fact]
+    public void PanFollowsMouseInBothAxesAndLeavesCameraOrientationUnchanged()
+    {
+        StaRunner.Run(() =>
+        {
+            var camera = new PerspectiveCamera
+            {
+                Position = new(0, -90, 75), LookDirection = new(0, 90, -75), UpDirection = new(0, 0, 1), FieldOfView = 45
+            };
+            var view = new Viewport3D { Camera = camera };
+            view.Measure(new Size(900, 600));
+            view.Arrange(new Rect(0, 0, 900, 600));
+            var anchor = new Point3D(35, 5, 4);
+            var before = Viewport3DHelper.Point3DtoPoint2D(view, anchor);
+            var direction = camera.LookDirection;
+            var up = camera.UpDirection;
+            SceneCamera.Pan(camera, new Vector(-80, 57), view.ActualWidth, anchor);
+            var after = Viewport3DHelper.Point3DtoPoint2D(view, anchor);
+            Assert.Equal(before.X - 80, after.X, 7);
+            Assert.Equal(before.Y + 57, after.Y, 7);
+            Assert.Equal(direction, camera.LookDirection);
+            Assert.Equal(up, camera.UpDirection);
+            SceneCamera.Orbit(camera, anchor, new Vector(50, -20));
+            var rotated = Viewport3DHelper.Point3DtoPoint2D(view, anchor);
+            Assert.Equal(after.X, rotated.X, 7);
+            Assert.Equal(after.Y, rotated.Y, 7);
+        });
+    }
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

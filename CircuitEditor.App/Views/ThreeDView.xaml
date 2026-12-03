@@ -79,7 +79,7 @@
         </Grid>
         <Border Grid.Row="3" Background="{DynamicResource ChromeBrush}" Padding="12,7">
             <StackPanel>
-                <TextBlock Text="ЛКМ — выбор · ПКМ — меню · Потянуть ПКМ — вращение вокруг детали · СКМ или Shift + ПКМ — сдвиг · Колесо — зум к курсору"
+                <TextBlock Text="ЛКМ — выбор · Щелчок ПКМ — меню · Потянуть ПКМ — вращение · ЛКМ + ПКМ — сдвиг · Колесо — зум к курсору"
                     Style="{StaticResource MutedText}" TextWrapping="Wrap"/>
                 <TextBlock Text="{Binding Notice}" TextWrapping="Wrap">
                     <TextBlock.Style>

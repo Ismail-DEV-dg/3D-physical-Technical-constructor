@@ -124,6 +124,14 @@ public sealed partial class WireEditorViewModel
         DragAlignment = null;
     }
 
+    internal void CancelSpatialWireDrag()
+    {
+        if (spatialDraft is null) return;
+        ClearSpatialWireEdit();
+        project.CancelGesture();
+        project.Refresh();
+    }
+
     internal void FinishWireEdit()
     {
         if (draggingNode is null) return;

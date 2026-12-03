@@ -16,6 +16,56 @@ public sealed class SceneBuilderTests
     private readonly SceneBuilder builder = new(new JsonSceneCatalogRepository());
 
     [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void CloseWireRunsGetSeparateHeightsAndOnlyOneMetalTipAtASharedContact(bool straight)
+    {
+        var project = BreadboardTestData.Create();
+        var board = project.Breadboards[0];
+        WireEndpoint Hole(string id) => WireEndpoint.Hole(board.Id, id);
+        var start = Hole("left/A/01");
+        var first = new Wire(start, Hole("left/A/10"), "#2070EE", isStraight: straight);
+        var second = new Wire(start, Hole("left/A/14"), "#E9AA20", isStraight: straight);
+        var separate = new Wire(Hole("right/J/01"), Hole("right/J/10"), isStraight: straight);
+        project.Circuit.PutWire(first);
+        project.Circuit.PutWire(second);
+        project.Circuit.PutWire(separate);
+        var scene = builder.Build(project);
+        var firstNode = scene.Nodes.Single(node => node.Id == first.Id);
+        var secondNode = scene.Nodes.Single(node => node.Id == second.Id);
+        var firstRoute = firstNode.WireRoute!;
+        var secondRoute = secondNode.WireRoute!;
+
+        Assert.Equal(firstRoute.Points[0], secondRoute.Points[0]);
+        Assert.Equal(firstRoute.Vertices[0], secondRoute.Vertices[0]);
+        Assert.True(secondRoute.Height - firstRoute.Height > builder.WireProfile.Radius * 2);
+        Assert.NotEqual(default, secondRoute.Departure);
+        Assert.Equal(0, scene.Nodes.Single(node => node.Id == separate.Id).WireRoute!.Lift);
+        StaRunner.Run(() =>
+        {
+            var factory = new App.Controls.ThreeD.SceneMeshFactory();
+            var firstTip = factory.Build(firstNode, default).Single(part => part.Role == "wire-tip");
+            var secondTip = factory.Build(secondNode, default).Single(part => part.Role == "wire-tip");
+            Assert.True(secondTip.Model.Bounds.SizeY < firstTip.Model.Bounds.SizeY);
+        });
+    }
+
+    [Fact]
+    public void ParallelRunsFromDifferentTerminalsAreSeparatedWithoutMovingTheContacts()
+    {
+        var style = builder.WireProfile;
+        var first = SceneWirePath.Build(new(0, 0, 1), new(35, 0, 1), [], true, style);
+        var start = new ScenePoint(-8, 2.54, 1);
+        var end = new ScenePoint(39, 2.54, 1);
+        var second = SceneWireClearance.Arrange(start, end, [new(1, .35), new(34, .35)], true, style, false, false, [first]);
+        Assert.True(second.Height - first.Height > 2 * style.Radius);
+        Assert.Equal(start, second.Points[0]);
+        Assert.Equal(end, second.Points[^1]);
+        Assert.Equal(default, second.Departure);
+        Assert.Equal(default, second.Arrival);
+    }
+
+    [Theory]
     [InlineData(false)]
     [InlineData(true)]
     public void WireBendKeepsItsEditingHeightAndMatchesTheRenderedPath(bool straight)

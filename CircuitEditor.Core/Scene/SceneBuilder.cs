@@ -55,15 +55,17 @@ public sealed class SceneBuilder(ISceneCatalogRepository repository) : ISceneBui
             }
         }
 
+        var placed = new List<SceneWirePath>();
         foreach (var wire in project.Circuit.Wires)
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (!anchors.TryGetValue(wire.Start, out var start) || !anchors.TryGetValue(wire.End, out var end)) continue;
-            var route = SceneWirePath.Build(start, end, wire.ControlPoints, wire.IsStraight, WireProfile,
-                sockets.Contains(wire.Start), sockets.Contains(wire.End));
+            var route = SceneWireClearance.Arrange(start, end, wire.ControlPoints, wire.IsStraight, WireProfile,
+                sockets.Contains(wire.Start), sockets.Contains(wire.End), placed);
             var path = route.Points;
             if (path.Length < 2) continue;
-            var bounds = SceneBounds.From(path);
+            placed.Add(route);
+            var bounds = route.Bounds;
             var radius = catalog.Wire.Radius;
             bounds = new(new(bounds.Min.X - radius, bounds.Min.Y - radius, bounds.Min.Z - radius),
                 new(bounds.Max.X + radius, bounds.Max.Y + radius, bounds.Max.Z + radius));

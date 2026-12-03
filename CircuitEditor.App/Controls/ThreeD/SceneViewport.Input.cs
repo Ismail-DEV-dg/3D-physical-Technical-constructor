@@ -8,33 +8,50 @@ namespace CircuitEditor.App.Controls.ThreeD;
 
 public sealed partial class SceneViewport
 {
+    private bool cameraConsumedLeft;
+
     protected override void OnPreviewMouseDown(MouseButtonEventArgs args)
     {
-        if (Viewport is { } viewport && args.ChangedButton == MouseButton.Left)
+        if (Viewport is { } target && args.ChangedButton == MouseButton.Right &&
+            Keyboard.Modifiers == ModifierKeys.None)
         {
             Focus();
-            wheelAnchor = null;
-            if (Camera is ProjectionCamera camera) SceneCamera.StopAnimation(camera);
+            var at = args.GetPosition(target);
+            cameraConsumedLeft = args.LeftButton == MouseButtonState.Pressed;
+            click.Cancel();
+            playback.ReleaseInteraction();
+            editing.InterruptForNavigation();
+            StartCameraDrag(at, orbit: true);
+            navigation.Begin(at, cameraConsumedLeft);
+            CaptureMouse();
+            args.Handled = true;
+        }
+        else if (Viewport is { } viewport && args.ChangedButton == MouseButton.Left)
+        {
             var at = args.GetPosition(viewport);
-            if (editing.Begin(at)) { click.Cancel(); args.Handled = true; }
+            if (navigation.Active)
+            {
+                cameraConsumedLeft = true;
+                navigation.SetPan(true, at);
+                args.Handled = true;
+            }
             else
             {
-                click.Begin(at.X, at.Y);
-                if (playback.BeginInteraction(at)) args.Handled = true;
+                cameraConsumedLeft = false;
+                Focus();
+                StartCameraDrag(at, orbit: false);
+                if (editing.Begin(at)) { click.Cancel(); args.Handled = true; }
+                else
+                {
+                    click.Begin(at.X, at.Y);
+                    if (playback.BeginInteraction(at)) args.Handled = true;
+                }
             }
         }
-        else
+        else if (Viewport is { } view && args.ChangedButton is MouseButton.Right or MouseButton.Middle)
         {
             click.Cancel();
-            contextClick.Cancel();
-            if (Viewport is { } target && args.ChangedButton is MouseButton.Right or MouseButton.Middle)
-            {
-                Focus();
-                var at = args.GetPosition(target);
-                var orbit = args.ChangedButton == MouseButton.Right && Keyboard.Modifiers == ModifierKeys.None;
-                StartCameraDrag(at, orbit);
-                if (orbit) contextClick.Begin(at.X, at.Y);
-            }
+            StartCameraDrag(args.GetPosition(view), orbit: false);
         }
         base.OnPreviewMouseDown(args);
     }
@@ -43,7 +60,7 @@ public sealed partial class SceneViewport
     {
         if (Viewport is { } viewport && workspace is not null)
         {
-            if (!editing.HasGesture && !playback.IsInteracting)
+            if (!navigation.Active && !editing.HasGesture && !playback.IsInteracting)
                 WheelZoom(args.GetPosition(viewport), args.Delta);
             args.Handled = true;
         }
@@ -52,7 +69,26 @@ public sealed partial class SceneViewport
 
     protected override void OnPreviewMouseUp(MouseButtonEventArgs args)
     {
-        if (Viewport is { } viewport && args.ChangedButton == MouseButton.Left)
+        if (Viewport is { } target && args.ChangedButton == MouseButton.Right && navigation.Active)
+        {
+            var at = args.GetPosition(target);
+            var showMenu = navigation.End(at);
+            if (IsMouseCaptured) ReleaseMouseCapture();
+            if (showMenu) Dispatcher.BeginInvoke(() => editing.Context(at));
+            args.Handled = true;
+        }
+        else if (args.ChangedButton == MouseButton.Left && cameraConsumedLeft)
+        {
+            cameraConsumedLeft = false;
+            if (navigation.Active && Viewport is { } view)
+            {
+                var at = args.GetPosition(view);
+                navigation.SetPan(false, at);
+                StartCameraDrag(at, orbit: true);
+            }
+            args.Handled = true;
+        }
+        else if (Viewport is { } viewport && args.ChangedButton == MouseButton.Left)
         {
             var at = args.GetPosition(viewport);
             playback.ReleaseInteraction();
@@ -64,11 +100,6 @@ public sealed partial class SceneViewport
                 if (node?.Family == "switch" && workspace?.Simulation is { HasSession: true } sim) sim.Switch(node.Id);
             }
         }
-        else if (Viewport is { } target && args.ChangedButton == MouseButton.Right)
-        {
-            var at = args.GetPosition(target);
-            if (contextClick.Release(at.X, at.Y)) Dispatcher.BeginInvoke(() => editing.Context(at));
-        }
         base.OnPreviewMouseUp(args);
     }
 
@@ -77,8 +108,15 @@ public sealed partial class SceneViewport
         if (Viewport is { } viewport)
         {
             var at = args.GetPosition(viewport);
+            if (!navigation.Active && args.LeftButton == MouseButtonState.Released) cameraConsumedLeft = false;
+            if (navigation.Active || cameraConsumedLeft)
+            {
+                if (navigation.Active) MoveCameraDrag(at);
+                hover.Observe(null);
+                args.Handled = true;
+                return;
+            }
             click.Move(at.X, at.Y);
-            contextClick.Move(at.X, at.Y);
             if (args.RightButton == MouseButtonState.Released && args.MiddleButton == MouseButtonState.Released &&
                 !playback.IsInteracting && editing.Move(at, args.LeftButton == MouseButtonState.Pressed))
             {
@@ -104,6 +142,7 @@ public sealed partial class SceneViewport
 
     protected override void OnLostMouseCapture(MouseEventArgs args)
     {
+        if (!IsMouseCaptured) navigation.Cancel();
         playback.ReleaseInteraction();
         if (editing.HasGesture) editing.Cancel();
         base.OnLostMouseCapture(args);

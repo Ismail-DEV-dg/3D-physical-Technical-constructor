@@ -18,12 +18,17 @@ internal sealed class SceneMeshFactory : ISceneMeshFactory
             case SceneLayer.Wire:
                 if (node.Path.Length >= 2)
                 {
-                    var start = WireCollar(node.Path[0], node.Path[1]);
-                    var end = WireCollar(node.Path[^1], node.Path[^2]);
-                    m.Tube(node.Path.Select((p, index) => index == 0 ? start : index == node.Path.Length - 1 ? end : p),
+                    var sharedStart = node.WireRoute is { Departure: var departure } && departure != default;
+                    var sharedEnd = node.WireRoute is { Arrival: var arrival } && arrival != default;
+                    var first = sharedStart && node.Path[0] != node.WireRoute!.Vertices[0] ? 1 : 0;
+                    var last = node.Path.Length - (sharedEnd && node.Path[^1] != node.WireRoute!.Vertices[^1] ? 2 : 1);
+                    var start = sharedStart ? node.Path[first] : WireCollar(node.Path[0], node.Path[1]);
+                    var end = sharedEnd ? node.Path[last] : WireCollar(node.Path[^1], node.Path[^2]);
+                    m.Tube(node.Path.Skip(first).Take(last - first + 1)
+                        .Select((p, index) => index == 0 ? start : index == last - first ? end : p),
                         node.WireRadius * 2, node.Profile.Material, "wire");
-                    m.Rod(node.Path[0], start, node.WireRadius * 1.20, SceneMeshes.Gold, "wire-tip", sides: 8);
-                    m.Rod(node.Path[^1], end, node.WireRadius * 1.20, SceneMeshes.Gold, "wire-tip", sides: 8);
+                    if (!sharedStart) m.Rod(node.Path[0], start, node.WireRadius * 1.20, SceneMeshes.Gold, "wire-tip", sides: 8);
+                    if (!sharedEnd) m.Rod(node.Path[^1], end, node.WireRadius * 1.20, SceneMeshes.Gold, "wire-tip", sides: 8);
                 }
                 break;
             case SceneLayer.Breadboard:

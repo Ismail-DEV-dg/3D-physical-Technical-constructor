@@ -1,3 +1,4 @@
+using System.Windows;
 using System.Windows.Media.Media3D;
 using CircuitEditor.App.ViewModels;
 using CircuitEditor.Core.Scene;
@@ -12,6 +13,8 @@ internal static class SceneCamera
     private const double MinimumRadius = 6;
     private const double MinimumZoomDepth = 3;
     private const double MaximumZoomDistance = 100_000;
+    private const double DegreesPerDip = .35;
+    private const double MaximumPitch = 89;
 
     public static void Apply(ProjectionCamera camera, SceneBounds bounds, SceneCameraView view, double aspect, bool animated)
     {
@@ -98,5 +101,48 @@ internal static class SceneCamera
         camera.Position = position;
         camera.LookDirection = direction;
         camera.UpDirection = up;
+    }
+
+    internal static Vector3D Pan(ProjectionCamera camera, Vector delta, double viewportWidth, Point3D anchor)
+    {
+        if (viewportWidth <= 0 || !TryAxes(camera, out var forward, out var right, out var up)) return default;
+        var depth = Math.Max(MinimumZoomDepth, Vector3D.DotProduct(anchor - camera.Position, forward));
+        var width = camera switch
+        {
+            PerspectiveCamera perspective => 2 * depth * Math.Tan(perspective.FieldOfView * Math.PI / 360),
+            OrthographicCamera orthographic => orthographic.Width,
+            _ => depth
+        };
+        var shift = (up * delta.Y - right * delta.X) * (width / viewportWidth);
+        camera.Position += shift;
+        return shift;
+    }
+
+    internal static void Orbit(ProjectionCamera camera, Point3D anchor, Vector delta)
+    {
+        if (!TryAxes(camera, out var forward, out var right, out _)) return;
+        var worldUp = new Vector3D(0, 0, 1);
+        var pitch = Math.Asin(Math.Clamp(forward.Z, -1, 1)) * 180 / Math.PI;
+        var elevation = -delta.Y * DegreesPerDip;
+        if (Math.Abs(pitch + elevation) > MaximumPitch && Math.Abs(pitch + elevation) >= Math.Abs(pitch))
+            elevation = Math.Abs(pitch) >= MaximumPitch ? 0 : Math.CopySign(MaximumPitch, pitch + elevation) - pitch;
+        var transform = Matrix3D.Identity;
+        if (elevation != 0) transform.Rotate(new Quaternion(right, elevation));
+        if (delta.X != 0) transform.Rotate(new Quaternion(worldUp, -delta.X * DegreesPerDip));
+        camera.Position = anchor + transform.Transform(camera.Position - anchor);
+        camera.LookDirection = transform.Transform(camera.LookDirection);
+        camera.UpDirection = transform.Transform(camera.UpDirection);
+    }
+
+    private static bool TryAxes(ProjectionCamera camera, out Vector3D forward, out Vector3D right, out Vector3D up)
+    {
+        forward = camera.LookDirection;
+        right = Vector3D.CrossProduct(forward, camera.UpDirection);
+        up = default;
+        if (!(forward.LengthSquared > 0) || !(right.LengthSquared > 0)) return false;
+        forward.Normalize();
+        right.Normalize();
+        up = Vector3D.CrossProduct(right, forward);
+        return true;
     }
 }
