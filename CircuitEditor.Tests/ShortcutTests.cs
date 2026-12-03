@@ -80,6 +80,20 @@ public sealed class ShortcutTests
     }
 
     [Fact]
+    public void SpatialCameraShortcutsAreScopedAndRejectOverlappingCommands()
+    {
+        var settings = new ShortcutSettings();
+        var camera = settings.Bindings.Single(binding => binding.Id == "SceneTop");
+        var global = settings.Bindings.Single(binding => binding.Id == "Check");
+        Assert.False(camera.MatchesContext(false, true, false, false));
+        Assert.True(camera.MatchesContext(false, true, false, false, spatial: true));
+        Assert.Contains("уже назначено", settings.Assign(global, camera.Key, camera.Modifiers));
+        Assert.Null(settings.Assign(camera, Key.F7, 0));
+        Assert.Contains("Вид сверху", new ShortcutGuideViewModel(settings).Entries
+            .Single(entry => entry.Id == camera.Id).Description);
+    }
+
+    [Fact]
     public void SavedShortcutsCanReuseAKeyVacatedByALaterAction()
     {
         var repository = new TestShortcutSettingsRepository();

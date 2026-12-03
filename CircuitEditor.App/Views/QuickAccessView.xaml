@@ -16,6 +16,7 @@
                                 Tag="{Binding DataContext, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
                                 Command="{Binding Tag.ArmQuickPlacementCommand, RelativeSource={RelativeSource Self}}"
                                 CommandParameter="{Binding Id}" input:PaletteDragBehavior.QuickItem="{Binding Id}"
+                                input:StatusHints.Description="{Binding Description}"
                                 Width="44" Height="38" UseLayoutRounding="True" SnapsToDevicePixels="True"
                                 ToolTip="{Binding Name}" AutomationProperties.Name="{Binding Name}" Margin="0,3,0,0">
                             <Button.ContextMenu>

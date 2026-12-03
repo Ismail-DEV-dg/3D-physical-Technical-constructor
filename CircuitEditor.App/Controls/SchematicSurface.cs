@@ -165,6 +165,7 @@ public sealed class SchematicSurface : FrameworkElement
     protected override void OnMouseLeave(MouseEventArgs args)
     {
         base.OnMouseLeave(args);
+        Interaction.StatusHints.Report(this, null);
         hover.Update(null);pinTip.IsOpen = false;
     }
 
@@ -188,8 +189,11 @@ public sealed class SchematicSurface : FrameworkElement
         {
             var point=args.GetPosition(this);var x=(point.X-scene.OffsetX)/scene.Zoom;var y=(point.Y-scene.OffsetY)/scene.Zoom;
             var item=scene.Components.LastOrDefault(c=>DiagramGeometry.Contains(c.SchematicPlacement,x,y,c.Layout.Width,c.Layout.Height));
-            if(item is not null)text=item.Reference+" · "+item.Name;
+            if(item is not null)text=$"{item.Reference} · {item.Name}. {item.Model.Definition.Description}";
+            else if (SchematicConnectionsDrawing.NetAt(scene.Project, new(x, y), 4 / scene.Zoom) is { } net)
+                text = $"Электрический узел {net} · соединённые выводы схемы.";
         }
+        Interaction.StatusHints.Report(this, text ?? "Схема · условные обозначения деталей и электрические соединения.");
         if (text is null) { pinTip.IsOpen = false; return; }
         pinTip.PlacementTarget = this;
         pinTip.Content = text+"\nR — поворот · Del — удалить · Ctrl+D — копия · F1 — справка";

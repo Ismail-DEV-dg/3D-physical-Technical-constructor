@@ -15,8 +15,21 @@ public sealed partial class ShortcutGuideViewModel : ObservableObject
         new ShortcutBinding("Mouse",Key.None,0,"Ctrl + ЛКМ","Мышь","Добавить / убрать компонент из выделения",true),
         new ShortcutBinding("Mouse",Key.None,0,"ЛКМ по пустому месту + движение","Мышь","Рамка выделения в «Схеме»",true),
         new ShortcutBinding("Mouse",Key.None,0,"Колесо","Мышь","Масштаб вокруг указателя",true),
-        new ShortcutBinding("Mouse",Key.None,0,"СКМ / ПКМ + движение","Мышь","Панорамирование",true),
-        new ShortcutBinding("Mouse",Key.None,0,"Space + ЛКМ + движение","Мышь","Панорамирование",true),
+        new ShortcutBinding("Mouse",Key.None,0,"СКМ / ПКМ + движение","Мышь","Сдвинуть плоский холст",Context:"В «Макете» и «Схеме»"),
+        new ShortcutBinding("Mouse",Key.None,0,"Пробел + ЛКМ + движение","Мышь","Сдвинуть плоский холст",Context:"В «Макете» и «Схеме»"),
+        new ShortcutBinding("Mouse",Key.None,0,"ПКМ + движение","Камера 3D","Повернуть камеру вокруг детали или точки под курсором",SpatialOnly:true),
+        new ShortcutBinding("Mouse",Key.None,0,"ЛКМ + ПКМ + движение","Камера 3D","Сдвинуть камеру без вращения",SpatialOnly:true),
+        new ShortcutBinding("Mouse",Key.None,0,"СКМ / Shift + ПКМ + движение","Камера 3D","Альтернативные способы сдвига камеры",SpatialOnly:true),
+        new ShortcutBinding("Mouse",Key.None,0,"ПКМ по детали","Монтаж","Открыть свойства детали. Для LED и проводов доступен выбор цвета",
+            Context:"В «Макете» и 3D"),
+        new ShortcutBinding("Mouse",Key.None,0,"ПКМ в месте наложения","Перемычки","Выбрать конкретный провод или скрытый под ним контакт",
+            Context:"В «Макете» и 3D"),
+        new ShortcutBinding("Mouse",Key.None,0,"Shift + ЛКМ","Перемычки","Поставить изгиб без привязки к близкому контакту в режиме «Прямые сегменты» 3D",
+            SpatialOnly:true),
+        new ShortcutBinding("Mouse",Key.None,0,"ПКМ по подписи","Подписи","Открыть редактор текста и цвета. Щелчок снаружи закрывает черновик",
+            Context:"В «Макете» и 3D"),
+        new ShortcutBinding("Mouse",Key.None,0,"ЛКМ по подписи","Подписи","Выделить текст; потянуть за него для переноса или за ручку рамки для изменения размера",
+            Context:"В «Макете» и 3D"),
         new ShortcutBinding("Mouse",Key.None,0,"Два клика по контактам","Перемычки","Создать перемычку при включённом W; Esc отменяет",true),
         new ShortcutBinding("Mouse",Key.None,0,"Потянуть выбранную линию / кружок","Перемычки","Добавить изгиб / переместить узел или конец",true)
     ];
@@ -35,7 +48,7 @@ public sealed partial class ShortcutGuideViewModel : ObservableObject
             var search = Search.Trim();
             var entries = settings.Bindings.Concat(FixedGestures);
             var exact = entries.Where(entry => entry.Keys.Equals(search, StringComparison.OrdinalIgnoreCase)).ToArray();
-            return exact.Length != 0 ? exact : entries.Where(entry => (entry.Keys + " " + entry.Description + " " + entry.Group)
+            return exact.Length != 0 ? exact : entries.Where(entry => (entry.Keys + " " + entry.Description + " " + entry.Group + " " + entry.Scope)
                 .Contains(search, StringComparison.OrdinalIgnoreCase)).ToArray();
         }
     }

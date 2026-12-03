@@ -59,7 +59,7 @@ public sealed partial class SceneViewport : HelixViewport3D
         Children.Add(shadowRoot);
         Children.Add(sceneRoot);
         editing = new(this);
-        hover = new(this, Find, editing.HoverLabel);
+        hover = new(this, Find, editing.HoverLabel, editing.HoverDescription);
         Loaded += (_, _) => Connect();
         Unloaded += (_, _) => Disconnect();
         IsVisibleChanged += (_, _) => { if (IsVisible) Connect(); else Disconnect(); };

@@ -21,6 +21,7 @@ public static class ShortcutCommands
             "RunSketch"=>vm.Simulation?.RunOrStopCommand,
             "SimulationPanel"=>vm.Simulation?.ShowConfigurationCommand,
             "CodeFind"=>vm.Code.FindCommand,"CodeReplace"=>vm.Code.ReplaceCommand,"CodeLine"=>vm.Code.GoToCommand,
+            "CheckSketch"=>vm.CheckSketchCommand,"ShowSerial"=>vm.ShowSerialCommand,
             "Theme"=>vm.ToggleThemeCommand,"Png"=>vm.Exports?.PngCommand,"Svg"=>vm.Exports?.SvgCommand,"Bom"=>vm.Exports?.BomCommand,_=>null
         };
         if(command is not null){if(command.CanExecute(null))command.Execute(null);return;}
@@ -54,6 +55,10 @@ public static class ShortcutCommands
                 case "ZoomOut": scene.ZoomEditCommand.Execute("out"); break;
                 case "Fit": scene.FitCommand.Execute(null); break;
                 case "Reset": scene.ResetCameraCommand.Execute(null); break;
+                case "SceneTop": scene.TopCommand.Execute(null); break;
+                case "SceneFront": scene.FrontCommand.Execute(null); break;
+                case "SceneIso": scene.IsometricCommand.Execute(null); break;
+                case "SceneObj": if (vm.Exports?.ObjCommand.CanExecute(null) == true) vm.Exports.ObjCommand.Execute(null); break;
             }
         }
         else if(canvas)

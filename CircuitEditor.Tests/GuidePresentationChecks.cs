@@ -22,6 +22,11 @@ internal static class GuidePresentationChecks
             view.Show();
             view.UpdateLayout();
             Assert.Contains(Controls<Button>(view), button => button.IsVisible && Equals(button.CommandParameter, "lessons"));
+            var workflow = Controls<Button>(view).Single(button => Equals(button.Content, "Рабочие сценарии"));
+            workflow.Command.Execute(workflow.CommandParameter);
+            Assert.Equal("workflow-start", model.Guide.Chapter?.Id);
+            model.Guide.Search = "изометрия";
+            Assert.Equal("workflow-camera", Assert.Single(model.Guide.Chapters).Id);
             var nano = Controls<Button>(view).Single(button => Equals(button.Content, "Nano") && button.Command == model.OpenSectionCommand);
             nano.Command.Execute(nano.CommandParameter);
             view.UpdateLayout();

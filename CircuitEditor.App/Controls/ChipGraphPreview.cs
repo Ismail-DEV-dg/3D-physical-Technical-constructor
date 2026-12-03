@@ -1,5 +1,7 @@
 using System.Windows;
+using System.Windows.Input;
 using System.Windows.Media;
+using CircuitEditor.App.Interaction;
 using CircuitEditor.Core.Chips;
 
 namespace CircuitEditor.App.Controls;
@@ -29,6 +31,7 @@ public sealed class ChipGraphPreview : FrameworkElement
 
     protected override void OnRender(DrawingContext dc)
     {
+        dc.DrawRectangle(Brushes.Transparent, null, new Rect(RenderSize));
         if (Graph is not { } graph) return;
         var inputs = Sources(graph);
         var centerX = (ActualWidth - BlockWidth) / 2;
@@ -72,6 +75,37 @@ public sealed class ChipGraphPreview : FrameworkElement
         gate.Inputs.Concat(new[] { gate.Clear, gate.Preset }.OfType<ChipSignal>());
 
     private static double Row(int index) => (index + .5) * Lane;
+
+    protected override void OnMouseMove(MouseEventArgs args)
+    {
+        base.OnMouseMove(args);
+        if (Graph is not { } graph) return;
+        var at = args.GetPosition(this);
+        var row = (int)(at.Y / Lane);
+        string? description = null;
+        if (row >= 0 && Math.Abs(at.Y - Row(row)) <= BlockHeight / 2)
+        {
+            var center = (ActualWidth - BlockWidth) / 2;
+            var right = ActualWidth - BlockWidth - 8;
+            if (at.X >= 8 && at.X <= 8 + BlockWidth && row < Sources(graph).Count)
+            {
+                var source = Sources(graph)[row];
+                description = source.Pin is int pin ? $"P{pin} · сигнал с физического входа."
+                    : $"Постоянный логический уровень {ChipTruthLogic.Symbol(source.Constant!.Value)}.";
+            }
+            else if (at.X >= center && at.X <= center + BlockWidth && row < graph.Gates.Count)
+                description = $"B{graph.Gates[row].Id} · логический блок {graph.Gates[row].Kind}.";
+            else if (at.X >= right && at.X <= right + BlockWidth && row < graph.Outputs.Count)
+                description = $"P{graph.Outputs[row].Pin} · выход микросхемы.";
+        }
+        StatusHints.Report(this, description ?? "Граф микросхемы · сигналы идут от входов через логические блоки к выходам.");
+    }
+
+    protected override void OnMouseLeave(MouseEventArgs args)
+    {
+        StatusHints.Report(this, null);
+        base.OnMouseLeave(args);
+    }
 
     private static void Block(DrawingContext dc, double x, double y, string label)
     {

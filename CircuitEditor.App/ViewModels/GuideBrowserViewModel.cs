@@ -12,6 +12,7 @@ public sealed partial class GuideBrowserViewModel(GuideLibrary library, IClipboa
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasCode)), NotifyPropertyChangedFor(nameof(HasChapter))]
     private GuideChapter? chapter;
     [ObservableProperty] private string feedback = "";
+    [ObservableProperty] private string searchHint = "Поиск по названию или тексту главы";
 
     public IReadOnlyList<GuideChapter> Chapters => all.Where(c => Search.Split(' ', StringSplitOptions.RemoveEmptyEntries)
         .All(term => (c.Id + " " + c.Title + " " + c.Instructions + " " + c.Code).Contains(term, StringComparison.OrdinalIgnoreCase))).ToArray();
@@ -24,10 +25,16 @@ public sealed partial class GuideBrowserViewModel(GuideLibrary library, IClipboa
     private bool HasPrevious => CurrentIndex > 0;
     private bool HasNext => CurrentIndex >= 0 && CurrentIndex < Chapters.Count - 1;
 
-    internal void Open(string section, string? id) => Open(library.Chapters(section), id);
+    internal void Open(string section, string? id)
+    {
+        Open(library.Chapters(section), id);
+        SearchHint = section == "workflow" ? "Поиск: камера, перемычка, расчёт, Serial…"
+            : "Поиск по названию, тексту главы и коду";
+    }
 
     internal void Open(IReadOnlyList<GuideChapter> chapters, string? id = null)
     {
+        SearchHint = "Поиск по названию или тексту главы";
         all = chapters;
         Search = "";
         OnPropertyChanged(nameof(Chapters));

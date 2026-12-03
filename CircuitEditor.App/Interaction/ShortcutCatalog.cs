@@ -6,8 +6,9 @@ public static class ShortcutCatalog
     private static IReadOnlyList<ShortcutBinding> Build()
     {
         var list=new List<ShortcutBinding>();
-        void Add(string id,Key key,ModifierKeys mods,string keys,string group,string description,bool canvas=false,bool text=false,bool outsideCode=false)=>
-            list.Add(new(id,key,mods,keys,group,description,canvas,text,OutsideCode:outsideCode));
+        void Add(string id,Key key,ModifierKeys mods,string keys,string group,string description,bool canvas=false,bool text=false,
+            bool outsideCode=false,bool spatial=false,string? context=null)=>
+            list.Add(new(id,key,mods,keys,group,description,canvas,text,OutsideCode:outsideCode,SpatialOnly:spatial,Context:context));
         void Code(string id,Key key,ModifierKeys mods,string keys,string description,bool editorOnly=false)=>
             list.Add(new(id,key,mods,keys,"Код",description,CodeOnly:true,EditorOnly:editorOnly));
         const ModifierKeys Ctrl=ModifierKeys.Control,Shift=ModifierKeys.Shift,Alt=ModifierKeys.Alt;
@@ -30,14 +31,20 @@ public static class ShortcutCatalog
         Add("Delete",Key.Delete,0,"Del","Холст","Удалить выбранные компоненты или перемычку",true);
         Add("Cancel",Key.Escape,0,"Esc","Холст","Отменить жест / выйти из прокладки проводов",true);
         Add("Select",Key.V,0,"V","Холст","Вернуться к выбору и перемещению",true);
-        Add("Wire",Key.W,0,"W","Холст","Включить / выключить перемычки в «Макете»",true);
-        Add("Note",Key.T,0,"T","Холст","Добавить текст на макет",true);
-        Add("Measure",Key.M,0,"M","Холст","Включить или выключить линейку на макете",true);
-        Add("WireLabels",Key.L,0,"L","Холст","Показать или скрыть подписи контактов на макете",true);
-        Add("Grid",Key.G,0,"G","Холст","Показать или скрыть сетку макета",true);
-        Add("InspectNet",Key.I,0,"I","Холст","Включить или выключить подсветку узла на макете",true);
-        Add("FocusSelection",Key.F,0,"F","Холст","Приблизить выделенные детали на макете",true);
-        Add("Reset",Key.D0,0,"0","Вид","Сбросить вид и масштаб до 100%",true);
+        const string layoutAndScene = "В «Макете» и 3D";
+        Add("Wire",Key.W,0,"W","Холст","Включить или выключить инструмент «Провод»",true);
+        Add("Note",Key.T,0,"T","Холст","Добавить текстовую подпись",true,context:layoutAndScene);
+        Add("Measure",Key.M,0,"M","Холст","Включить или выключить линейку",true,context:layoutAndScene);
+        Add("WireLabels",Key.L,0,"L","Холст","Показать или скрыть подписи контактов",true,context:layoutAndScene);
+        Add("Grid",Key.G,0,"G","Холст","Показать или скрыть сетку",true,context:layoutAndScene);
+        Add("InspectNet",Key.I,0,"I","Холст","Включить или выключить подсветку узла",true,context:layoutAndScene);
+        Add("FocusSelection",Key.F,0,"F","Холст","Приблизить выделенные детали",true,context:layoutAndScene);
+        Add("Reset",Key.D0,0,"0","Вид","Вернуть начальный вид холста или камеры",true);
+        Add("Fit",Key.Home,0,"Home","Вид","Показать весь макет или схему",true);
+        Add("SceneTop",Key.D1,Alt,"Alt+1","Камера 3D","Вид сверху для контактов, проводов и измерений",spatial:true);
+        Add("SceneFront",Key.D2,Alt,"Alt+2","Камера 3D","Вид спереди для проверки высоты деталей и выводов",spatial:true);
+        Add("SceneIso",Key.D3,Alt,"Alt+3","Камера 3D","Изометрия для обзора сборки",spatial:true);
+        Add("SceneObj",Key.O,Ctrl|Alt,"Ctrl+Alt+O","Экспорт","Экспорт геометрии видимых объектов в OBJ",spatial:true);
         Add("ZoomIn",Key.OemPlus,0,"=","Вид","Увеличить масштаб вокруг центра холста",true);
         Add("ZoomIn",Key.OemPlus,Shift,"+","Вид","Увеличить масштаб",true);
         Add("ZoomIn",Key.Add,0,"Num +","Вид","Увеличить масштаб",true);
@@ -46,8 +53,8 @@ public static class ShortcutCatalog
         Add("Check",Key.F5,0,"F5","Расчёты","Проверить схему (ERC)");
         Add("Calculate",Key.F6,0,"F6","Расчёты","Рассчитать цепь DC");
         Add("Calculator",Key.K,Ctrl,"Ctrl+K","Расчёты","Открыть калькулятор");
-        Add("RunSketch",Key.B,Ctrl|Shift,"Ctrl+Shift+B","Симуляция","Запустить, приостановить или продолжить скетч",text:true);
-        Add("SimulationPanel",Key.I,Ctrl|Shift,"Ctrl+Shift+I","Симуляция","Открыть панель симуляции",text:true);
+        Add("RunSketch",Key.B,Ctrl|Shift,"Ctrl+Shift+B","Симуляция","Запустить или остановить учебный скетч",text:true);
+        Add("SimulationPanel",Key.I,Ctrl|Shift,"Ctrl+Shift+I","Симуляция","Открыть «Параметры симуляции»",text:true);
         Add("Theme",Key.T,Ctrl|Shift,"Ctrl+Shift+T","Вид","Переключить тему");
         Add("NextTab",Key.Tab,Ctrl,"Ctrl+Tab","Навигация","Следующая вкладка",text:true);
         Add("PreviousTab",Key.Tab,Ctrl|Shift,"Ctrl+Shift+Tab","Навигация","Предыдущая вкладка",text:true);
@@ -69,6 +76,8 @@ public static class ShortcutCatalog
         Code("CodeMoveLineDown",Key.Down,Alt,"Alt+↓","Переместить строки вниз",true);
         Code("CodeDeleteLine",Key.K,Ctrl|Shift,"Ctrl+Shift+K","Удалить текущую или выделенные строки",true);
         Code("CodeToggleComment",Key.OemQuestion,Ctrl,"Ctrl+/","Добавить или снять комментарий //",true);
+        Code("CheckSketch",Key.F7,0,"F7","Проверить структуру и команды скетча");
+        Code("ShowSerial",Key.F8,0,"F8","Открыть монитор Serial");
         return list.AsReadOnly();
     }
     public static ShortcutBinding? Resolve(Key key,ModifierKeys modifiers,bool editingText,bool canvasFocused)=>

@@ -207,12 +207,18 @@ public sealed class BreadboardSurface : FrameworkElement
         base.OnMouseMove(args);
         if (Scene is not { } scene || args.LeftButton != MouseButtonState.Released
             || args.RightButton != MouseButtonState.Released || args.MiddleButton != MouseButtonState.Released)
-        { splitterHover = null; hover.Update(null);tip.IsOpen = false; return; }
+        { splitterHover = null; hover.Update(null);tip.IsOpen = false; Interaction.StatusHints.Report(this, null); return; }
         var point = args.GetPosition(this);
         UpdateContactHover(point);
         var pinText = GetPinToolTip(point, out var isSplitter);
         splitterHover = isSplitter ? point : null;
-        if (scene.Project.Wiring.HoveredId is not null && !isSplitter) { tip.IsOpen = false; return; }
+        if (scene.Project.Wiring.HoveredId is { } wireId && !isSplitter &&
+            scene.Project.Model.Circuit.Wires.FirstOrDefault(wire => wire.Id == wireId) is { } wire)
+        {
+            Interaction.StatusHints.Report(this, $"Перемычка · {scene.Project.Wiring.DescribeWire(wire)}");
+            tip.IsOpen = false;
+            return;
+        }
         var x = PhysicalSettings.ToMillimeters((point.X - scene.OffsetX) / scene.Zoom);
         var y = PhysicalSettings.ToMillimeters((point.Y - scene.OffsetY) / scene.Zoom);
         Cursor = scene.NoteHandleAt(new(x, y)) switch
@@ -221,7 +227,13 @@ public sealed class BreadboardSurface : FrameworkElement
             Interaction.NoteResizeHandle.Corner => Cursors.SizeNWSE,
             _ => null
         };
-        if (Cursor is not null) { tip.IsOpen = false; return; }
+        if (Cursor is not null)
+        {
+            Interaction.StatusHints.Report(this, Cursor == Cursors.SizeWE ? "Потяните, чтобы изменить ширину подписи."
+                : "Потяните за угол, чтобы изменить ширину и высоту подписи.");
+            tip.IsOpen = false;
+            return;
+        }
         var item = scene.Project.Components.LastOrDefault(item => scene.Hit(item, x, y));
         string? text = pinText ?? (item is null ? null : $"{item.Reference} · {item.Name}");
         if (text is null && scene.Board is { } board)
@@ -235,6 +247,13 @@ public sealed class BreadboardSurface : FrameworkElement
                 text = $"{hole.Id} · {hole.GroupId} · {(occupied ? "занято" : "свободно")}";
             }
         }
+        var world = new Core.Layout.LayoutPoint(x, y);
+        var summary = scene.NoteAt(world) is { } note ? $"Подпись «{note.Text}» · потяните для переноса, ПКМ для правки."
+            : item is not null && pinText is null ? $"{item.Reference} · {item.Name}. {item.Model.Definition.Description}"
+            : text ?? (scene.Board is { } panel && Core.Breadboards.BreadboardGeometry.Contains(panel, world)
+                ? "Макетная плата · вставляйте выводы деталей и провода в отверстия."
+                : "Макет · размещайте детали, прокладывайте перемычки и добавляйте подписи.");
+        Interaction.StatusHints.Report(this, summary);
         if (text is null) { tip.IsOpen = false; return; }
         tip.PlacementTarget = this;
         if (!Equals(tip.Content, text)) tip.Content = text;
@@ -243,6 +262,7 @@ public sealed class BreadboardSurface : FrameworkElement
     protected override void OnMouseLeave(MouseEventArgs args)
     {
         Cursor = null;
+        Interaction.StatusHints.Report(this, null);
         splitterHover = null;
         hover.Update(null);
         tip.IsOpen = false;

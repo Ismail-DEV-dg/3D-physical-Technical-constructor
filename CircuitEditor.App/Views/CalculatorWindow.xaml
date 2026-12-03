@@ -1,7 +1,7 @@
 <Window x:Class="CircuitEditor.App.Views.CalculatorWindow"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Icon="pack://application:,,,/CircuitEditor.App;component/Branding/logo.ico"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- xmlns:input="clr-namespace:CircuitEditor.App.Interaction"
+ xmlns:input="clr-namespace:CircuitEditor.App.Interaction" input:StatusHints.Enabled="True"
  xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
  UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display" WindowStyle="None" Title="Калькулятор" Width="840" Height="540" MinWidth="650" MinHeight="490" WindowStartupLocation="CenterOwner"
  Background="{DynamicResource BackgroundBrush}" Foreground="{DynamicResource TextBrush}" FontFamily="{StaticResource UiFont}">
@@ -27,7 +27,7 @@
  <shell:WindowChrome.WindowChrome><shell:WindowChrome CaptionHeight="39" ResizeBorderThickness="6" GlassFrameThickness="0" UseAeroCaptionButtons="False"/></shell:WindowChrome.WindowChrome>
  <Border Background="{DynamicResource ChromeBrush}" BorderBrush="{DynamicResource SubtleLineBrush}" BorderThickness="1">
  <Grid Margin="14,0,14,14">
- <Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition/></Grid.RowDefinitions>
+ <Grid.RowDefinitions><RowDefinition Height="42"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
  <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="220"/></Grid.ColumnDefinitions>
  <DockPanel Grid.ColumnSpan="2" Margin="6,0,0,4">
   <Button DockPanel.Dock="Right" Margin="0,0,-4,0" ToolTip="Закрыть" AutomationProperties.Name="Закрыть"
@@ -86,6 +86,7 @@
   </StackPanel>
   </ScrollViewer>
  </Border>
+  <TextBlock Grid.Row="2" Grid.ColumnSpan="2" Style="{StaticResource HoverStatusText}"/>
  </Grid>
  </Border>
 </Window>

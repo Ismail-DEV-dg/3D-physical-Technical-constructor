@@ -131,7 +131,9 @@ public sealed class ShortcutSettings : ObservableObject, IShortcutSettings
     private static bool CanOverlap(ShortcutBinding first, ShortcutBinding second) =>
         Both(first, second, false, true, false, false) || Both(first, second, false, false, false, false) ||
         Both(first, second, true, false, false, false) || Both(first, second, true, false, true, false) ||
-        Both(first, second, true, false, true, true);
+        Both(first, second, true, false, true, true) ||
+        Both(first, second, false, true, false, false, spatial: true) ||
+        Both(first, second, true, false, false, false, spatial: true);
 
     // Preserves each configurable default slot even when a command has alternate shortcuts.
     private static string SettingId(int index)
@@ -159,6 +161,7 @@ public sealed class ShortcutSettings : ObservableObject, IShortcutSettings
         OnPropertyChanged("Item[]");
     }
 
-    private static bool Both(ShortcutBinding first, ShortcutBinding second, bool editing, bool canvas, bool code, bool editor) =>
-        first.MatchesContext(editing, canvas, code, editor) && second.MatchesContext(editing, canvas, code, editor);
+    private static bool Both(ShortcutBinding first, ShortcutBinding second, bool editing, bool canvas, bool code, bool editor,
+        bool spatial = false) =>
+        first.MatchesContext(editing, canvas, code, editor, spatial) && second.MatchesContext(editing, canvas, code, editor, spatial);
 }

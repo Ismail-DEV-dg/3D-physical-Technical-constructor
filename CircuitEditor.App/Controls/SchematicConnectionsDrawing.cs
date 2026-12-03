@@ -2,6 +2,7 @@ using System.Windows;
 using System.Windows.Media;
 using CircuitEditor.App.Services;
 using CircuitEditor.App.ViewModels;
+using CircuitEditor.Core.Layout;
 using CircuitEditor.Core.Models;
 namespace CircuitEditor.App.Controls;
 internal static class SchematicConnectionsDrawing
@@ -28,5 +29,25 @@ internal static class SchematicConnectionsDrawing
             if(points.Length>0 && (net.Name.StartsWith("GND",StringComparison.Ordinal) || net.Name.StartsWith("5V",StringComparison.Ordinal) || net.Name.StartsWith("3V3",StringComparison.Ordinal)))
                 dc.DrawText(WpfTextMeasurer.Format(net.Name,12,Brushes.DarkCyan),new Point(points[0].X+6,points[0].Y-18));
         }
+    }
+
+    internal static string? NetAt(ProjectViewModel project, LayoutPoint at, double tolerance)
+    {
+        foreach (var net in project.Connectivity.Netlist.Nets.Where(net => net.Pins.Count > 1))
+        {
+            Point? previous = null;
+            foreach (var pin in net.Pins)
+            {
+                if (Position(project, pin) is not { } next) continue;
+                if (previous is { } start &&
+                    (Math.Abs(at.Y - start.Y) <= tolerance && Between(at.X, start.X, next.X) ||
+                     Math.Abs(at.X - next.X) <= tolerance && Between(at.Y, start.Y, next.Y))) return net.Name;
+                previous = next;
+            }
+        }
+        return null;
+
+        bool Between(double value, double from, double to) =>
+            value >= Math.Min(from, to) - tolerance && value <= Math.Max(from, to) + tolerance;
     }
 }

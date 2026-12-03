@@ -8,7 +8,7 @@
   <Grid Margin="0,8,0,12">
    <TextBox x:Name="GuideSearch" Text="{Binding Search,UpdateSourceTrigger=PropertyChanged}"
             AutomationProperties.Name="Поиск в пособии" ToolTip="Ctrl+F · поиск по названию, выводу и коду"/>
-   <TextBlock Text="Поиск: светодиод, GPIO, 330 Ω, I²C…" IsHitTestVisible="False" Margin="12,0" VerticalAlignment="Center"
+   <TextBlock Text="{Binding SearchHint}" IsHitTestVisible="False" Margin="12,0" VerticalAlignment="Center"
               Foreground="{DynamicResource MutedBrush}" FontSize="11">
     <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers>
      <DataTrigger Binding="{Binding Search}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger>

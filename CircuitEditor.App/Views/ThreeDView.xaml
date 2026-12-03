@@ -2,7 +2,8 @@
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
  xmlns:views="clr-namespace:CircuitEditor.App.Views"
- xmlns:threeD="clr-namespace:CircuitEditor.App.Controls.ThreeD">
+ xmlns:threeD="clr-namespace:CircuitEditor.App.Controls.ThreeD"
+ xmlns:input="clr-namespace:CircuitEditor.App.Interaction">
     <Grid Background="{DynamicResource WorkSurfaceBrush}">
         <Grid.Resources>
             <BooleanToVisibilityConverter x:Key="VisibleIf"/>
@@ -24,13 +25,14 @@
         <views:SimulationSettingsButton DockPanel.Dock="Right" VerticalAlignment="Top" Margin="8,0,0,0" Tag="{Binding Mockup}"
                                         DataContext="{Binding DataContext.Simulation, RelativeSource={RelativeSource AncestorType=Window}}"/>
         <WrapPanel VerticalAlignment="Center">
-            <Button Style="{StaticResource SceneTool}" Content="Сверху" Command="{Binding TopCommand}" Margin="0,0,4,0"/>
+            <Button Style="{StaticResource SceneTool}" Content="Сверху" Command="{Binding TopCommand}" Margin="0,0,4,0" ToolTip="{input:ShortcutHint SceneTop}"/>
             <Button Style="{StaticResource SceneTool}" Content="Спереди" Command="{Binding FrontCommand}" Margin="0,0,4,0"
-                    ToolTip="Вид спереди с небольшим наклоном для редактирования"/>
-            <Button Style="{StaticResource SceneTool}" Content="Изометрия" Command="{Binding IsometricCommand}" Margin="0,0,4,0"/>
-            <Button Style="{StaticResource SceneTool}" Content="Показать всё" Command="{Binding FitCommand}" Margin="0,0,4,0"/>
+                    ToolTip="{input:ShortcutHint SceneFront}"/>
+            <Button Style="{StaticResource SceneTool}" Content="Изометрия" Command="{Binding IsometricCommand}" Margin="0,0,4,0" ToolTip="{input:ShortcutHint SceneIso}"/>
+            <Button Style="{StaticResource SceneTool}" Content="Показать всё" Command="{Binding FitCommand}" Margin="0,0,4,0" ToolTip="{input:ShortcutHint Fit}"/>
             <Button Style="{StaticResource SceneTool}" Content="Сброс" Command="{Binding ResetCameraCommand}" Margin="0,0,6,0" ToolTip="Сброс вида"/>
             <ToggleButton x:Name="SceneViewMenu" Style="{StaticResource SceneToggle}" Content="Вид ▾"
+                          ToolTip="Видимость слоёв, снимок PNG и экспорт геометрии OBJ"
                           Tag="{Binding DataContext.Exports, RelativeSource={RelativeSource AncestorType=Window}}"/>
             <Popup PlacementTarget="{Binding ElementName=SceneViewMenu}" Placement="Bottom" VerticalOffset="4"
                    IsOpen="{Binding IsChecked, ElementName=SceneViewMenu, Mode=TwoWay}" StaysOpen="False" AllowsTransparency="True">
@@ -46,7 +48,7 @@
                             <Button Content="PNG…" Command="{Binding Tag.PngCommand, ElementName=SceneViewMenu}"
                                     Margin="0,0,5,0" ToolTip="Снимок области 3D"/>
                             <Button Content="OBJ…" Command="{Binding Tag.ObjCommand, ElementName=SceneViewMenu}"
-                                    ToolTip="Геометрия и материалы видимой сцены"/>
+                                    ToolTip="{input:ShortcutHint SceneObj}"/>
                         </StackPanel>
                     </StackPanel>
                 </Border>

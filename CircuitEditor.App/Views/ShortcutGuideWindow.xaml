@@ -1,7 +1,7 @@
 <Window x:Class="CircuitEditor.App.Views.ShortcutGuideWindow"
  xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" Icon="pack://application:,,,/CircuitEditor.App;component/Branding/logo.ico"
  xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
- xmlns:input="clr-namespace:CircuitEditor.App.Interaction"
+ xmlns:input="clr-namespace:CircuitEditor.App.Interaction" input:StatusHints.Enabled="True"
  xmlns:shell="clr-namespace:System.Windows.Shell;assembly=PresentationFramework"
  UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display"
  Title="Горячие клавиши" Width="850" Height="700" MinWidth="700" MinHeight="480" WindowStartupLocation="CenterOwner"
@@ -17,7 +17,7 @@
  <Button DockPanel.Dock="Right" AutomationProperties.Name="Закрыть" Style="{DynamicResource CloseCaptionButton}" Command="{Binding CloseCommand}" shell:WindowChrome.IsHitTestVisibleInChrome="True" ToolTip="Закрыть · Esc"><Path Data="M2,2 L12,12 M12,2 L2,12" Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.4"/></Button>
  <TextBlock Text="Горячие клавиши" FontSize="15" FontWeight="SemiBold" VerticalAlignment="Center"/>
  </DockPanel>
- <TextBlock Grid.Row="1" Text="Дважды щёлкните по текущим клавишам в списке и нажмите новое сочетание. Esc отменяет запись." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,12"/>
+ <TextBlock Grid.Row="1" Text="Ищите действие, клавишу или режим. Дважды щёлкните по сочетанию или нажмите Enter на нём, чтобы переназначить. Esc отменяет запись. Жесты мыши показаны отдельно и фиксированы." Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" FontSize="12" Margin="0,0,0,12"/>
  <Grid Grid.Row="2">
   <TextBox x:Name="HelpSearch" Text="{Binding Search,UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Поиск горячих клавиш"/>
   <TextBlock Text="Введите действие или сочетание, например Ctrl+D" IsHitTestVisible="False" VerticalAlignment="Center"
@@ -72,6 +72,7 @@
    <Button Margin="0,0,0,4" Content="Сбросить все" Command="{Binding ResetAllCommand}"/>
   </WrapPanel>
   <TextBlock Text="{Binding Feedback}" TextWrapping="Wrap" Foreground="{DynamicResource AccentHoverBrush}" MinHeight="18"/>
+  <TextBlock Style="{StaticResource HoverStatusText}"/>
  </StackPanel>
  </Grid></Border>
 </Window>

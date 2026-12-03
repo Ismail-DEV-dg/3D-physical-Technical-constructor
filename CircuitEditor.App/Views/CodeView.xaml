@@ -15,8 +15,8 @@
    </Grid>
    <Button Content="Экспорт .ino" Command="{Binding ExportCommand}" Padding="9,7" Margin="0,0,6,4" ToolTip="Экспортировать скетч в одноимённую папку"/>
    <Button Content="Поиск" Command="{Binding FindCommand}" Padding="9,7" Margin="0,0,6,4" ToolTip="Найти текст в скетче"/>
-   <Button Content="Проверить скетч" Command="{Binding DataContext.CheckSketchCommand, RelativeSource={RelativeSource AncestorType=Window}}" Margin="0,0,6,4" ToolTip="Проверить структуру и команды скетча"/>
-   <Button Content="Монитор Serial" Command="{Binding DataContext.ShowSerialCommand, RelativeSource={RelativeSource AncestorType=Window}}" Margin="0,0,6,4" ToolTip="Показать вывод учебного запуска"/>
+   <Button Content="Проверить скетч" Command="{Binding DataContext.CheckSketchCommand, RelativeSource={RelativeSource AncestorType=Window}}" Margin="0,0,6,4" ToolTip="{input:ShortcutHint CheckSketch}"/>
+   <Button Content="Монитор Serial" Command="{Binding DataContext.ShowSerialCommand, RelativeSource={RelativeSource AncestorType=Window}}" Margin="0,0,6,4" ToolTip="{input:ShortcutHint ShowSerial}"/>
    <CheckBox Content="Автоподсказки" IsChecked="{Binding AutomaticCompletion}" VerticalAlignment="Center" Margin="8,0,0,4"
      ToolTip="Открывать подсказки при вводе. Ctrl+Space доступно всегда." />
   </WrapPanel>
@@ -49,6 +49,7 @@
   </WrapPanel>
   <Border Grid.Row="4" Margin="12,0,12,0" Background="{DynamicResource WorkSurfaceBrush}" BorderBrush="{DynamicResource SubtleLineBrush}" BorderThickness="1" CornerRadius="8" ClipToBounds="True">
    <avalon:TextEditor x:Name="Editor" input:CodeEditorBehavior.Model="{Binding}" Background="{DynamicResource WorkSurfaceBrush}" Foreground="{DynamicResource TextBrush}"
+     input:StatusHints.Description="Редактор скетча · Ctrl+Space открывает список API, Ctrl+Shift+Space показывает параметры вызова."
      FontFamily="{StaticResource MonoFont}" FontSize="{Binding EditorFontSize}" ShowLineNumbers="True" LineNumbersForeground="{DynamicResource MutedBrush}"
      HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto" Padding="14,10" />
   </Border>

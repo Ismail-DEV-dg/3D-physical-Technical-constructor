@@ -7,7 +7,7 @@
  xmlns:services="clr-namespace:CircuitEditor.App.Services"
  xmlns:views="clr-namespace:CircuitEditor.App.Views"
  xmlns:input="clr-namespace:CircuitEditor.App.Interaction"
- input:ProjectShortcutBehavior.Enabled="True" Title="{Binding Session.Title}" Width="1440" Height="900" MinWidth="830" MinHeight="500"
+ input:ProjectShortcutBehavior.Enabled="True" input:StatusHints.Enabled="True" Title="{Binding Session.Title}" Width="1440" Height="900" MinWidth="830" MinHeight="500"
  UseLayoutRounding="True" SnapsToDevicePixels="True" TextOptions.TextFormattingMode="Display" RenderOptions.BitmapScalingMode="HighQuality"
  WindowStartupLocation="CenterScreen" WindowStyle="SingleBorderWindow" ResizeMode="CanResize"
  Background="{DynamicResource BackgroundBrush}" Foreground="{DynamicResource TextBrush}"
@@ -15,6 +15,7 @@
     <Window.Resources>
         <Style x:Key="ExampleItem" TargetType="MenuItem" BasedOn="{StaticResource {x:Type MenuItem}}">
             <Setter Property="Header" Value="{Binding Title}"/>
+            <Setter Property="input:StatusHints.Description" Value="{Binding Description}"/>
             <Setter Property="ToolTip">
                 <Setter.Value>
                     <ToolTip Content="{Binding PlacementTarget.DataContext.Description, RelativeSource={RelativeSource Self}}">
@@ -142,7 +143,18 @@
                 <TabControl x:Name="WorkspaceChooser" Grid.ColumnSpan="3" HorizontalAlignment="Center" VerticalAlignment="Center" ItemsSource="{Binding Workspaces}" SelectedItem="{Binding SelectedWorkspace,Mode=TwoWay}"
                             Style="{StaticResource WorkspaceTabs}"
                             AutomationProperties.Name="Рабочие пространства">
-                    <TabControl.ItemContainerStyle><Style TargetType="TabItem" BasedOn="{StaticResource GlassWorkspaceTab}"><Setter Property="AutomationProperties.Name" Value="{Binding Title}"/></Style></TabControl.ItemContainerStyle>
+                    <TabControl.ItemContainerStyle>
+                        <Style TargetType="TabItem" BasedOn="{StaticResource GlassWorkspaceTab}">
+                            <Setter Property="AutomationProperties.Name" Value="{Binding Title}"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Kind}" Value="Mockup"><Setter Property="input:StatusHints.Description" Value="Макет · установите детали на плату и соедините их перемычками."/></DataTrigger>
+                                <DataTrigger Binding="{Binding Kind}" Value="Schematic"><Setter Property="input:StatusHints.Description" Value="Схема · условные обозначения, выводы и электрические соединения."/></DataTrigger>
+                                <DataTrigger Binding="{Binding Kind}" Value="Code"><Setter Property="input:StatusHints.Description" Value="Код · редактирование, проверка и экспорт скетча Arduino."/></DataTrigger>
+                                <DataTrigger Binding="{Binding Kind}" Value="Chip"><Setter Property="input:StatusHints.Description" Value="Микросхема · цифровая логика, выводы корпуса и испытательный стенд."/></DataTrigger>
+                                <DataTrigger Binding="{Binding Kind}" Value="ThreeD"><Setter Property="input:StatusHints.Description" Value="3D · монтаж под разными углами, прокладка проводов и измерение расстояний."/></DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </TabControl.ItemContainerStyle>
                     <TabControl.ItemTemplate><DataTemplate><TextBlock Text="{Binding Title}"/></DataTemplate></TabControl.ItemTemplate>
                 </TabControl>
                 <StackPanel x:Name="SimulationTransport" Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
@@ -182,8 +194,20 @@
                                 </Style.Triggers>
                             </Style></Ellipse.Style>
                         </Ellipse>
-                        <TextBlock Text="{Binding StatusMessage}" Foreground="{DynamicResource MutedBrush}" FontSize="11"
-                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center" ToolTip="{Binding StatusMessage}"/>
+                        <TextBlock Foreground="{DynamicResource MutedBrush}" FontSize="11"
+                                   TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+                                   ToolTip="{Binding StatusMessage}">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock" BasedOn="{StaticResource {x:Type TextBlock}}">
+                                    <Setter Property="Text" Value="{Binding (input:StatusHints.Text), RelativeSource={RelativeSource AncestorType=Window}}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding (input:StatusHints.Text), RelativeSource={RelativeSource AncestorType=Window}}" Value="">
+                                            <Setter Property="Text" Value="{Binding StatusMessage}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
                     </DockPanel>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" TextElement.FontFamily="{StaticResource ReadoutFont}">
                         <Button Content="Ошибка DC" Command="{Binding ShowCalculationCommand}" Foreground="{DynamicResource DangerBrush}" Padding="6,2">

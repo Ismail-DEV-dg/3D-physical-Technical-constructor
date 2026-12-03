@@ -49,6 +49,7 @@ public sealed partial class ErrorHelpViewModel : ObservableObject
         "uno" => "Пособие по Arduino Uno",
         "esp32" => "Пособие по ESP32 DevKit",
         "application" => "Руководство по Circuit Editor",
+        "workflow" => "Рабочие сценарии Circuit Editor",
         "about" => "О приложении",
         "license" => "Версия и лицензии",
         "lessons" => "Первые уроки Arduino",

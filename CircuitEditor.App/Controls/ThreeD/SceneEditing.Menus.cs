@@ -9,6 +9,26 @@ namespace CircuitEditor.App.Controls.ThreeD;
 
 internal sealed partial class SceneEditing
 {
+    internal string? HoverDescription(Point point, SceneNode? node)
+    {
+        if (owner.Workspace?.Project is not { } project) return null;
+        if (PickNote(point, includeHandles: true) is { } note)
+            return note.Handle switch
+            {
+                NoteResizeHandle.Right => "Потяните, чтобы изменить ширину подписи.",
+                NoteResizeHandle.Corner => "Потяните за угол, чтобы изменить ширину и высоту подписи.",
+                _ => $"Подпись «{note.Note.Text}» · ПКМ открывает редактор текста и цвета."
+            };
+        if (picking.ContactsAt(point).FirstOrDefault() is { } endpoint)
+            return $"Контакт {project.Wiring.DescribeEndpoint(endpoint)} · к нему можно подключить провод.";
+        if (node is { Layer: SceneLayer.Component or SceneLayer.Board } &&
+            project.Components.FirstOrDefault(part => part.Model.Id == node.Id) is { } item)
+            return $"{item.Reference} · {item.Name}. {item.Model.Definition.Description}";
+        if (node?.Layer == SceneLayer.Breadboard)
+            return "Макетная плата · вставляйте выводы деталей в отверстия; свободная кромка служит для перемещения.";
+        return null;
+    }
+
     internal string? HoverLabel(Point point)
     {
         if (owner.Workspace is not { Project: { } project } vm) return null;
