@@ -35,7 +35,7 @@ public sealed partial class SceneViewport
                 cameraConsumedLeft = false;
                 Focus();
                 StartCameraDrag(at, orbit: false);
-                if (editing.Begin(at)) { click.Cancel(); args.Handled = true; }
+                if (editing.Begin(at, args.ClickCount > 1)) { click.Cancel(); args.Handled = true; }
                 else
                 {
                     click.Begin(at.X, at.Y);

@@ -47,9 +47,11 @@ internal sealed partial class SceneEditing
         if (owner.Workspace?.Mockup is not { Project.CanEdit: true, Project.Wiring.IsWiring: false } mockup)
             return null;
         if (includeHandles && PickNoteHandle(screen) is { } handle) return handle;
-        foreach (var (note, origin) in renderedNotes.Reverse())
+        foreach (var note in mockup.Project.Model.MockupNotes.Reverse())
         {
-            if (picking.UnprojectPlane(screen, origin.Z) is not { } point || !NoteDrawing.Contains(note, point))
+            var displayed = mockup.DisplayNote(note);
+            var origin = NotePosition(displayed);
+            if (picking.UnprojectPlane(screen, origin.Z) is not { } point || !NoteDrawing.Contains(displayed, point))
                 continue;
             if (!NoteOccluded(screen, point, origin.Z))
                 return (note, new(point.X, point.Y, origin.Z), NoteResizeHandle.None);

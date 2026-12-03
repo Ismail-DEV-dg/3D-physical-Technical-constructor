@@ -102,6 +102,7 @@ public sealed partial class BreadboardViewModel
         if (input.Action != CanvasAction.Down) return false;
         SelectNote(hit);
         if (hit is null) return false;
+        if (input.DoubleClick) return true;
         heldNote = hit;
         resizeHandle = handle;
         notePress = input.GesturePoint;
@@ -202,9 +203,10 @@ public sealed partial class BreadboardViewModel
 
     private bool ReplaceNote(MockupNote? previous, MockupNote? replacement, string description)
     {
-        if (previous == replacement || !Project.BeginGesture(description)) return false;
+        if (previous == replacement) return false;
         var notes = Project.Model.MockupNotes.ToList();
         var index = notes.FindIndex(note => ReferenceEquals(note, previous));
+        if ((previous is not null && index < 0) || !Project.BeginGesture(description)) return false;
         if (index >= 0)
         {
             if (replacement is null) notes.RemoveAt(index);

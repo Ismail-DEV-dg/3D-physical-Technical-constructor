@@ -40,7 +40,7 @@ internal sealed partial class SceneEditing
         owner.Children.Add(notes);
     }
 
-    internal bool Begin(Point point)
+    internal bool Begin(Point point, bool doubleClick = false)
     {
         if (owner.Workspace is not { Project: { } project, Mockup: { } mockup } vm) return false;
         if (vm.Simulation?.Instruments is { IsPicking: true } instruments)
@@ -68,7 +68,7 @@ internal sealed partial class SceneEditing
             placementClick = mockup.IsPlacementArmed;
             if (!placementClick)
                 vm.Route(CanvasAction.Down, position, new(point.X, point.Y), noteTarget: editingNote?.Note,
-                    noteHandle: editingNote?.Handle ?? NoteResizeHandle.None);
+                    noteHandle: editingNote?.Handle ?? NoteResizeHandle.None, doubleClick: doubleClick);
             owner.CaptureMouse();
             UpdatePreview(point);
             return true;
@@ -220,6 +220,7 @@ internal sealed partial class SceneEditing
             vm?.Route(CanvasAction.Cancel);
         ClearGesture();
         ClearPreview();
+        RefreshNotes();
     }
 
     internal void Cancel()
@@ -230,6 +231,7 @@ internal sealed partial class SceneEditing
         vm?.Route(CanvasAction.Cancel);
         ReplaceWire(null);
         ClearPreview();
+        RefreshNotes();
     }
 
     private void ClearGesture()

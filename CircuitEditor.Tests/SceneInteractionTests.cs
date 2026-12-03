@@ -217,6 +217,40 @@ public sealed class SceneInteractionTests
         project.UndoCommand.Execute(null);
         Assert.Equal(note, Assert.Single(project.Model.MockupNotes));
     }
+
+    [Fact]
+    public void DoubleClickOnSpatialNoteDoesNotStartResizingIt()
+    {
+        using var environment = new Stage4TestEnvironment();
+        var layout = environment.Mockup;
+        var note = new Core.Models.MockupNote(12, 15, "Плата");
+        environment.Project.Model.SetMockupNotes([note]);
+        var workspace = new ThreeDViewModel(environment.Project, mockup: layout);
+        workspace.Route(CanvasAction.Down, new(14, 16), noteTarget: note);
+        workspace.Route(CanvasAction.Up, new(14, 16));
+        workspace.Route(CanvasAction.Down, new(20, 17), noteTarget: note, noteHandle: NoteResizeHandle.Corner, doubleClick: true);
+        workspace.Route(CanvasAction.Move, new(24, 22));
+        workspace.Route(CanvasAction.Up, new(24, 22));
+        Assert.Same(note, Assert.Single(environment.Project.Model.MockupNotes));
+        Assert.Same(note, layout.SelectedNote);
+        Assert.False(layout.IsEditingNote);
+    }
+
+    [Fact]
+    public void SpatialNoteDragCannotAppendACopyWhenTheOriginalWasReplaced()
+    {
+        using var environment = new Stage4TestEnvironment();
+        var project = environment.Project;
+        var note = new Core.Models.MockupNote(12, 15, "Плата");
+        project.Model.SetMockupNotes([note]);
+        var workspace = new ThreeDViewModel(project, mockup: environment.Mockup);
+        workspace.Route(CanvasAction.Down, new(14, 16), noteTarget: note);
+        workspace.Route(CanvasAction.Move, new(20, 24));
+        var replacement = new Core.Models.MockupNote(12, 15, "Плата");
+        project.Model.SetMockupNotes([replacement]);
+        workspace.Route(CanvasAction.Up, new(20, 24));
+        Assert.Same(replacement, Assert.Single(project.Model.MockupNotes));
+    }
     [Fact]
     public void SpatialDropAndMoveUseTheSharedLayoutAndUndoHistory()
     {

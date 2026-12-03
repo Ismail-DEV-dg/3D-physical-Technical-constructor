@@ -36,12 +36,13 @@ public sealed partial class ThreeDViewModel
 
     internal void Route(CanvasAction action, LayoutPoint point = default, LayoutPoint? pointer = null,
         string? definitionId = null, int? rotation = null, bool rightClick = false,
-        MockupNote? noteTarget = null, NoteResizeHandle noteHandle = NoteResizeHandle.None)
+        MockupNote? noteTarget = null, NoteResizeHandle noteHandle = NoteResizeHandle.None, bool doubleClick = false)
     {
         if (Mockup is not { } layout) return;
         layout.InputCommand.Execute(new(action, layout.OffsetX + PhysicalSettings.ToPixels(point.X) * layout.Zoom,
             layout.OffsetY + PhysicalSettings.ToPixels(point.Y) * layout.Zoom, DefinitionId: definitionId,
-            PlacementRotation: rotation, WindowPointer: pointer, RightClick: rightClick, NoteTarget: noteTarget, NoteHandle: noteHandle));
+            DoubleClick: doubleClick, PlacementRotation: rotation, WindowPointer: pointer,
+            RightClick: rightClick, NoteTarget: noteTarget, NoteHandle: noteHandle));
     }
 
     internal bool CanMove(SceneNode node) => Project is { InGesture: false } project &&
