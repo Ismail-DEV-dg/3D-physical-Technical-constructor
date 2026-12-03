@@ -1,64 +1,75 @@
 classDiagram
     direction LR
-    class T01["SceneMeshPart"]
-    T01 : +MaterialKey
-    T01 : +Model
-    T01 : +Pivot
-    T01 : +Role
-    class T02["SceneMeshes"]
-    T02 : +BevelWithArtwork()
-    T02 : +BeveledBox()
-    T02 : +Box()
-    T02 : +Center()
-    T02 : +Disc()
-    T02 : +DiscFace()
-    class T03["SceneObj"]
-    T03 : +Write()
-    class T04["ScenePicking"]
-    T04 : +Add()
-    T04 : +Find()
-    T04 : +Remove()
-    class T05["ScenePng"]
-    T05 : +Capture()
-    class T06["ScenePreparation"]
-    T06 : +Build()
-    class T07["SceneReaction"]
-    T07 : +Model
-    T07 : +Node
-    T07 : +Role
-    T07 : +Transform
-    class T08["SceneReactionBuilder"]
-    T08 : +Build()
-    class T09["SceneRotationMeasurement"]
-    T09 : +Measure()
-    class T10["SceneShadow"]
-    class T11["SceneSurfaceTexture"]
-    T11 : +ForRegion()
-    class T12["SceneTextureRasterizer"]
-    T12 : +Create()
-    class T13["SceneViewport"]
-    T13 : +OnApplyTemplate()
-    class T14["SceneViewportSimulation"]
-    T14 : +BeginInteraction()
-    T14 : +ClearFrames()
-    T14 : +IsInteracting
-    T14 : +MoveKnob()
-    T14 : +QueueFrame()
-    T14 : +ReleaseInteraction()
-    class T15["SceneVisualNode"]
-    T15 : +Body
-    T15 : +Labels
-    T15 : +Node
-    T15 : +Outline
-    T15 : +React()
-    T15 : +SelectWire()
-    class T16["SplitterMeshes"]
-    class T17["Stage10Benchmark"]
-    T17 : +CreateWindow()
-    T02 ..> T11
-    T02 ..> T01
-    T04 ..> T15
-    T08 ..> T07
-    T09 ..> T13
-    T14 ..> T13
-    T15 ..> T07
+    class T01["SceneMaterials"]
+    T01 : +Brush()
+    T01 : +Finished()
+    T01 : +Glow()
+    T01 : +Solid()
+    T01 : +Texture()
+    class T02["SceneMeshFactory"]
+    T02 : +Build()
+    class T03["SceneMeshPart"]
+    T03 : +MaterialKey
+    T03 : +Model
+    T03 : +Pivot
+    T03 : +Role
+    class T04["SceneMeshes"]
+    T04 : +BevelWithArtwork()
+    T04 : +BeveledBox()
+    T04 : +Box()
+    T04 : +Center()
+    T04 : +Disc()
+    T04 : +DiscFace()
+    class T05["SceneNavigationGesture"]
+    class T06["SceneNoteVisual"]
+    class T07["SceneObj"]
+    T07 : +Write()
+    class T08["ScenePicking"]
+    T08 : +Add()
+    T08 : +Find()
+    T08 : +FindPoint()
+    T08 : +Remove()
+    class T09["ScenePinAdorner"]
+    class T10["ScenePng"]
+    T10 : +Capture()
+    class T11["ScenePreparation"]
+    T11 : +Build()
+    class T12["SceneReaction"]
+    T12 : +Model
+    T12 : +Node
+    T12 : +Role
+    T12 : +Transform
+    class T13["SceneReactionBuilder"]
+    T13 : +Build()
+    class T14["SceneRotationMeasurement"]
+    T14 : +Measure()
+    class T15["SceneShadow"]
+    class T16["SceneSurfaceTexture"]
+    T16 : +ForRegion()
+    class T17["SceneTextureRasterizer"]
+    T17 : +Create()
+    class T18["SceneViewport"]
+    T18 : +OnApplyTemplate()
+    class T19["SceneViewportSimulation"]
+    T19 : +BeginInteraction()
+    T19 : +ClearFrames()
+    T19 : +IsInteracting
+    T19 : +MoveKnob()
+    T19 : +QueueFrame()
+    T19 : +RefreshNetColors()
+    class T20["SceneVisualNode"]
+    T20 : +Body
+    T20 : +Labels
+    T20 : +Node
+    T20 : +Outline
+    T20 : +React()
+    T20 : +SelectWire()
+    T02 ..> T03
+    T04 ..> T16
+    T04 ..> T03
+    T08 ..> T20
+    T09 ..> T18
+    T13 ..> T12
+    T14 ..> T18
+    T19 ..> T18
+    T20 ..> T12

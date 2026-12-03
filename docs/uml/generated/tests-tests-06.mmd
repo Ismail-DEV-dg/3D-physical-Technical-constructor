@@ -1,64 +1,79 @@
 classDiagram
     direction LR
-    class T01["TestDiagnosticServices"]
-    T01 : +Busy
-    T01 : +Copied
-    T01 : +OpenedCode
-    T01 : +Show()
-    T01 : +TryCopy()
-    class T02["TestOldProjectMigration"]
-    T02 : +FromVersion
-    T02 : +Migrate()
-    T02 : +ToVersion
-    class T03["TestProjectAutosave"]
-    T03 : +Dispose()
-    T03 : +Start()
-    class T04["TestProjectFactory"]
-    T04 : +Create()
-    T04 : +Mockup()
-    T04 : +Schematic()
-    class T05["TestShortcutSettingsRepository"]
-    T05 : +Load()
-    T05 : +Save()
-    class T06["TestSimulationPulse"]
-    T06 : +Start()
-    T06 : +Stop()
-    T06 : +Tick
-    T06 : +TickOnce()
-    class T07["TestTextMeasurer"]
-    T07 : +Measure()
-    class T08["TestThemeResources"]
-    T08 : +Applied
-    T08 : +Apply()
-    T08 : +FailOnApply
-    class T09["TestWindowService"]
-    T09 : +Close()
-    T09 : +Minimize()
-    T09 : +ToggleMaximize()
-    class T10["ThemeResourceTests"]
-    T10 : +RealDictionariesHaveMatchingKeysAndSwitchWithoutReplacingStyles()
-    class T11["ThemeServiceTests"]
-    T11 : +DefaultThemeIsNeonDark()
-    T11 : +InvalidThemeDoesNotChangeStateOrResources()
-    T11 : +ResourceFailureKeepsCurrentThemeAndAllowsRetry()
-    T11 : +SettingCurrentThemeDoesNotReloadResources()
-    T11 : +SwitchingBothDirectionsAppliesResourcesAndNotifies()
-    class T12["UnoAndHoverPresentationChecks"]
-    class T13["WireBendInsertionTests"]
-    T13 : +EscapeCancelsInsertedBendWithoutHistory()
-    T13 : +InsertionUsesClickedCurvedSpanInEitherDirection()
-    T13 : +NewBendStaysOnClickedSpanAndWholeDragIsOneUndoStep()
-    T13 : +StraightSegmentsKeepTheirBendAndRouteStyleOnUndo()
-    class T14["WireEditingTests"]
-    T14 : +CreationPreviewEscAndInvalidEndDragHaveNoPartialHistory()
-    T14 : +EndpointFollowsMovingComponentAndDuplicateIsDirectionIndependent()
-    T14 : +HoveringShortWireShowsBothBreadboardHolesInOneLabel()
-    T14 : +InsertionAndOccupiedHoleStateUndoTogether()
-    T14 : +MovingInsertedComponentKeepsContactEndpointWhileChangingHole()
-    T14 : +ReattachingEndpointAndRecoloringAreIndependentUndoSteps()
-    class T15["WirePathCacheTests"]
-    T15 : +StaticCurveAndFrozenGeometryAreReusedUntilAnEndpointMoves()
-    class T16["WiringAndBoardInteractionTests"]
-    T16 : +BoardDragIsOneGestureAndEscRestoresIt()
-    T16 : +BoardTransformKeepsBindingsWiresHistoryAndFileRoundTrip()
-    T16 : +SwitchingOffAndEscClearPreviewAndAllowDragging()
+    class T01["TestChipMigration"]
+    T01 : +FromVersion
+    T01 : +Migrate()
+    T01 : +ToVersion
+    class T02["TestCodeAnalysisService"]
+    T02 : +AnalyzeAsync()
+    T02 : +HasPendingRequests
+    T02 : +NextRequestAsync()
+    class T03["TestComboBox"]
+    T03 : +FinishSelection()
+    class T04["TestDebounceService"]
+    T04 : +Dispose()
+    T04 : +Flush()
+    T04 : +Pending
+    T04 : +Schedule()
+    class T05["TestDiagnosticServices"]
+    T05 : +Busy
+    T05 : +Copied
+    T05 : +OpenedCode
+    T05 : +Show()
+    T05 : +TryCopy()
+    class T06["TestOldProjectMigration"]
+    T06 : +FromVersion
+    T06 : +Migrate()
+    T06 : +ToVersion
+    class T07["TestProjectAutosave"]
+    T07 : +Dispose()
+    T07 : +Start()
+    class T08["TestProjectFactory"]
+    T08 : +Create()
+    T08 : +Mockup()
+    T08 : +Schematic()
+    class T09["TestShortcutSettingsRepository"]
+    T09 : +Load()
+    T09 : +Save()
+    class T10["TestSimulationPulse"]
+    T10 : +Start()
+    T10 : +Stop()
+    T10 : +Tick
+    T10 : +TickOnce()
+    class T11["TestTextMeasurer"]
+    T11 : +Measure()
+    class T12["TestThemeResources"]
+    T12 : +Applied
+    T12 : +Apply()
+    T12 : +FailOnApply
+    class T13["TestWindowService"]
+    T13 : +Close()
+    T13 : +Minimize()
+    T13 : +ToggleMaximize()
+    class T14["ThemeResourceTests"]
+    T14 : +RealDictionariesHaveMatchingKeysAndSwitchWithoutReplacingStyles()
+    class T15["ThemeServiceTests"]
+    T15 : +DefaultThemeIsNeonDark()
+    T15 : +InvalidThemeDoesNotChangeStateOrResources()
+    T15 : +ResourceFailureKeepsCurrentThemeAndAllowsRetry()
+    T15 : +SettingCurrentThemeDoesNotReloadResources()
+    T15 : +SwitchingBothDirectionsAppliesResourcesAndNotifies()
+    class T16["UnoAndHoverPresentationChecks"]
+    class T17["WireBendInsertionTests"]
+    T17 : +EscapeCancelsInsertedBendWithoutHistory()
+    T17 : +InsertionUsesClickedCurvedSpanInEitherDirection()
+    T17 : +NewBendStaysOnClickedSpanAndWholeDragIsOneUndoStep()
+    T17 : +StraightSegmentsKeepTheirBendAndRouteStyleOnUndo()
+    class T18["WireEditingTests"]
+    T18 : +ContextPaletteChangesOnlyTheLedOnWhichItWasOpened()
+    T18 : +CreationPreviewEscAndInvalidEndDragHaveNoPartialHistory()
+    T18 : +DraggingStraightWireBendSnapsToAdjacentSegments()
+    T18 : +EndpointFollowsMovingComponentAndDuplicateIsDirectionIndependent()
+    T18 : +HoveringShortWireShowsBothBreadboardHolesInOneLabel()
+    T18 : +InsertionAndOccupiedHoleStateUndoTogether()
+    class T19["WirePathCacheTests"]
+    T19 : +StaticCurveAndFrozenGeometryAreReusedUntilAnEndpointMoves()
+    class T20["WiringAndBoardInteractionTests"]
+    T20 : +BoardDragIsOneGestureAndEscRestoresIt()
+    T20 : +BoardTransformKeepsBindingsWiresHistoryAndFileRoundTrip()
+    T20 : +SwitchingOffAndEscClearPreviewAndAllowDragging()

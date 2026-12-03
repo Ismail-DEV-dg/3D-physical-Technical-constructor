@@ -1,0 +1,24 @@
+sequenceDiagram
+    actor User as Пользователь
+    participant View as SceneViewport
+    participant Hover as SceneHover
+    participant Edit as SceneEditing
+    participant Pick as SceneEditPicking
+    participant Hint as PhysicalPinToolTips
+    participant UI as Подсветка и строка состояния
+    User->>View: Наводит курсор на гнездо
+    View->>Hover: Observe(point)
+    Note over Hover: Короткая задержка объединяет события мыши
+    Hover->>Edit: HoverContact(point)
+    Edit->>Pick: ContactsAt(point)
+    Pick-->>Edit: Ближние контакты по проекции
+    Edit->>View: Проверить перекрытие поверхностью
+    alt Контакт виден
+        Edit->>Hint: Describe(endpoint)
+        Hint-->>Edit: Название и роль вывода
+        Edit-->>Hover: Экранная точка и текст
+        Hover->>UI: Отметить гнездо и показать назначение
+    else Под курсором нет доступного контакта
+        Hover->>View: Найти объект сцены
+        Hover->>UI: Показать описание объекта
+    end

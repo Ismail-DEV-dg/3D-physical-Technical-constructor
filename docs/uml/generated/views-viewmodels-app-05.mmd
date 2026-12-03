@@ -1,98 +1,87 @@
 classDiagram
     direction LR
-    class T01["ResetScrollOnChange"]
-    T01 : +GetValue()
-    T01 : +SetValue()
-    T01 : +ValueProperty
-    class T02["ScrollMotionState"]
-    class T03["SelectionRefreshBehavior"]
+    class T01["PaletteDragBehavior"]
+    T01 : +EnabledProperty
+    T01 : +GetEnabled()
+    T01 : +GetQuickItem()
+    T01 : +QuickItemProperty
+    T01 : +SetEnabled()
+    T01 : +SetQuickItem()
+    class T02["PaletteDragPayload"]
+    T02 : +CurrentRotation
+    T02 : +DefinitionId
+    T02 : +RefreshTarget
+    T02 : +Rotate()
+    T02 : +Rotation
+    class T03["ProjectShortcutBehavior"]
     T03 : +EnabledProperty
     T03 : +GetEnabled()
     T03 : +SetEnabled()
-    class T04["ShortcutBinding"]
-    T04 : +AllowText
-    T04 : +CanCustomize
-    T04 : +CanvasOnly
-    T04 : +CodeOnly
-    T04 : +Description
-    T04 : +EditorOnly
-    class T05["ShortcutCapture"]
-    T05 : +GetIsRecording()
-    T05 : +GetModel()
-    T05 : +IsRecordingProperty
-    T05 : +ModelProperty
-    T05 : +SetModel()
-    class T06["ShortcutCatalog"]
-    T06 : +Bindings
-    T06 : +Hint()
-    T06 : +Resolve()
-    class T07["ShortcutCommands"]
-    T07 : +Execute()
-    class T08["ShortcutHintExtension"]
-    T08 : +ProvideValue()
-    class T09["SmoothScrollBehavior"]
+    class T04["PropertyGestureBehavior"]
+    T04 : +EnabledProperty
+    T04 : +GetEnabled()
+    T04 : +GetProject()
+    T04 : +ProjectProperty
+    T04 : +SetEnabled()
+    T04 : +SetProject()
+    class T05["QuickAccessDropBehavior"]
+    T05 : +CommandProperty
+    T05 : +GetCommand()
+    T05 : +SetCommand()
+    class T06["ResetScrollOnChange"]
+    T06 : +GetValue()
+    T06 : +SetValue()
+    T06 : +ValueProperty
+    class T07["ResistorColorNameConverter"]
+    T07 : +Convert()
+    T07 : +ConvertBack()
+    class T08["ScrollMotionState"]
+    class T09["SelectionRefreshBehavior"]
     T09 : +EnabledProperty
     T09 : +GetEnabled()
     T09 : +SetEnabled()
-    class T10["BoardInteractionViewModel"]
-    T10 : +Handle()
-    T10 : +Selected
-    class T11["BreadboardViewModel"]
-    T11 : +Board
-    T11 : +BoardInteraction
-    T11 : +CanAdjustSpan
-    T11 : +CanFocusSelection
-    T11 : +Dispose()
-    T11 : +Hit()
-    class T12["CalculationResultsViewModel"]
-    T12 : +EmptyMessage
-    T12 : +Entries
-    T12 : +HasEntries
-    T12 : +Invalidate()
-    T12 : +IsStale
-    T12 : +Result
-    class T13["CalculationRowViewModel"]
-    T13 : +Category
-    T13 : +Detail
-    T13 : +Title
-    T13 : +Value
-    class T14["CalculatorViewModel"]
-    T14 : +BandCounts
-    T14 : +Bands
-    T14 : +CloseRequested
-    T14 : +Colors
-    T14 : +LoadSelectedLed()
-    T14 : +Profiles
-    class T15["ChipBenchPinViewModel"]
-    T15 : +Label
-    T15 : +Number
-    T15 : +Toggle
-    T15 : +Value
-    class T16["ChipBenchViewModel"]
-    T16 : +ChannelLabel
-    T16 : +ClockPins
-    T16 : +Inputs
-    T16 : +IsActive
-    T16 : +Outputs
-    T16 : +PageCount
-    class T17["ChipDocumentationViewModel"]
-    class T18["ChipDraftHistory"]
-    T18 : +CanRedo
-    T18 : +CanUndo
-    T18 : +Clear()
-    T18 : +Rebase()
-    T18 : +Record()
-    T18 : +Redo()
-    class T19["ChipEditorDefaults"]
-    T19 : +Create()
-    T19 : +Unused()
-    class T20["ChipEditorText"]
-    T20 : +Numbers()
-    T20 : +ParseNumber()
-    T20 : +ParseSignal()
-    T20 : +Signal()
-    T06 ..> T04
-    T10 ..> T11
-    T11 ..> T10
-    T12 ..> T13
-    T16 ..> T15
+    class T10["ShortcutBinding"]
+    T10 : +AllowText
+    T10 : +CanCustomize
+    T10 : +CanvasOnly
+    T10 : +CodeOnly
+    T10 : +Context
+    T10 : +Description
+    class T11["ShortcutCapture"]
+    T11 : +GetIsRecording()
+    T11 : +GetModel()
+    T11 : +IsRecordingProperty
+    T11 : +ModelProperty
+    T11 : +SetModel()
+    class T12["ShortcutCatalog"]
+    T12 : +Bindings
+    T12 : +Hint()
+    T12 : +Resolve()
+    class T13["ShortcutCommands"]
+    T13 : +Execute()
+    class T14["ShortcutHintExtension"]
+    T14 : +KeysOnly
+    T14 : +ProvideValue()
+    class T15["ShortcutKeysConverter"]
+    T15 : +Convert()
+    T15 : +ConvertBack()
+    class T16["SmoothScrollBehavior"]
+    T16 : +EnabledProperty
+    T16 : +GetEnabled()
+    T16 : +SetEnabled()
+    class T17["StartupDismissBehavior"]
+    T17 : +EnabledProperty
+    T17 : +GetEnabled()
+    T17 : +SetEnabled()
+    class T18["StatusHints"]
+    T18 : +DescriptionProperty
+    T18 : +EnabledProperty
+    T18 : +GetDescription()
+    T18 : +GetEnabled()
+    T18 : +GetText()
+    T18 : +SetDescription()
+    class T19["WirePickMenu"]
+    class T20["BoardInteractionViewModel"]
+    T20 : +Handle()
+    T20 : +Selected
+    T12 ..> T10

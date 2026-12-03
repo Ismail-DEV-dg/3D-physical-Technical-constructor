@@ -1,72 +1,68 @@
 classDiagram
     direction LR
-    class T01["EditorCompletionData"]
-    T01 : +Badge
-    T01 : +Card
-    T01 : +Complete()
-    T01 : +Content
+    class T01["EditorApiCard"]
+    T01 : +Availability
+    T01 : +Boards
     T01 : +Description
-    T01 : +Image
-    class T02["EditorCompletionFilter"]
-    T02 : +Filters
-    class T03["EditorCompletionFilterOption"]
-    T03 : +Kind
-    T03 : +Label
-    class T04["EditorDocumentState"]
-    class T05["EditorFoldingController"]
-    T05 : +Dispose()
-    class T06["EditorHighlighting"]
-    class T07["EditorIntelligenceHints"]
-    T07 : +Dispose()
-    class T08["EditorLineCommands"]
-    class T09["EditorSearchController"]
-    class T10["EditorSignatureProvider"]
-    T10 : +Count
-    T10 : +CurrentContent
-    T10 : +CurrentHeader
-    T10 : +CurrentIndexText
-    T10 : +SelectedIndex
-    class T11["EditorSnippetInsertion"]
-    class T12["EditorTypingController"]
-    T12 : +Dispose()
-    class T13["FocusWhenVisible"]
-    T13 : +EnabledProperty
-    T13 : +GetEnabled()
-    T13 : +SetEnabled()
-    class T14["InstrumentDragBehavior"]
-    T14 : +CommandProperty
-    T14 : +GetCommand()
-    T14 : +SetCommand()
-    class T15["KeepSelectedItemVisible"]
-    T15 : +EnabledProperty
-    T15 : +GetEnabled()
-    T15 : +SetEnabled()
-    class T16["OutputScrollBehavior"]
-    T16 : +GetModel()
-    T16 : +ModelProperty
-    T16 : +SetModel()
-    class T17["PaletteDragBehavior"]
-    T17 : +EnabledProperty
-    T17 : +GetEnabled()
-    T17 : +GetQuickItem()
-    T17 : +QuickItemProperty
-    T17 : +SetEnabled()
-    T17 : +SetQuickItem()
-    class T18["PaletteDragPayload"]
-    T18 : +CurrentRotation
-    T18 : +DefinitionId
-    T18 : +RefreshTarget
-    T18 : +Rotate()
-    T18 : +Rotation
-    class T19["ProjectShortcutBehavior"]
-    T19 : +EnabledProperty
-    T19 : +GetEnabled()
-    T19 : +SetEnabled()
-    class T20["PropertyGestureBehavior"]
-    T20 : +EnabledProperty
-    T20 : +GetEnabled()
-    T20 : +GetProject()
-    T20 : +ProjectProperty
-    T20 : +SetEnabled()
-    T20 : +SetProject()
-    T02 ..> T03
+    T01 : +OpenDocumentation
+    T01 : +Parameters
+    T01 : +ReturnType
+    class T02["EditorBracketRenderer"]
+    T02 : +Dispose()
+    T02 : +Draw()
+    T02 : +Layer
+    class T03["EditorCompletionController"]
+    T03 : +Dispose()
+    class T04["EditorCompletionData"]
+    T04 : +Badge
+    T04 : +Card
+    T04 : +Complete()
+    T04 : +Content
+    T04 : +Description
+    T04 : +Image
+    class T05["EditorCompletionFilter"]
+    T05 : +Filters
+    class T06["EditorCompletionFilterOption"]
+    T06 : +Kind
+    T06 : +Label
+    class T07["EditorDocumentState"]
+    class T08["EditorFoldingController"]
+    T08 : +Dispose()
+    class T09["EditorHighlighting"]
+    class T10["EditorIntelligenceHints"]
+    T10 : +Dispose()
+    class T11["EditorLineCommands"]
+    class T12["EditorSearchController"]
+    class T13["EditorSignatureProvider"]
+    T13 : +Count
+    T13 : +CurrentContent
+    T13 : +CurrentHeader
+    T13 : +CurrentIndexText
+    T13 : +SelectedIndex
+    class T14["EditorSnippetInsertion"]
+    class T15["EditorTypingController"]
+    T15 : +Dispose()
+    class T16["FocusWhenVisible"]
+    T16 : +EnabledProperty
+    T16 : +GetEnabled()
+    T16 : +SetEnabled()
+    class T17["InstrumentDragBehavior"]
+    T17 : +CommandProperty
+    T17 : +GetCommand()
+    T17 : +SetCommand()
+    class T18["KeepSelectedItemVisible"]
+    T18 : +EnabledProperty
+    T18 : +GetEnabled()
+    T18 : +SetEnabled()
+    class T19["NoteResizeHandle"]
+    <<enumeration>> T19
+    T19 : +Corner
+    T19 : +None
+    T19 : +Right
+    class T20["OutputScrollBehavior"]
+    T20 : +GetModel()
+    T20 : +ModelProperty
+    T20 : +SetModel()
+    T04 ..> T01
+    T05 ..> T06
+    T10 ..> T03

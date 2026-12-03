@@ -1,122 +1,108 @@
 classDiagram
     direction LR
-    class T01["ProjectSessionViewModel"]
-    T01 : +Autosave()
-    T01 : +Capture()
-    T01 : +Dispose()
-    T01 : +Initialize()
-    T01 : +Load()
-    T01 : +ProjectName
-    class T02["ProjectViewModel"]
-    T02 : +Add()
-    T02 : +Analysis
-    T02 : +BeginGesture()
-    T02 : +CanEdit
-    T02 : +CanRedo
-    T02 : +CanUndo
-    class T03["RecentProjectViewModel"]
+    class T01["MockupSimulationInput"]
+    class T02["OutputViewModel"]
+    T02 : +Append()
+    T02 : +Lines
+    T02 : +ReceiveSerial()
+    class T03["PaletteItemViewModel"]
+    T03 : +Category
+    T03 : +Definition
+    T03 : +Description
+    T03 : +Id
+    T03 : +IsBreadboard
     T03 : +Name
-    T03 : +OpenCommand
-    T03 : +Path
-    class T04["ResistanceOption"]
-    T04 : +Ohms
-    T04 : +Text
-    T04 : +ToString()
-    class T05["ResistorEditorViewModel"]
-    T05 : +Options
-    T05 : +Series
-    class T06["ScenarioPinViewModel"]
-    T06 : +Name
+    class T04["PalettePlacementPreview"]
+    T04 : +Footprint
+    T04 : +Insertion
+    T04 : +Pose
+    class T05["PanelLayoutViewModel"]
+    T05 : +Analysis
+    T05 : +Components
+    class T06["PassiveNominalEditorViewModel"]
+    T06 : +Caption
+    T06 : +Hint
     T06 : +Options
-    class T07["SceneCameraView"]
-    <<enumeration>> T07
-    T07 : +Fit
-    T07 : +Front
-    T07 : +Initial
-    T07 : +Isometric
-    T07 : +Top
-    class T08["SchematicViewModel"]
-    T08 : +AddComponent()
-    T08 : +ComponentCount
-    T08 : +Components
-    T08 : +Dispose()
-    T08 : +Library
-    T08 : +MaximumZoom
-    class T09["ShortcutGuideViewModel"]
-    T09 : +CanChange
-    T09 : +CloseRequested
-    T09 : +Entries
-    class T10["SimulationControllerViewModel"]
-    T10 : +CanApply
-    T10 : +HasSession
-    T10 : +Modes
-    class T11["SimulationInstrumentsViewModel"]
-    T11 : +CancelPick()
-    T11 : +Dispose()
-    T11 : +Logic
-    T11 : +Meter
-    T11 : +Panels
-    T11 : +Scope
-    class T12["SimulationNumberViewModel"]
-    T12 : +Label
-    T12 : +Name
-    class T13["SimulationPinOption"]
-    T13 : +Name
-    T13 : +Reference
-    class T14["SimulationScenarioViewModel"]
-    T14 : +Dispose()
-    T14 : +ShowsTarget
-    T14 : +ShowsText
-    class T15["SimulationTargetOption"]
-    T15 : +Id
-    T15 : +Name
-    class T16["SimulationViewModel"]
-    T16 : +CanConfigure
-    T16 : +CanStart
-    T16 : +CanStartCircuit
-    T16 : +CanStep
-    T16 : +CanToggleSketch
-    T16 : +ConfigurationRequested
-    class T17["ThreeDViewModel"]
-    T17 : +Build()
-    T17 : +CameraRequested
-    T17 : +Capture()
-    T17 : +Layers
-    T17 : +Pick()
-    T17 : +SceneInvalidated
-    class T18["WireEditorViewModel"]
-    T18 : +Cancel()
-    T18 : +Color
-    T18 : +Colors
-    T18 : +DraggedEnd
-    T18 : +DraggedStart
-    T18 : +EndpointSummary
-    class T19["WirePath"]
-    T19 : +Bounds
-    T19 : +Points
-    T19 : +Terminals
-    T19 : +WithEnds()
-    class T20["WorkspaceKind"]
-    <<enumeration>> T20
-    T20 : +Chip
-    T20 : +Code
-    T20 : +Mockup
-    T20 : +Schematic
-    T20 : +ThreeD
-    T01 ..> T02
-    T01 ..> T08
-    T01 ..> T03
-    T02 ..> T18
-    T05 ..> T04
-    T06 ..> T13
-    T08 ..> T02
-    T10 ..> T02
-    T11 ..> T02
-    T14 ..> T02
-    T16 ..> T02
-    T16 ..> T14
-    T16 ..> T10
-    T16 ..> T11
-    T17 ..> T02
-    T17 ..> T16
-    T18 ..> T02
+    T06 : +Quantity
+    class T07["PassiveNominalOption"]
+    T07 : +Quantity
+    T07 : +Text
+    T07 : +ToString()
+    T07 : +Value
+    class T08["PotentiometerEditorViewModel"]
+    T08 : +Angle
+    T08 : +Percent
+    T08 : +SetAngle()
+    class T09["ProjectAnalysisViewModel"]
+    T09 : +AllIssues
+    T09 : +CountSummary
+    T09 : +Dispose()
+    T09 : +ErrorCount
+    T09 : +FilteredIssues
+    T09 : +Filters
+    class T10["ProjectConnectivityViewModel"]
+    T10 : +BuildCount
+    T10 : +Netlist
+    T10 : +Rebuild()
+    class T11["ProjectSampleViewModel"]
+    T11 : +Description
+    T11 : +OpenCommand
+    T11 : +Sample
+    T11 : +Title
+    class T12["ProjectSessionViewModel"]
+    T12 : +Autosave()
+    T12 : +Capture()
+    T12 : +Dispose()
+    T12 : +HasSampleMatches
+    T12 : +Initialize()
+    T12 : +Load()
+    class T13["ProjectViewModel"]
+    T13 : +Add()
+    T13 : +Analysis
+    T13 : +BeginGesture()
+    T13 : +CanEdit
+    T13 : +CanRedo
+    T13 : +CanUndo
+    class T14["RecentProjectViewModel"]
+    T14 : +Name
+    T14 : +OpenCommand
+    T14 : +Path
+    class T15["ResistanceOption"]
+    T15 : +Ohms
+    T15 : +Text
+    T15 : +ToString()
+    class T16["ResistorEditorViewModel"]
+    T16 : +Options
+    T16 : +Series
+    class T17["ScenarioPinViewModel"]
+    T17 : +Name
+    T17 : +Options
+    class T18["SceneCameraView"]
+    <<enumeration>> T18
+    T18 : +Fit
+    T18 : +Front
+    T18 : +Initial
+    T18 : +Isometric
+    T18 : +Top
+    class T19["SchematicViewModel"]
+    T19 : +AddComponent()
+    T19 : +ComponentCount
+    T19 : +Components
+    T19 : +Dispose()
+    T19 : +Library
+    T19 : +MaximumZoom
+    class T20["ShortcutGuideViewModel"]
+    T20 : +CanChange
+    T20 : +CloseRequested
+    T20 : +Entries
+    T06 ..> T07
+    T09 ..> T13
+    T10 ..> T13
+    T12 ..> T13
+    T12 ..> T19
+    T12 ..> T11
+    T12 ..> T14
+    T13 ..> T09
+    T13 ..> T10
+    T16 ..> T15
+    T19 ..> T13

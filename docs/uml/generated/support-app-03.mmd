@@ -1,71 +1,73 @@
 classDiagram
     direction LR
-    class T01["IUserChipLibraryService"]
+    class T01["IThreeDExportService"]
     <<interface>> T01
-    class T02["IWindowService"]
+    class T02["IUserChipLibraryService"]
     <<interface>> T02
-    class T03["ImageExportService"]
-    T03 : +ExportPng()
-    class T04["NavigationService"]
-    T04 : +Current
-    T04 : +Navigate()
-    T04 : +Workspaces
-    class T05["ProjectChipVersionSelector"]
-    T05 : +Resolve()
-    class T06["SaveDecision"]
-    <<enumeration>> T06
-    T06 : +Cancel
-    T06 : +Discard
-    T06 : +Save
-    class T07["ShortcutGuideService"]
-    T07 : +Show()
-    class T08["ShortcutSettings"]
-    T08 : +Assign()
-    T08 : +Bindings
-    T08 : +Restore()
-    T08 : +RestoreAll()
-    class T09["SimulationPlayback"]
-    T09 : +Dispose()
-    T09 : +HasSession
-    T09 : +IsRunning
-    T09 : +Pause()
-    T09 : +Resume()
-    T09 : +Send()
-    class T10["SimulationPlaybackRun"]
-    class T11["SimulationRegistration"]
-    class T12["SimulationUiPulse"]
-    T12 : +Start()
-    T12 : +Stop()
-    T12 : +Tick
-    class T13["SvgExportService"]
-    T13 : +ExportSchematic()
-    class T14["ThemeKind"]
-    <<enumeration>> T14
-    T14 : +LightTech
-    T14 : +NeonDark
-    class T15["ThemeService"]
-    T15 : +CurrentTheme
-    T15 : +ErrorMessage
-    T15 : +SetTheme()
-    class T16["UserChipLibraryService"]
-    T16 : +Changed
-    T16 : +ComponentFor()
-    T16 : +Definitions
-    T16 : +Palette
-    T16 : +Refresh()
-    class T17["WindowService"]
-    T17 : +Close()
-    T17 : +Minimize()
-    T17 : +ToggleMaximize()
-    class T18["WpfTextMeasurer"]
-    T18 : +Format()
-    T18 : +InkPadding
-    T18 : +LabelFont
-    T18 : +Measure()
-    class T19["WpfThemeResources"]
-    T19 : +Apply()
-    T05 ..> T01
-    T15 ..> T14
-    T16 ..|> T01
+    class T03["IWindowService"]
+    <<interface>> T03
+    class T04["ImageExportService"]
+    T04 : +ExportPng()
+    class T05["NavigationService"]
+    T05 : +Current
+    T05 : +Navigate()
+    T05 : +Workspaces
+    class T06["ProjectChipVersionSelector"]
+    T06 : +Resolve()
+    class T07["SaveDecision"]
+    <<enumeration>> T07
+    T07 : +Cancel
+    T07 : +Discard
+    T07 : +Save
+    class T08["ShortcutGuideService"]
+    T08 : +Show()
+    class T09["ShortcutSettings"]
+    T09 : +Assign()
+    T09 : +Bindings
+    T09 : +Restore()
+    T09 : +RestoreAll()
+    class T10["SimulationPlayback"]
+    T10 : +Dispose()
+    T10 : +HasSession
+    T10 : +IsRunning
+    T10 : +Pause()
+    T10 : +Resume()
+    T10 : +Send()
+    class T11["SimulationPlaybackRun"]
+    class T12["SimulationRegistration"]
+    class T13["SimulationUiPulse"]
+    T13 : +Start()
+    T13 : +Stop()
+    T13 : +Tick
+    class T14["SvgExportService"]
+    T14 : +ExportSchematic()
+    class T15["ThemeKind"]
+    <<enumeration>> T15
+    T15 : +LightTech
+    T15 : +NeonDark
+    class T16["ThemeService"]
+    T16 : +CurrentTheme
+    T16 : +ErrorMessage
+    T16 : +SetTheme()
+    class T17["UserChipLibraryService"]
+    T17 : +Changed
+    T17 : +ComponentFor()
+    T17 : +Definitions
+    T17 : +Palette
+    T17 : +Refresh()
+    class T18["WindowService"]
+    T18 : +Close()
+    T18 : +Minimize()
+    T18 : +ToggleMaximize()
+    class T19["WpfTextMeasurer"]
+    T19 : +Format()
+    T19 : +InkPadding
+    T19 : +LabelFont
+    T19 : +Measure()
+    class T20["WpfThemeResources"]
+    T20 : +Apply()
+    T06 ..> T02
+    T16 ..> T15
     T17 ..|> T02
-    T19 ..> T14
+    T18 ..|> T03
+    T20 ..> T15

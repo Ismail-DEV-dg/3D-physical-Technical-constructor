@@ -14,24 +14,26 @@ classDiagram
     <<interface>> T06
     class T07["IProjectSampleRepository"]
     <<interface>> T07
-    class T08["IRecentProjectsRepository"]
+    class T08["IQuickAccessRepository"]
     <<interface>> T08
-    class T09["IScenarioRepository"]
+    class T09["IRecentProjectsRepository"]
     <<interface>> T09
-    class T10["ISceneCatalogRepository"]
+    class T10["IScenarioRepository"]
     <<interface>> T10
-    class T11["IShortcutSettingsRepository"]
+    class T11["ISceneCatalogRepository"]
     <<interface>> T11
-    class T12["ISimulationModelRepository"]
+    class T12["IShortcutSettingsRepository"]
     <<interface>> T12
-    class T13["ISketchRepository"]
+    class T13["ISimulationModelRepository"]
     <<interface>> T13
-    class T14["LibraryLoadResult"]
-    T14 : +Components
-    T14 : +Error
-    T14 : +Success
-    class T15["RepositoryResult"]
+    class T14["ISketchRepository"]
+    <<interface>> T14
+    class T15["LibraryLoadResult"]
+    T15 : +Components
     T15 : +Error
     T15 : +Success
-    T15 : +Value
-    T15 : +Warning
+    class T16["RepositoryResult"]
+    T16 : +Error
+    T16 : +Success
+    T16 : +Value
+    T16 : +Warning

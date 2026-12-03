@@ -1,104 +1,116 @@
 classDiagram
     direction LR
-    class T01["ExportViewModel"]
-    class T02["FilePickerEntry"]
-    T02 : +FullPath
-    T02 : +IsDirectory
-    T02 : +Name
-    class T03["FilePickerFilter"]
-    T03 : +Includes()
-    T03 : +Label
-    T03 : +Parse()
-    T03 : +Patterns
-    class T04["FilePickerViewModel"]
-    T04 : +ActionLabel
-    T04 : +Filters
-    T04 : +IsSaving
-    T04 : +Locations
-    T04 : +Title
-    class T05["GuideBrowserViewModel"]
-    T05 : +ChapterPosition
-    T05 : +Chapters
-    T05 : +CodeHeading
-    T05 : +HasChapter
-    T05 : +HasCode
-    class T06["InputChoiceViewModel"]
-    T06 : +Text
-    T06 : +ToString()
-    T06 : +Value
-    class T07["InstrumentMove"]
-    T07 : +DeltaX
-    T07 : +DeltaY
-    T07 : +MaximumX
-    T07 : +MaximumY
-    class T08["InstrumentViewModel"]
-    T08 : +Channels
-    T08 : +HasTrace
-    T08 : +IsMeter
-    T08 : +IsScope
-    T08 : +Kind
-    T08 : +LayoutChanged
-    class T09["MainViewModel"]
-    T09 : +Analysis
-    T09 : +Code
-    T09 : +ComponentCount
-    T09 : +CoordinateUnit
-    T09 : +CursorX
-    T09 : +CursorY
-    class T10["MockupSimulationInput"]
-    class T11["OutputViewModel"]
-    T11 : +Append()
-    T11 : +Lines
-    T11 : +ReceiveSerial()
-    class T12["PaletteItemViewModel"]
-    T12 : +Category
-    T12 : +Definition
-    T12 : +Description
-    T12 : +Name
-    T12 : +Symbol
-    T12 : +Thumbnail
-    class T13["PalettePlacementPreview"]
-    T13 : +Footprint
-    T13 : +Insertion
-    T13 : +Pose
-    class T14["PanelLayoutViewModel"]
-    T14 : +Analysis
-    T14 : +Components
-    T14 : +Inspector
-    class T15["PassiveNominalEditorViewModel"]
-    T15 : +Caption
-    T15 : +Hint
-    T15 : +Options
-    T15 : +Quantity
-    class T16["PassiveNominalOption"]
-    T16 : +Quantity
-    T16 : +Text
-    T16 : +ToString()
-    T16 : +Value
-    class T17["PotentiometerEditorViewModel"]
-    T17 : +Angle
-    T17 : +Percent
-    T17 : +SetAngle()
-    class T18["ProjectAnalysisViewModel"]
-    T18 : +AllIssues
-    T18 : +CountSummary
-    T18 : +Dispose()
-    T18 : +ErrorCount
-    T18 : +FilteredIssues
-    T18 : +Filters
-    class T19["ProjectConnectivityViewModel"]
-    T19 : +BuildCount
-    T19 : +Netlist
-    T19 : +Rebuild()
-    class T20["ProjectSampleViewModel"]
-    T20 : +Description
-    T20 : +OpenCommand
-    T20 : +Sample
-    T20 : +Title
+    class T01["ColorPaletteViewModel"]
+    T01 : +CurrentColor
+    T01 : +DraftColor
+    T01 : +HueBrush
+    T01 : +SaturationBrush
+    class T02["ComponentInputViewModel"]
+    T02 : +Choices
+    T02 : +Definition
+    T02 : +DisplayValue
+    T02 : +IsChoice
+    T02 : +Value
+    class T03["ComponentInputsViewModel"]
+    T03 : +Parameters
+    class T04["ComponentViewModel"]
+    T04 : +AppearanceVersion
+    T04 : +Description
+    T04 : +ElectricalEditor
+    T04 : +Footprint
+    T04 : +HasImmediateProperties
+    T04 : +HasListedNominal
+    class T05["DiagnosticItemViewModel"]
+    T05 : +Article
+    T05 : +Caption
+    T05 : +Code
+    T05 : +Color
+    T05 : +CopyCommand
+    T05 : +FullText
+    class T06["DiagnosticsViewModel"]
+    T06 : +Dispose()
+    T06 : +IsEmpty
+    T06 : +Items
+    T06 : +Severities
+    T06 : +Sources
+    T06 : +Summary
+    class T07["DockPaneViewModel"]
+    T07 : +CollapseIfUnpinned()
+    T07 : +IsExpanded
+    T07 : +Reset()
+    T07 : +Title
+    class T08["ElectricalParameterViewModel"]
+    T08 : +Key
+    T08 : +Label
+    T08 : +Quantity
+    T08 : +TryValue()
+    class T09["ElectricalPropertiesViewModel"]
+    T09 : +Fields
+    class T10["ErcIssueViewModel"]
+    T10 : +Color
+    T10 : +Icon
+    T10 : +Issue
+    T10 : +Text
+    class T11["ErrorHelpViewModel"]
+    T11 : +ArticleText
+    T11 : +Articles
+    T11 : +CloseRequested
+    T11 : +CountSummary
+    T11 : +FocusSearchRequested
+    T11 : +Guide
+    class T12["ExportViewModel"]
+    class T13["FilePickerEntry"]
+    T13 : +FullPath
+    T13 : +IsDirectory
+    T13 : +Name
+    class T14["FilePickerFilter"]
+    T14 : +Includes()
+    T14 : +Label
+    T14 : +Parse()
+    T14 : +Patterns
+    class T15["FilePickerViewModel"]
+    T15 : +ActionLabel
+    T15 : +Filters
+    T15 : +IsSaving
+    T15 : +Locations
+    T15 : +Title
+    class T16["GuideBrowserViewModel"]
+    T16 : +ChapterPosition
+    T16 : +Chapters
+    T16 : +CodeHeading
+    T16 : +HasChapter
+    T16 : +HasCode
+    class T17["InputChoiceViewModel"]
+    T17 : +Text
+    T17 : +ToString()
+    T17 : +Value
+    class T18["InstrumentMove"]
+    T18 : +DeltaX
+    T18 : +DeltaY
+    T18 : +MaximumX
+    T18 : +MaximumY
+    class T19["InstrumentViewModel"]
+    T19 : +Channels
+    T19 : +HasTrace
+    T19 : +IsMeter
+    T19 : +IsScope
+    T19 : +Kind
+    T19 : +LayoutChanged
+    class T20["MainViewModel"]
+    T20 : +Analysis
+    T20 : +Code
+    T20 : +ComponentCount
+    T20 : +CoordinateUnit
+    T20 : +CursorX
+    T20 : +CursorY
+    T02 ..> T17
+    T03 ..> T02
+    T04 ..> T09
     T04 ..> T03
-    T04 ..> T02
-    T09 ..> T01
-    T09 ..> T18
-    T09 ..> T14
-    T09 ..> T12
-    T15 ..> T16
+    T06 ..> T05
+    T09 ..> T08
+    T11 ..> T16
+    T15 ..> T14
+    T15 ..> T13
+    T20 ..> T12
+    T20 ..> T06

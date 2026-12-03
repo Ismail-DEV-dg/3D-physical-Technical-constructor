@@ -1,27 +1,84 @@
 classDiagram
     direction LR
-    class T01["WorkspaceViewModel"]
-    T01 : +Description
-    T01 : +Heading
-    T01 : +Index
-    T01 : +Kind
-    T01 : +Title
-    class T02["WorkspaceViewport"]
-    class T03["AnalysisView"]
-    class T04["BreadboardView"]
-    class T05["CalculationResultsView"]
-    class T06["CalculatorWindow"]
-    class T07["ChipBenchView"]
-    class T08["ChipGraphView"]
-    class T09["ChipLibraryView"]
-    class T10["ChipTruthView"]
-    class T11["ChipView"]
-    class T12["ChoiceDialog"]
-    class T13["CodeView"]
-    class T14["ComponentInputsView"]
-    class T15["ContextPropertiesView"]
-    class T16["DiagnosticsView"]
-    class T17["EditorLayoutView"]
-    class T18["ElectricalPropertiesView"]
-    class T19["ErrorHelpWindow"]
-    class T20["FilePickerWindow"]
+    class T01["SimulationControllerViewModel"]
+    T01 : +CanApply
+    T01 : +HasSession
+    T01 : +Modes
+    class T02["SimulationInstrumentsViewModel"]
+    T02 : +CancelPick()
+    T02 : +Dispose()
+    T02 : +Logic
+    T02 : +Meter
+    T02 : +Panels
+    T02 : +Scope
+    class T03["SimulationNumberViewModel"]
+    T03 : +Label
+    T03 : +Name
+    class T04["SimulationPinOption"]
+    T04 : +Name
+    T04 : +Reference
+    class T05["SimulationScenarioViewModel"]
+    T05 : +Dispose()
+    T05 : +ShowsTarget
+    T05 : +ShowsText
+    class T06["SimulationSettingsSection"]
+    <<enumeration>> T06
+    T06 : +Controller
+    T06 : +Instruments
+    T06 : +None
+    T06 : +Scenario
+    class T07["SimulationTargetOption"]
+    T07 : +Id
+    T07 : +Name
+    class T08["SimulationViewModel"]
+    T08 : +CanConfigure
+    T08 : +CanRunOrStop
+    T08 : +CanStartCircuit
+    T08 : +CanStopCircuit
+    T08 : +CanStopFromHeader
+    T08 : +ConfigurationRequested
+    class T09["ThreeDViewModel"]
+    T09 : +Build()
+    T09 : +CameraRequested
+    T09 : +Capture()
+    T09 : +Layers
+    T09 : +Mockup
+    T09 : +Pick()
+    class T10["WireEditorViewModel"]
+    T10 : +Cancel()
+    T10 : +Color
+    T10 : +ColorPicker
+    T10 : +DraggedEnd
+    T10 : +DraggedStart
+    T10 : +EndpointSummary
+    class T11["WirePath"]
+    T11 : +Bounds
+    T11 : +Points
+    T11 : +Terminals
+    T11 : +WithEnds()
+    class T12["WorkspaceKind"]
+    <<enumeration>> T12
+    T12 : +Chip
+    T12 : +Code
+    T12 : +Mockup
+    T12 : +Schematic
+    T12 : +ThreeD
+    class T13["WorkspaceViewModel"]
+    T13 : +Description
+    T13 : +Heading
+    T13 : +Index
+    T13 : +Kind
+    T13 : +Title
+    class T14["WorkspaceViewport"]
+    class T15["AnalysisView"]
+    class T16["BreadboardView"]
+    class T17["CalculationResultsView"]
+    class T18["CalculatorWindow"]
+    class T19["ChipBenchView"]
+    class T20["ChipGraphView"]
+    T08 ..> T05
+    T08 ..> T01
+    T08 ..> T02
+    T09 --|> T13
+    T09 ..> T08
+    T13 ..> T12

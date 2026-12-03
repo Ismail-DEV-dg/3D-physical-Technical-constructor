@@ -1,85 +1,90 @@
 classDiagram
     direction LR
-    class T01["FileNotificationTests"]
-    T01 : +Create()
-    T01 : +DamagedFileAndFailedSaveHaveErrorDialogs()
-    T01 : +Export()
-    T01 : +ExportFailuresHaveErrorDialogs()
-    T01 : +ExportPng()
-    T01 : +ExportSchematic()
-    class T02["FilePickerViewModelTests"]
-    T02 : +OpenFiltersFilesAndAcceptsTypedPath()
-    T02 : +SaveAppendsExtensionAndAsksBeforeReplacing()
-    class T03["FootprintRepositoryTests"]
-    T03 : +All28FootprintsHaveMatchingElectricalContactsAndRoundTrip()
-    T03 : +InvalidFootprintsProduceDiagnostics()
-    class T04["GuidePresentationChecks"]
-    class T05["GuideTests"]
-    T05 : +AboutOpensTheApplicationOverviewAndLinksToVersionAndLicense()
-    T05 : +ChipGuideIsSearchableAndDiagnosticsOpenTheRelevantChapter()
-    T05 : +ErrorOpensRelatedBoardChapterAndBackReturnsToTheSameError()
-    T05 : +EveryBoardIncludesExactlyOneChapterPerLibraryComponentAndStandaloneSketches()
-    class T06["LayoutAssertions"]
-    T06 : +Validate()
-    class T07["MainViewModelTests"]
-    T07 : +DisposeUnsubscribesFromServices()
-    T07 : +InvalidNavigationKeepsSelectionAndReportsError()
-    T07 : +NavigationCommandSelectsViewModel()
-    T07 : +ResistorIsFirstAndRemainsAvailableAfterClearingSearch()
-    T07 : +TabSelectionAndExternalNavigationNotifyBindingsAndReuseInstances()
-    T07 : +ThemeChangePreservesWorkspaceAndPaletteSelection()
-    class T08["MockupInspectionTests"]
-    T08 : +FocusCentersTheSelectedFootprintWithoutEditingIt()
-    T08 : +NetInspectionFollowsTheWireAndBreadboardGroupWithoutEditingTheProject()
-    class T09["MockupInvalidationTests"]
-    T09 : +DragPanAndZoomStillInvalidateAndKeepGesturesWorking()
-    T09 : +HoverUpdatesCoordinatesWithoutInvalidatingDrawing()
-    T09 : +StatusDoesNotInvalidateButModelChangeDoes()
-    class T10["MockupPresentationChecks"]
-    T10 : +Run()
-    class T11["MockupViewModelTests"]
-    T11 : +BothViewsShareSelectionButMovingSymbolKeepsPhysicalInsertion()
-    T11 : +ChangingSpanUpdatesBothPhysicalLeadsAndOccupiedHolesOrRollsBack()
-    T11 : +ResistorBodyBandsFollowNominal()
-    class T12["NetlistTests"]
-    T12 : +BreadboardGroupsChannelRailsAndWireAreRespected()
-    T12 : +ButtonAndRelayStaticStatesSelectOnlyTheIntendedContacts()
-    T12 : +FourButtonContactsMapToTwoPinsAndGroundsStayLocalToBoard()
-    T12 : +LedForwardVoltagesComeFromData()
-    T12 : +MovingInsertedPartChangesMembershipAndStableBuildKeepsIds()
-    class T13["OptionalApiCatalogTests"]
-    T13 : +OptionalPacksLoadOnlyFromTheKnownManifestAndPreserveBothLcdVariants()
-    class T14["PalettePlacementTests"]
-    T14 : +ArmedPlacementCanRotateBeforeTheFirstClick()
-    T14 : +DragFromLibraryPreviewsAllHolesAndCommitsExactlyThatPlacement()
-    T14 : +DragRotationStartsAtTheAngleShownByAutomaticPreview()
-    T14 : +DroppingWhereThePinsCannotFitDoesNotCreateAComponent()
-    T14 : +ExplicitRotationUsesTheSameHolesForNewAndExistingPotentiometer()
-    T14 : +HeldResistorCanRotateBeforePlacementAndHighlightsItsHoles()
-    class T15["PanelAndResultsViewModelTests"]
-    T15 : +CalculationAndManualCheckRestoreToolsWithoutOpeningInspector()
-    T15 : +EmptyBreadboardGroupsAreExcludedButWiredHolesAreUsed()
-    T15 : +PinHideRestoreAndResetPreserveIndependentPanelSizes()
-    T15 : +UsedResultsExcludeFreeBoardPinsAndDisconnectedParts()
-    class T16["PanelPresentationChecks"]
-    class T17["PassiveNominalTests"]
-    T17 : +E12RangeIsOrderedUniqueAndRoundTrips()
-    T17 : +ParsesRussianAndSiUnits()
-    T17 : +RejectsInvalidValueWithoutOverflow()
-    class T18["ProjectChipStorageTests"]
-    T18 : +ActualV3ShapeMigratesWithoutChangingSketchConnectionsAndSimulationSetup()
-    T18 : +ConflictAllowsEmbeddedOrCompatibleUpgradeAndKeepsProjectOnIncompatibleVersion()
-    T18 : +EmbeddedDefinitionsDeduplicateAndOpenWithoutLocalLibrary()
-    T18 : +MissingEmbeddedDefinitionDoesNotReplaceOpenProject()
-    class T19["ProjectFileTests"]
-    T19 : +CanvasNoteCanBeEditedRemovedAndRestored()
-    T19 : +DamagedAndFutureFilesNeverReplaceCurrentProject()
-    T19 : +MigrationFrameworkUsesOnlyAnArtificialOldVersion()
-    T19 : +MissingLibraryIdIsReportedBeforeSwappingProject()
-    T19 : +RoundTripUsesLibraryReferencesAndPreservesAllInstanceData()
-    T19 : +SaveCheckpointAndUnsavedGuardRespectCancelAndFailedSave()
-    class T20["ProjectSampleTests"]
-    T20 : +EverySampleRunsItsSavedSketch()
-    T20 : +OpeningExampleMarksCopyDirtyAndProtectsOriginal()
-    T20 : +SampleOpensPassesErcAndShowsItsBehavior()
-    T20 : +SketchExamples()
+    class T01["ErcRuleTests"]
+    T01 : +BatteryShort()
+    T01 : +DifferentSourcesOnSameBoard()
+    T01 : +EspGpioOvervoltage()
+    T01 : +GpioLedWithReturnResistorDoesNotRaiseMissingResistor()
+    T01 : +I2cConflictRequiresBothSharedLines()
+    T01 : +LedNeedsSeriesResistorNotParallelDecoration()
+    class T02["FileNotificationTests"]
+    T02 : +Create()
+    T02 : +DamagedFileAndFailedSaveHaveErrorDialogs()
+    T02 : +Export()
+    T02 : +ExportFailuresHaveErrorDialogs()
+    T02 : +ExportPng()
+    T02 : +ExportSchematic()
+    class T03["FilePickerViewModelTests"]
+    T03 : +OpenFiltersFilesAndAcceptsTypedPath()
+    T03 : +SaveAppendsExtensionAndAsksBeforeReplacing()
+    class T04["FootprintRepositoryTests"]
+    T04 : +All28FootprintsHaveMatchingElectricalContactsAndRoundTrip()
+    T04 : +InvalidFootprintsProduceDiagnostics()
+    class T05["GuidePresentationChecks"]
+    class T06["GuideTests"]
+    T06 : +AboutOpensTheApplicationOverviewAndLinksToVersionAndLicense()
+    T06 : +ChipGuideIsSearchableAndDiagnosticsOpenTheRelevantChapter()
+    T06 : +ErrorOpensRelatedBoardChapterAndBackReturnsToTheSameError()
+    T06 : +EveryBoardIncludesExactlyOneChapterPerLibraryComponentAndStandaloneSketches()
+    class T07["LayoutAssertions"]
+    T07 : +Validate()
+    class T08["MainViewModelTests"]
+    T08 : +DisposeUnsubscribesFromServices()
+    T08 : +InvalidNavigationKeepsSelectionAndReportsError()
+    T08 : +NavigationCommandSelectsViewModel()
+    T08 : +ResistorIsFirstAndRemainsAvailableAfterClearingSearch()
+    T08 : +TabSelectionAndExternalNavigationNotifyBindingsAndReuseInstances()
+    T08 : +ThemeChangePreservesWorkspaceAndPaletteSelection()
+    class T09["MockupInspectionTests"]
+    T09 : +FocusCentersTheSelectedFootprintWithoutEditingIt()
+    T09 : +NetInspectionFollowsTheWireAndBreadboardGroupWithoutEditingTheProject()
+    class T10["MockupInvalidationTests"]
+    T10 : +DragPanAndZoomStillInvalidateAndKeepGesturesWorking()
+    T10 : +HoverUpdatesCoordinatesWithoutInvalidatingDrawing()
+    T10 : +StatusDoesNotInvalidateButModelChangeDoes()
+    class T11["MockupPresentationChecks"]
+    T11 : +Run()
+    class T12["MockupViewModelTests"]
+    T12 : +BothViewsShareSelectionButMovingSymbolKeepsPhysicalInsertion()
+    T12 : +ChangingSpanUpdatesBothPhysicalLeadsAndOccupiedHolesOrRollsBack()
+    T12 : +ClickingAnOffGridPartSelectsItWithoutMovingIt()
+    T12 : +ClickingTheBoardEdgeDoesNotSnapTheBoard()
+    T12 : +ResistorBodyBandsFollowNominal()
+    T12 : +StockParts()
+    class T13["NetlistTests"]
+    T13 : +BreadboardGroupsChannelRailsAndWireAreRespected()
+    T13 : +ButtonAndRelayStaticStatesSelectOnlyTheIntendedContacts()
+    T13 : +FourButtonContactsMapToTwoPinsAndGroundsStayLocalToBoard()
+    T13 : +LedForwardVoltagesComeFromData()
+    T13 : +MovingInsertedPartChangesMembershipAndStableBuildKeepsIds()
+    class T14["OptionalApiCatalogTests"]
+    T14 : +OptionalPacksLoadOnlyFromTheKnownManifestAndPreserveBothLcdVariants()
+    class T15["PalettePlacementTests"]
+    T15 : +ArmedPlacementCanRotateBeforeTheFirstClick()
+    T15 : +DragFromLibraryPreviewsAllHolesAndCommitsExactlyThatPlacement()
+    T15 : +DragRotationStartsAtTheAngleShownByAutomaticPreview()
+    T15 : +DroppingWhereThePinsCannotFitDoesNotCreateAComponent()
+    T15 : +ExplicitRotationUsesTheSameHolesForNewAndExistingPotentiometer()
+    T15 : +HeldResistorCanRotateBeforePlacementAndHighlightsItsHoles()
+    class T16["PanelAndResultsViewModelTests"]
+    T16 : +CalculationAndManualCheckRestoreTools()
+    T16 : +EmptyBreadboardGroupsAreExcludedButWiredHolesAreUsed()
+    T16 : +PinHideRestoreAndResetPreserveIndependentPanelSizes()
+    T16 : +UsedResultsExcludeFreeBoardPinsAndDisconnectedParts()
+    class T17["PanelPresentationChecks"]
+    class T18["PassiveNominalTests"]
+    T18 : +E12RangeIsOrderedUniqueAndRoundTrips()
+    T18 : +ParsesRussianAndSiUnits()
+    T18 : +RejectsInvalidValueWithoutOverflow()
+    class T19["ProjectChipStorageTests"]
+    T19 : +ActualV3ShapeMigratesWithoutChangingSketchConnectionsAndSimulationSetup()
+    T19 : +ConflictAllowsEmbeddedOrCompatibleUpgradeAndKeepsProjectOnIncompatibleVersion()
+    T19 : +EmbeddedDefinitionsDeduplicateAndOpenWithoutLocalLibrary()
+    T19 : +MissingEmbeddedDefinitionDoesNotReplaceOpenProject()
+    class T20["ProjectFileTests"]
+    T20 : +BreadboardCanBeRemovedSavedWithoutBoardAndReinsertedFromPalette()
+    T20 : +CanvasNoteCanBeEditedRemovedAndRestored()
+    T20 : +CanvasNoteFollowsThePointerAndMovesAsOneUndoableEdit()
+    T20 : +DamagedAndFutureFilesNeverReplaceCurrentProject()
+    T20 : +LegacyCanvasNoteKeepsItsOriginalSizeAndColor()
+    T20 : +MigrationFrameworkUsesOnlyAnArtificialOldVersion()

@@ -47,27 +47,19 @@ classDiagram
     T15 : +Cancel()
     T15 : +Move()
     T15 : +Release()
-    class T16["SceneExportAdapter"]
-    T16 : +Attach()
-    T16 : +Detach()
-    T16 : +ExportObj()
-    T16 : +ExportPng()
-    class T17["SceneFinish"]
-    <<enumeration>> T17
-    T17 : +Gloss
-    T17 : +Matte
-    T17 : +Metal
-    class T18["SceneHover"]
-    T18 : +Observe()
-    class T19["SceneMaterials"]
-    T19 : +Brush()
-    T19 : +Finished()
-    T19 : +Glow()
-    T19 : +Solid()
-    T19 : +Texture()
-    class T20["SceneMeshFactory"]
-    T20 : +Build()
+    class T16["SceneEditPicking"]
+    class T17["SceneEditing"]
+    class T18["SceneExportAdapter"]
+    T18 : +Attach()
+    T18 : +Detach()
+    T18 : +ExportObj()
+    T18 : +ExportPng()
+    class T19["SceneFinish"]
+    <<enumeration>> T19
+    T19 : +Gloss
+    T19 : +Matte
+    T19 : +Metal
+    class T20["SceneHover"]
+    T20 : +Observe()
     T08 ..> T09
-    T16 ..|> T06
-    T19 ..> T17
-    T20 ..|> T05
+    T18 ..|> T06

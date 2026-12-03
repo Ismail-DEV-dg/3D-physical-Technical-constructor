@@ -5,11 +5,11 @@ classDiagram
     T02 : +Start()
     class T03["SketchExpression"]
     T03 : +Arguments
+    T03 : +Device
     T03 : +Kind
     T03 : +Left
     T03 : +Otherwise
     T03 : +Pin
-    T03 : +Right
     class T04["SketchExpressionKind"]
     <<enumeration>> T04
     T04 : +Add
@@ -21,13 +21,14 @@ classDiagram
     class T05["SketchExpressionParser"]
     T05 : +Parse()
     T05 : +ParseAssignment()
+    T05 : +ParsePrint()
     class T06["SketchInstruction"]
     T06 : +Device
+    T06 : +Duration
     T06 : +Expression
     T06 : +Operation
     T06 : +Pin
-    T06 : +Target
-    T06 : +Text
+    T06 : +Source
     class T07["SketchOperation"]
     <<enumeration>> T07
     T07 : +AnalogResolution
@@ -55,17 +56,20 @@ classDiagram
     T12 : +Resolve()
     class T13["SketchSyntaxException"]
     T13 : +Problem
-    class T14["ISimulationClock"]
-    <<interface>> T14
-    class T15["SimulationClock"]
-    T15 : +AdvanceTo()
-    T15 : +Microseconds
-    T15 : +Reset()
-    class T16["SimulationEventQueue"]
-    T16 : +Add()
-    T16 : +Clear()
-    T16 : +Take()
-    T16 : +TryPeek()
+    class T14["SketchToneOutput"]
+    T14 : +Start()
+    T14 : +Stop()
+    class T15["ISimulationClock"]
+    <<interface>> T15
+    class T16["SimulationClock"]
+    T16 : +AdvanceTo()
+    T16 : +Microseconds
+    T16 : +Reset()
+    class T17["SimulationEventQueue"]
+    T17 : +Add()
+    T17 : +Clear()
+    T17 : +Take()
+    T17 : +TryPeek()
     T01 ..> T03
     T02 ..> T10
     T03 ..> T04
@@ -76,4 +80,4 @@ classDiagram
     T08 ..> T10
     T09 ..> T03
     T10 ..> T06
-    T15 ..|> T14
+    T16 ..|> T15

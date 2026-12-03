@@ -7,20 +7,20 @@ classDiagram
     class T03["PaneSizeConverter"]
     T03 : +Convert()
     T03 : +ConvertBack()
-    class T04["ToolbarLabelVisibilityConverter"]
-    T04 : +Convert()
-    T04 : +ConvertBack()
-    class T05["MainWindow"]
-    class T06["Program"]
-    T06 : +Main()
-    class T07["AboutInformation"]
-    T07 : +Describe()
-    class T08["ApplicationErrorService"]
-    T08 : +Report()
-    T08 : +SetRecoveryAction()
-    class T09["AutosaveService"]
+    class T04["MainWindow"]
+    class T05["Program"]
+    T05 : +Main()
+    class T06["AboutInformation"]
+    T06 : +Describe()
+    class T07["ApplicationErrorService"]
+    T07 : +Report()
+    T07 : +SetRecoveryAction()
+    class T08["AutosaveService"]
+    T08 : +Dispose()
+    T08 : +Start()
+    class T09["BuzzerAudio"]
     T09 : +Dispose()
-    T09 : +Start()
+    T09 : +SetFrequency()
     class T10["CalculatorService"]
     T10 : +Show()
     class T11["ChipPinoutRenderer"]
@@ -49,8 +49,8 @@ classDiagram
     <<interface>> T18
     class T19["IAutosaveService"]
     <<interface>> T19
-    class T20["ICalculatorService"]
+    class T20["IBuzzerAudio"]
     <<interface>> T20
-    T08 ..|> T18
-    T09 ..|> T19
-    T10 ..|> T20
+    T07 ..|> T18
+    T08 ..|> T19
+    T09 ..|> T20

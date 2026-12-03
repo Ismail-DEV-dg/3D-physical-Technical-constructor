@@ -40,18 +40,21 @@ classDiagram
     T13 : +IsOriginal()
     T13 : +Load()
     T13 : +PathFor()
-    class T14["JsonRecentProjectsRepository"]
-    T14 : +Add()
+    class T14["JsonQuickAccessRepository"]
     T14 : +Load()
-    class T15["JsonScenarioRepository"]
+    T14 : +Save()
+    class T15["JsonRecentProjectsRepository"]
+    T15 : +Add()
     T15 : +Load()
-    class T16["JsonSceneCatalogRepository"]
+    class T16["JsonScenarioRepository"]
     T16 : +Load()
-    class T17["JsonShortcutSettingsRepository"]
+    class T17["JsonSceneCatalogRepository"]
     T17 : +Load()
-    T17 : +Save()
-    class T18["JsonSimulationModelRepository"]
+    class T18["JsonShortcutSettingsRepository"]
     T18 : +Load()
-    class T19["OptionalApiPackage"]
-    T19 : +Id
-    T19 : +Sha256
+    T18 : +Save()
+    class T19["JsonSimulationModelRepository"]
+    T19 : +Load()
+    class T20["OptionalApiPackage"]
+    T20 : +Id
+    T20 : +Sha256

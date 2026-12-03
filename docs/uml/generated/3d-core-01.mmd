@@ -8,6 +8,7 @@ classDiagram
     T02 : +Min
     class T03["SceneBuilder"]
     T03 : +Build()
+    T03 : +WireProfile
     class T04["SceneCatalog"]
     T04 : +Breadboard
     T04 : +Fallback
@@ -17,6 +18,7 @@ classDiagram
     T05 : +BoardId
     T05 : +HoleId
     T05 : +Id
+    T05 : +IsSocket
     T05 : +Position
     class T06["SceneContactDepth"]
     T06 : +BreadboardBore
@@ -81,18 +83,24 @@ classDiagram
     T17 : +Brightness()
     T17 : +BrightnessLevels
     T17 : +VoltageColor()
-    class T18["SceneWirePath"]
-    T18 : +Create()
-    class T19["SceneWireProfile"]
-    T19 : +MaximumRise
-    T19 : +MinimumRise
-    T19 : +Radius
-    T19 : +RisePerMillimeter
+    class T18["SceneWireClearance"]
+    T18 : +Arrange()
+    class T19["SceneWirePath"]
+    T19 : +Arrival
+    T19 : +Bounds
+    T19 : +Build()
+    T19 : +Departure
+    T19 : +Height
+    T19 : +Lift
+    class T20["SceneWireProfile"]
+    T20 : +Radius
+    T20 : +Rise
     T02 ..> T13
     T03 ..|> T01
+    T03 ..> T20
     T03 ..> T10
     T04 ..> T15
-    T04 ..> T19
+    T04 ..> T20
     T05 ..> T13
     T07 ..> T11
     T09 ..> T08
@@ -104,7 +112,12 @@ classDiagram
     T11 ..> T02
     T11 ..> T05
     T11 ..> T13
+    T11 ..> T19
     T14 ..> T13
     T15 ..> T16
-    T18 ..> T13
     T18 ..> T19
+    T18 ..> T13
+    T18 ..> T20
+    T19 ..> T13
+    T19 ..> T20
+    T19 ..> T02

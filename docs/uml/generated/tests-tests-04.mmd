@@ -1,84 +1,90 @@
 classDiagram
     direction LR
-    class T01["ProjectSerializationTests"]
-    T01 : +PositionsAndBindingsAreIndependentAndFullCoreProjectRoundTripsThroughJson()
-    class T02["PropertyHistoryTests"]
-    T02 : +AllPropertyEditorsParticipateInHistory()
-    T02 : +EachTypeHasOnlyRelevantEditableFieldsAndColorOnlyOnLed()
-    class T03["RenderingCacheChecks"]
-    T03 : +Run()
-    class T04["ResistanceTests"]
-    T04 : +CustomInputAcceptsUnitsAndBothDecimalSeparators()
-    T04 : +FormatUsesAppropriateUnit()
-    T04 : +InvalidInputIsRejected()
-    T04 : +SeriesContainAllDecadesWithoutDuplicates()
-    T04 : +ThreeSignificantDigitsUseExactFiveBands()
-    class T05["ResistorEditorTests"]
-    T05 : +CustomPrecisionIsPreservedInsteadOfSilentlyRoundingBands()
-    T05 : +CustomValueSurvivesSeriesChangesAndInvalidInputDoesNotChangeModel()
-    T05 : +SelectingNominalUpdatesSharedModelAndInvalidatesDrawingImmediately()
-    class T06["ResistorPresentationChecks"]
-    T06 : +Run()
-    class T07["SceneBuilderTests"]
-    T07 : +CustomDipUsesProjectFootprintAndBindsAcrossChannel()
-    T07 : +EspAndI2cModuleKeepFootprintDimensionsAndContacts()
-    T07 : +EveryBuiltInFootprintHasAProfileAndCancellationIsHonored()
-    T07 : +UnoLedResistorAndWireFollowMockupAndBreadboardBindings()
-    class T08["SceneCacheTests"]
-    T08 : +MoveReusesMeshAndLeavesOtherNodesIntactButBandChangeInvalidates()
-    class T09["SceneExportTests"]
-    T09 : +ObjReferencesMaterialsAndWritesTextureThroughRepository()
-    T09 : +RenderedPanelShowsOnlyItsCroppedPartOfTheDrawing()
-    T09 : +RevisedSceneRendersMountedLedFromSavedMockup()
-    T09 : +ViewportPngScalesAndIncludesGeometry()
-    class T10["SceneInteractionTests"]
-    T10 : +DragThatReturnsToMouseDownPointDoesNotSelect()
-    T10 : +HiddenWorkspaceDoesNotRequestBuildsOrCaptureTheProject()
-    T10 : +LayerFilterLeavesOrdinaryComponentsVisible()
-    T10 : +PickingUsesVisualIdentityAndCanForgetDetachedObjects()
-    class T11["SceneMeshFactoryTests"]
-    T11 : +AllLibraryModelsAndBreadboardCrossThreadsAsFrozenMeshes()
-    T11 : +BatteryTerminalFaceBelongsToTheMetalCap()
-    T11 : +BreadboardShellOwnsAllFourOutsideWalls()
-    T11 : +ControllerPortSideWallsDoNotOverlapTheBacking()
-    T11 : +CylinderBodyKeepsTheSpecifiedMillimetreDiameter()
-    T11 : +LedBodyIsCenteredAndLegsRemainOnTheirContactAxes()
-    class T12["SceneReactionsTests"]
-    T12 : +IntensityIsQuantizedToSixteenLevels()
-    T12 : +RepeatedIntensityBandAndDisplayTextReuseSameFrozenModels()
-    class T13["SchematicViewModelTests"]
-    T13 : +DragMovesGroupOnGridEscapeRestoresAndDeleteRemovesSelection()
-    T13 : +DropConvertsViewportPositionSnapsAndSelectsNewComponent()
-    T13 : +MarqueeSelectsIntersectingComponentsAndCtrlAddsToSelection()
-    T13 : +PropertyValidationDoesNotCommitInvalidDraft()
-    T13 : +ZoomKeepsWorldPointUnderCursorAndPanDoesNotMoveComponents()
-    class T14["SessionLifecycleTests"]
-    T14 : +AutosaveSkipsActiveGestureAndRestoresWithoutMarkingClean()
-    T14 : +CancelNewOrOpenAndFailedSavePreserveCurrentDocument()
-    T14 : +OpeningRestoresBothCamerasAndClearsHistory()
-    class T15["ShortcutTests"]
-    T15 : +BindingsAreUniqueAndAllHaveHelpText()
-    T15 : +CommandsToggleModeDuplicateFitAndPreserveGesture()
-    T15 : +ContextAndExactModifiersPreventTypingConflicts()
-    T15 : +GuideSearchFindsActionsAndMouseGestures()
-    T15 : +IdenticalKeysForCanvasAndCodeHaveSeparateMeaning()
-    T15 : +SavedShortcutsCanReuseAKeyVacatedByALaterAction()
-    class T16["SimulationClockTests"]
-    T16 : +SameTimeEventsPreserveInsertionOrderAcrossTwoRuns()
-    T16 : +SameTimeFeedbackHaltsAndResetDiscardsPendingEvents()
-    class T17["SimulationCompositionTests"]
-    T17 : +CompositionCreatesIndependentClocksAndAllRegisteredDeviceModels()
-    class T18["SimulationDeviceTests"]
-    T18 : +BuiltinLedBlinksOnD13WithoutExternalWiring()
-    T18 : +I2cScreenUsesPoweredTextBufferAndWrapsCharacterRows()
-    T18 : +NpnSaturatesWithBaseDriveAndCutsOffWithLowInput()
-    T18 : +SevenSegmentTurnsOnOnlyWiredSegments()
-    T18 : +UltrasonicEchoUsesDistanceAndVirtualTriggerDuration()
-    class T19["SimulationGpioTests"]
-    T19 : +Esp32InputOnlyAndAdcResolutionFollowBoardProfile()
-    T19 : +PwmAveragesCurrentAndReusesDcAcrossEdges()
-    class T20["SimulationInstrumentTests"]
-    T20 : +ConflictingGpioAndOverloadAreAddressableAndDoNotRepeat()
-    T20 : +InputOnlyReportsDiagnosticAndSerialDoesNotDropRepeatedText()
-    T20 : +MeterRespectsDirectionAndDifferentFloatingReferences()
-    T20 : +ScopeAndLogicKeepBoundedHistoryAndObservePwmWithoutMoreDcSolves()
+    class T01["ProjectSampleTests"]
+    T01 : +EverySampleRunsItsSavedSketch()
+    T01 : +OpeningExampleMarksCopyDirtyAndProtectsOriginal()
+    T01 : +SampleOpensPassesErcAndShowsItsBehavior()
+    T01 : +SketchExamples()
+    class T02["ProjectSerializationTests"]
+    T02 : +PositionsAndBindingsAreIndependentAndFullCoreProjectRoundTripsThroughJson()
+    class T03["PropertyHistoryTests"]
+    T03 : +AllPropertyEditorsParticipateInHistory()
+    T03 : +EachTypeHasOnlyRelevantEditableFieldsAndColorOnlyOnLed()
+    class T04["RenderingCacheChecks"]
+    T04 : +Run()
+    class T05["ResistanceTests"]
+    T05 : +CustomInputAcceptsUnitsAndBothDecimalSeparators()
+    T05 : +FormatUsesAppropriateUnit()
+    T05 : +InvalidInputIsRejected()
+    T05 : +SeriesContainAllDecadesWithoutDuplicates()
+    T05 : +ThreeSignificantDigitsUseExactFiveBands()
+    class T06["ResistorEditorTests"]
+    T06 : +CustomPrecisionIsPreservedInsteadOfSilentlyRoundingBands()
+    T06 : +CustomValueSurvivesSeriesChangesAndInvalidInputDoesNotChangeModel()
+    T06 : +SelectingNominalUpdatesSharedModelAndInvalidatesDrawingImmediately()
+    class T07["ResistorPresentationChecks"]
+    T07 : +Run()
+    class T08["SampleHostClock"]
+    T08 : +GetUtcNow()
+    T08 : +LocalTimeZone
+    T08 : +UtcNow
+    class T09["SceneBuilderTests"]
+    T09 : +CloseWireRunsGetSeparateHeightsAndOnlyOneMetalTipAtASharedContact()
+    T09 : +CustomDipUsesProjectFootprintAndBindsAcrossChannel()
+    T09 : +EspAndI2cModuleKeepFootprintDimensionsAndContacts()
+    T09 : +EveryBuiltInFootprintHasAProfileAndCancellationIsHonored()
+    T09 : +ParallelRunsFromDifferentTerminalsAreSeparatedWithoutMovingTheContacts()
+    T09 : +UnoLedResistorAndWireFollowMockupAndBreadboardBindings()
+    class T10["SceneCacheTests"]
+    T10 : +MoveReusesMeshAndLeavesOtherNodesIntactButBandChangeInvalidates()
+    class T11["SceneExportTests"]
+    T11 : +ObjReferencesMaterialsAndWritesTextureThroughRepository()
+    T11 : +RenderedPanelShowsOnlyItsCroppedPartOfTheDrawing()
+    T11 : +RevisedSceneRendersMountedLedFromSavedMockup()
+    T11 : +ViewportPngScalesAndIncludesGeometry()
+    class T12["SceneInteractionTests"]
+    T12 : +ContactHoverRejectsCoveredPinsAndAllowsTheLipOfASocket()
+    T12 : +DoubleClickOnSpatialNoteDoesNotStartResizingIt()
+    T12 : +DragThatReturnsToMouseDownPointDoesNotSelect()
+    T12 : +HiddenWorkspaceDoesNotRequestBuildsOrCaptureTheProject()
+    T12 : +HoveredContactsDistinguishGroundPowerAndBoardHoles()
+    T12 : +LayerFilterLeavesOrdinaryComponentsVisible()
+    class T13["SceneMeshFactoryTests"]
+    T13 : +AllLibraryModelsAndBreadboardCrossThreadsAsFrozenMeshes()
+    T13 : +BatteryTerminalFaceBelongsToTheMetalCap()
+    T13 : +BreadboardShellOwnsAllFourOutsideWalls()
+    T13 : +ControllerPortSideWallsDoNotOverlapTheBacking()
+    T13 : +CylinderBodyKeepsTheSpecifiedMillimetreDiameter()
+    T13 : +LedBodyIsCenteredAndLegsRemainOnTheirContactAxes()
+    class T14["SceneReactionsTests"]
+    T14 : +IntensityIsQuantizedToSixteenLevels()
+    T14 : +RepeatedIntensityBandAndDisplayTextReuseSameFrozenModels()
+    class T15["SchematicViewModelTests"]
+    T15 : +DragMovesGroupOnGridEscapeRestoresAndDeleteRemovesSelection()
+    T15 : +DropConvertsViewportPositionSnapsAndSelectsNewComponent()
+    T15 : +MarqueeSelectsIntersectingComponentsAndCtrlAddsToSelection()
+    T15 : +PropertyValidationDoesNotCommitInvalidDraft()
+    T15 : +WireToolConnectsPhysicalContactsAndComponentSelectionClearsWireInspector()
+    T15 : +ZoomKeepsWorldPointUnderCursorAndPanDoesNotMoveComponents()
+    class T16["SessionLifecycleTests"]
+    T16 : +AutosaveSkipsActiveGestureAndRestoresWithoutMarkingClean()
+    T16 : +CancelNewOrOpenAndFailedSavePreserveCurrentDocument()
+    T16 : +OpeningRestoresBothCamerasAndClearsHistory()
+    class T17["ShortcutTests"]
+    T17 : +BindingsAreUniqueAndAllHaveHelpText()
+    T17 : +CommandsToggleModeDuplicateFitAndPreserveGesture()
+    T17 : +ContextAndExactModifiersPreventTypingConflicts()
+    T17 : +GuideSearchFindsActionsAndMouseGestures()
+    T17 : +IdenticalKeysForCanvasAndCodeHaveSeparateMeaning()
+    T17 : +SavedShortcutsCanReuseAKeyVacatedByALaterAction()
+    class T18["SimulationClockTests"]
+    T18 : +SameTimeEventsPreserveInsertionOrderAcrossTwoRuns()
+    T18 : +SameTimeFeedbackHaltsAndResetDiscardsPendingEvents()
+    class T19["SimulationCompositionTests"]
+    T19 : +CompositionCreatesIndependentClocksAndAllRegisteredDeviceModels()
+    class T20["SimulationDeviceTests"]
+    T20 : +BuiltinLedBlinksOnD13WithoutExternalWiring()
+    T20 : +I2cScreenUsesPoweredTextBufferAndWrapsCharacterRows()
+    T20 : +NpnSaturatesWithBaseDriveAndCutsOffWithLowInput()
+    T20 : +SevenSegmentTurnsOnOnlyWiredSegments()
+    T20 : +UltrasonicEchoUsesDistanceAndVirtualTriggerDuration()

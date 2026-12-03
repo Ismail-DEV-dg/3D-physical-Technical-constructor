@@ -8,7 +8,7 @@
 
 Основной файл релиза — `start/setup.exe`. Он устанавливает Circuit Editor и при необходимости разворачивает встроенный .NET Desktop Runtime 8 x64. Подробности и проверка описаны в [installer/README.md](installer/README.md).
 
-В GitHub откройте **Releases → Draft a new release**. Выберите целевую ветку `main`, задайте тег `v1.0.0` и заголовок `Circuit Editor 1.0.0`. Вставьте описание релиза и приложите `setup.exe` и `CircuitEditor-win-x64.zip`. Обе поставки игнорируются Git. [Описание релиза](docs/release-notes.md)
+В GitHub откройте **Releases → Draft a new release**. Выберите целевую ветку `main`, задайте тег `v1.0.1` и заголовок `Circuit Editor 1.0.1`. Приложите `setup.exe` и `CircuitEditor-win-x64.zip`. GitHub добавит два архива исходников автоматически. Обе сборки игнорируются Git. [Описание релиза](docs/release-notes.md)
 
 Ожидаемые размеры и контрольные суммы публикуемых файлов указаны в [описании релиза](docs/release-notes.md).
 

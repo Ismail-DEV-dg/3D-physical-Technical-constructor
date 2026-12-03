@@ -1,80 +1,81 @@
 classDiagram
     direction LR
-    class T01["SimulationLifecycleTests"]
-    T01 : +SimulationUpdateLeavesHistoryCleanAndProjectChangesInvalidateSnapshot()
-    class T02["SimulationPresentationChecks"]
-    class T03["SimulationScenarioTests"]
-    T03 : +BlinkUsesModelPeriodAndProducesIdenticalRuns()
-    T03 : +ButtonPullupChangesLedWithoutEditingProject()
-    T03 : +PotentiometerDrivesPwmBrightness()
-    T03 : +PwmPulseWidthDrivesServoAngle()
-    T03 : +RelayChangesTopologyAndFeedbackStopsOnIterationLimit()
-    T03 : +RemovedBoardOrPinPreventsInvalidScenario()
-    class T04["SimulationStorageTests"]
-    T04 : +ConfigurationRoundTripsButHistoryAndRunningSignalsDoNot()
-    T04 : +RunningSessionGuardsEditsWithoutChangingDirtyFlagAndFileOpenStopsIt()
-    T04 : +VersionTwoFileMigratesWithSketchAndGeometryIntact()
-    class T05["SketchExecutionTests"]
-    T05 : +InvalidSketchStopsWithAnEditorPosition()
-    T05 : +LoopReadsTheSimulatedButtonAndKeepsSetupPinMode()
-    T05 : +MultipleBoardsRequireAnInstanceAndSelectedBoardGetsTheOutput()
-    T05 : +ReusedLcdAddressExplainsWhyTheSecondDisplayCannotBeAddressed()
-    T05 : +RunsExistingGeneratedBlinkWithMillisAndPersistentVariables()
-    T05 : +SketchDrivesBuiltInLedExternalLedAndScopeAtModelTimes()
-    class T06["SketchLaunchTests"]
-    T06 : +GlobalShortcutOpensMockupAndCircuitStartUsesSeparateSession()
-    T06 : +TogglePausesAndContinuesTheSameSketchWithoutRestarting()
-    class T07["SketchMultiplePeripheralsTests"]
-    T07 : +TenDhtSensorsResolveByTheirSeparateDataPins()
-    T07 : +TenLcdAndTenOledDisplaysKeepSeparateAddressesAndTextOnOneBus()
-    T07 : +TenParallelLcdsShareDataLinesWithIndependentEnablePins()
-    T07 : +TenServosFollowTenSeparateAdcInputsOnEsp32()
-    T07 : +TenUltrasonicSensorsReportTheirOwnEchoDurations()
-    class T08["SketchStorageTests"]
-    T08 : +ArduinoNamesFollowFolderAndPrimaryFileRules()
-    T08 : +ExportCreatesMatchingArduinoFolderAndRejectsInvalidName()
-    T08 : +MissingEntryPointsAreAddedWithoutRewritingExistingCode()
-    T08 : +SketchRoundTripAutosaveAndCircuitUndoHaveIndependentHistories()
-    T08 : +VersionOneFileMigratesToEmptySketchWithoutChangingCircuit()
-    class T09["SmoothScrollPresentationChecks"]
-    class T10["SplitterTests"]
-    T10 : +HoveringIndividualSocketsShowsTheCalculatedBusVoltage()
-    T10 : +LoadsShareVoltageAndDrawDifferentCurrents()
-    T10 : +ToolbarResizesAndStoresTheExactSocketsWithoutDisconnectingWires()
-    class T11["StaRunner"]
-    T11 : +Run()
-    class T12["Stage4HistoryTests"]
-    T12 : +CopyPastesOnlyInternalWiresWithFreshIdsAndNoBoardBindings()
-    T12 : +EveryEditRestoresExactlyOnUndoAndRedo()
-    T12 : +HistoryIsBoundedAndBranchingInvalidatesSavedCheckpoint()
-    T12 : +OneGestureIncludesManySliderChangesAndEscRecordsNothing()
-    class T13["Stage4PresentationChecks"]
-    class T14["Stage4TestEnvironment"]
-    T14 : +Add()
-    T14 : +ChipVersionQuestions
-    T14 : +ChooseExportScale()
-    T14 : +ConfirmRecovery()
-    T14 : +ConfirmUnsaved()
-    T14 : +Decision
-    class T15["Stage5PresentationChecks"]
-    class T16["StorageFailureTests"]
-    T16 : +CrashCopyDoesNotReplaceActiveDocument()
-    T16 : +InvalidChipAndMissingLibraryFolderAreHandled()
-    T16 : +JournalRotatesAndExcludesInputAndPaths()
-    T16 : +LockedOrBrokenFileLeavesOpenProjectAndOriginalBytes()
-    T16 : +WindowsIoFailuresUsePlainMessages()
-    class T17["TestChipMigration"]
-    T17 : +FromVersion
-    T17 : +Migrate()
-    T17 : +ToVersion
-    class T18["TestCodeAnalysisService"]
-    T18 : +AnalyzeAsync()
-    T18 : +HasPendingRequests
-    T18 : +NextRequestAsync()
-    class T19["TestComboBox"]
-    T19 : +FinishSelection()
-    class T20["TestDebounceService"]
-    T20 : +Dispose()
-    T20 : +Flush()
-    T20 : +Pending
-    T20 : +Schedule()
+    class T01["SimulationGpioTests"]
+    T01 : +Esp32InputOnlyAndAdcResolutionFollowBoardProfile()
+    T01 : +PwmAveragesCurrentAndReusesDcAcrossEdges()
+    class T02["SimulationInstrumentTests"]
+    T02 : +ConflictingGpioAndOverloadAreAddressableAndDoNotRepeat()
+    T02 : +InputOnlyReportsDiagnosticAndSerialDoesNotDropRepeatedText()
+    T02 : +MeterRespectsDirectionAndDifferentFloatingReferences()
+    T02 : +ScopeAndLogicKeepBoundedHistoryAndObservePwmWithoutMoreDcSolves()
+    class T03["SimulationLifecycleTests"]
+    T03 : +SimulationUpdateLeavesHistoryCleanAndProjectChangesInvalidateSnapshot()
+    class T04["SimulationPresentationChecks"]
+    class T05["SimulationScenarioTests"]
+    T05 : +BlinkUsesModelPeriodAndProducesIdenticalRuns()
+    T05 : +ButtonPullupChangesLedWithoutEditingProject()
+    T05 : +PotentiometerDrivesPwmBrightness()
+    T05 : +PwmPulseWidthDrivesServoAngle()
+    T05 : +RelayChangesTopologyAndFeedbackStopsOnIterationLimit()
+    T05 : +RemovedBoardOrPinPreventsInvalidScenario()
+    class T06["SimulationStorageTests"]
+    T06 : +ConfigurationRoundTripsButHistoryAndRunningSignalsDoNot()
+    T06 : +RunningSessionProtectsOriginalPartsAndFileOpenStopsIt()
+    T06 : +VersionTwoFileMigratesWithSketchAndGeometryIntact()
+    class T07["SketchExecutionTests"]
+    T07 : +InvalidSketchStopsWithAnEditorPosition()
+    T07 : +LoopReadsTheSimulatedButtonAndKeepsSetupPinMode()
+    T07 : +MultipleBoardsRequireAnInstanceAndSelectedBoardGetsTheOutput()
+    T07 : +ReusedLcdAddressExplainsWhyTheSecondDisplayCannotBeAddressed()
+    T07 : +RunsExistingGeneratedBlinkWithMillisAndPersistentVariables()
+    T07 : +SketchDrivesBuiltInLedExternalLedAndScopeAtModelTimes()
+    class T08["SketchLaunchTests"]
+    T08 : +DraftComponentAppearsOnlyInTheNextSketchRun()
+    T08 : +GlobalShortcutKeepsWorkspaceAndCircuitStartUsesSeparateSession()
+    T08 : +HeaderButtonStopsTheSessionAndStartsAnewOnTheNextClick()
+    T08 : +HeaderStartsAndStopsABatteryCircuitWithAnEmptySketch()
+    class T09["SketchMultiplePeripheralsTests"]
+    T09 : +TenDhtSensorsResolveByTheirSeparateDataPins()
+    T09 : +TenLcdAndTenOledDisplaysKeepSeparateAddressesAndTextOnOneBus()
+    T09 : +TenParallelLcdsShareDataLinesWithIndependentEnablePins()
+    T09 : +TenServosFollowTenSeparateAdcInputsOnEsp32()
+    T09 : +TenUltrasonicSensorsReportTheirOwnEchoDurations()
+    class T10["SketchStorageTests"]
+    T10 : +ArduinoNamesFollowFolderAndPrimaryFileRules()
+    T10 : +ExportCreatesMatchingArduinoFolderAndRejectsInvalidName()
+    T10 : +MissingEntryPointsAreAddedWithoutRewritingExistingCode()
+    T10 : +SketchRoundTripAutosaveAndCircuitUndoHaveIndependentHistories()
+    T10 : +VersionOneFileMigratesToEmptySketchWithoutChangingCircuit()
+    class T11["SketchToneTests"]
+    T11 : +InvalidToneReportsLocation()
+    T11 : +RestartReplacesDeadlineAndNoToneStopsOnlyItsOwnPin()
+    T11 : +TimedToneShowsFrequencyAndRunsFollowingInstructions()
+    class T12["SmoothScrollPresentationChecks"]
+    class T13["SplitterTests"]
+    T13 : +HoveringIndividualSocketsShowsTheCalculatedBusVoltage()
+    T13 : +LoadsShareVoltageAndDrawDifferentCurrents()
+    T13 : +ToolbarResizesAndStoresTheExactSocketsWithoutDisconnectingWires()
+    class T14["StaRunner"]
+    T14 : +Run()
+    class T15["Stage4HistoryTests"]
+    T15 : +CopyPastesOnlyInternalWiresWithFreshIdsAndNoBoardBindings()
+    T15 : +EveryEditRestoresExactlyOnUndoAndRedo()
+    T15 : +HistoryIsBoundedAndBranchingInvalidatesSavedCheckpoint()
+    T15 : +OneGestureIncludesManySliderChangesAndEscRecordsNothing()
+    class T16["Stage4PresentationChecks"]
+    class T17["Stage4TestEnvironment"]
+    T17 : +Add()
+    T17 : +ChipVersionQuestions
+    T17 : +ChooseExportScale()
+    T17 : +ConfirmRecovery()
+    T17 : +ConfirmUnsaved()
+    T17 : +Decision
+    class T18["Stage5PresentationChecks"]
+    class T19["StatusHintTests"]
+    T19 : +NestedControlsReuseDescriptionsWithoutDisplayingTooltipDetails()
+    class T20["StorageFailureTests"]
+    T20 : +CrashCopyDoesNotReplaceActiveDocument()
+    T20 : +InvalidChipAndMissingLibraryFolderAreHandled()
+    T20 : +JournalRotatesAndExcludesInputAndPaths()
+    T20 : +LockedOrBrokenFileLeavesOpenProjectAndOriginalBytes()
+    T20 : +WindowsIoFailuresUsePlainMessages()

@@ -1,64 +1,62 @@
 classDiagram
     direction LR
-    class T01["ServoDrawing"]
-    T01 : +Draw()
-    class T02["SevenSegmentDrawing"]
+    class T01["SchematicSurface"]
+    T01 : +Background
+    T01 : +BackgroundProperty
+    T01 : +GetPinToolTip()
+    T01 : +Revision
+    T01 : +RevisionProperty
+    T01 : +Scene
+    class T02["SensorPinDrawing"]
     T02 : +Draw()
-    class T03["SimulationDrawing"]
-    class T04["SplitterDrawing"]
-    class T05["StartupAurora"]
-    T05 : +Phase
-    T05 : +PhaseProperty
-    class T06["StartupLettering"]
-    T06 : +Progress
-    T06 : +ProgressProperty
-    class T07["StartupStarCloud"]
-    class T08["StartupStars"]
-    T08 : +Draw()
-    class T09["SymbolDrawing"]
-    T09 : +Draw()
-    class T10["VoltageDrawing"]
-    class T11["WireDrawing"]
-    class T12["WireDrawingCache"]
-    T12 : +Build()
-    T12 : +Get()
-    class T13["CanvasAction"]
-    <<enumeration>> T13
-    T13 : +Cancel
-    T13 : +Delete
-    T13 : +Down
-    T13 : +Drop
-    T13 : +DropLeave
-    T13 : +DropPreview
-    class T14["CanvasInput"]
-    T14 : +Action
-    T14 : +Control
-    T14 : +DefinitionId
-    T14 : +Delta
-    T14 : +DoubleClick
-    T14 : +Pan
-    class T15["CanvasInputBehavior"]
-    T15 : +CommandProperty
-    T15 : +DragFormat
-    T15 : +GetCommand()
-    T15 : +SetCommand()
-    class T16["CodeEditorBehavior"]
-    T16 : +GetModel()
-    T16 : +ModelProperty
-    T16 : +SetModel()
-    class T17["CodeEditorSession"]
-    T17 : +Dispose()
-    class T18["EditorApiCard"]
-    T18 : +Availability
-    T18 : +Boards
-    T18 : +Description
-    T18 : +OpenDocumentation
-    T18 : +Parameters
-    T18 : +ReturnType
-    class T19["EditorBracketRenderer"]
-    T19 : +Dispose()
-    T19 : +Draw()
-    T19 : +Layer
-    class T20["EditorCompletionController"]
+    T02 : +StraightLeads()
+    class T03["ServoDrawing"]
+    T03 : +Draw()
+    class T04["SevenSegmentDrawing"]
+    T04 : +Draw()
+    class T05["SimulationDrawing"]
+    class T06["SplitterDrawing"]
+    class T07["StartupAurora"]
+    T07 : +Phase
+    T07 : +PhaseProperty
+    class T08["StartupLettering"]
+    T08 : +Progress
+    T08 : +ProgressProperty
+    class T09["StartupStarCloud"]
+    class T10["StartupStars"]
+    T10 : +Draw()
+    class T11["SymbolDrawing"]
+    T11 : +Draw()
+    class T12["VoltageDrawing"]
+    class T13["WireDrawing"]
+    class T14["WireDrawingCache"]
+    T14 : +Build()
+    T14 : +Get()
+    class T15["CanvasAction"]
+    <<enumeration>> T15
+    T15 : +Cancel
+    T15 : +Delete
+    T15 : +Down
+    T15 : +Drop
+    T15 : +DropLeave
+    T15 : +DropPreview
+    class T16["CanvasContextMenu"]
+    class T17["CanvasInput"]
+    T17 : +Action
+    T17 : +Control
+    T17 : +DefinitionId
+    T17 : +Delta
+    T17 : +DoubleClick
+    T17 : +NoteHandle
+    class T18["CanvasInputBehavior"]
+    T18 : +CommandProperty
+    T18 : +DragFormat
+    T18 : +GetCommand()
+    T18 : +SetCommand()
+    class T19["CodeEditorBehavior"]
+    T19 : +GetModel()
+    T19 : +ModelProperty
+    T19 : +SetModel()
+    class T20["CodeEditorSession"]
     T20 : +Dispose()
-    T14 ..> T13
+    T17 ..> T15
