@@ -10,6 +10,7 @@ public sealed partial class SceneViewport
 {
     private const double WheelStep = .82;
     private const int WheelDeltaPerStep = 120;
+    private const double MaximumWheelSteps = 8;
     private static readonly TimeSpan WheelBurst = TimeSpan.FromMilliseconds(240);
     private Point wheelPosition;
     private Point3D? wheelAnchor;
@@ -34,13 +35,22 @@ public sealed partial class SceneViewport
     private void ZoomCamera(object? sender, double factor)
     {
         wheelAnchor = null;
-        if (Camera is ProjectionCamera camera)
-            SceneCamera.Zoom(camera, camera.Position + camera.LookDirection, factor);
+        if (Camera is not ProjectionCamera camera) return;
+        var limit = SceneCamera.ZoomLimit(camera, bounds, Aspect);
+        if (factor >= 1 || !SceneCamera.RecoverDistantView(camera, bounds, Aspect, limit))
+            SceneCamera.Zoom(camera, camera.Position + camera.LookDirection, factor, limit);
     }
 
-    private void WheelZoom(Point at, int delta)
+    internal void WheelZoom(Point at, int delta)
     {
-        if (workspace is null || Camera is not ProjectionCamera camera || delta == 0) return;
+        if (editing.HasGesture || playback.IsInteracting || Camera is not ProjectionCamera camera || delta == 0) return;
+        var limit = SceneCamera.ZoomLimit(camera, bounds, Aspect);
+        if (delta > 0 && SceneCamera.RecoverDistantView(camera, bounds, Aspect, limit))
+        {
+            wheelAnchor = null;
+            if (navigation.Active) orbitPoint = CameraPoint(at, camera);
+            return;
+        }
         var now = Stopwatch.GetTimestamp();
         if (wheelAnchor is null || (at - wheelPosition).LengthSquared > 1 || Stopwatch.GetElapsedTime(lastWheel, now) > WheelBurst)
         {
@@ -48,7 +58,10 @@ public sealed partial class SceneViewport
             wheelPosition = at;
         }
         lastWheel = now;
-        SceneCamera.Zoom(camera, wheelAnchor.Value, Math.Pow(WheelStep, delta / (double)WheelDeltaPerStep));
+        var anchor = wheelAnchor.Value;
+        var steps = Math.Clamp(delta / (double)WheelDeltaPerStep, -MaximumWheelSteps, MaximumWheelSteps);
+        SceneCamera.Zoom(camera, anchor, Math.Pow(WheelStep, steps), limit);
+        if (navigation.Active) orbitPoint = anchor;
     }
 
     private void StartCameraDrag(Point at, bool orbit)
@@ -64,6 +77,7 @@ public sealed partial class SceneViewport
         if (Camera is not ProjectionCamera camera || Viewport is not { } viewport) return;
         var delta = navigation.Move(at);
         if (delta.LengthSquared == 0) return;
+        wheelAnchor = null;
         if (navigation.Panning)
             orbitPoint += SceneCamera.Pan(camera, delta, viewport.ActualWidth, orbitPoint);
         else

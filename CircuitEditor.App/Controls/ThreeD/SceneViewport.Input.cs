@@ -17,12 +17,7 @@ public sealed partial class SceneViewport
         {
             Focus();
             var at = args.GetPosition(target);
-            cameraConsumedLeft = args.LeftButton == MouseButtonState.Pressed;
-            click.Cancel();
-            playback.ReleaseInteraction();
-            editing.InterruptForNavigation();
-            StartCameraDrag(at, orbit: true);
-            navigation.Begin(at, cameraConsumedLeft);
+            BeginCameraNavigation(at, args.LeftButton == MouseButtonState.Pressed);
             CaptureMouse();
             args.Handled = true;
         }
@@ -56,12 +51,21 @@ public sealed partial class SceneViewport
         base.OnPreviewMouseDown(args);
     }
 
+    internal void BeginCameraNavigation(Point at, bool leftPressed)
+    {
+        cameraConsumedLeft = leftPressed;
+        click.Cancel();
+        playback.ReleaseInteraction();
+        editing.InterruptForNavigation();
+        StartCameraDrag(at, orbit: true);
+        navigation.Begin(at, leftPressed);
+    }
+
     protected override void OnPreviewMouseWheel(MouseWheelEventArgs args)
     {
         if (Viewport is { } viewport && workspace is not null)
         {
-            if (!navigation.Active && !editing.HasGesture && !playback.IsInteracting)
-                WheelZoom(args.GetPosition(viewport), args.Delta);
+            WheelZoom(args.GetPosition(viewport), args.Delta);
             args.Handled = true;
         }
         base.OnPreviewMouseWheel(args);

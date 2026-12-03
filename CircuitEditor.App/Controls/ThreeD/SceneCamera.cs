@@ -13,6 +13,7 @@ internal static class SceneCamera
     private const double MinimumRadius = 6;
     private const double MinimumZoomDepth = 3;
     private const double MaximumZoomDistance = 100_000;
+    private const double SceneZoomMargin = 5;
     private const double DegreesPerDip = .35;
     private const double MaximumPitch = 89;
 
@@ -63,7 +64,28 @@ internal static class SceneCamera
         }
     }
 
-    internal static void Zoom(ProjectionCamera camera, Point3D anchor, double factor)
+    internal static double ZoomLimit(ProjectionCamera camera, SceneBounds bounds, double aspect)
+    {
+        var diagonal = (SceneMeshes.Point(bounds.Max) - SceneMeshes.Point(bounds.Min)).Length;
+        var preferred = Math.Max(60, diagonal * SceneZoomMargin * Math.Max(1, aspect));
+        return Math.Clamp(preferred, MinimumZoomDepth,
+            Math.Min(MaximumZoomDistance, Math.Max(MinimumZoomDepth, camera.FarPlaneDistance * .5)));
+    }
+
+    internal static bool RecoverDistantView(ProjectionCamera camera, SceneBounds bounds, double aspect, double limit)
+    {
+        var center = SceneMeshes.Point(bounds.Min) + (SceneMeshes.Point(bounds.Max) - SceneMeshes.Point(bounds.Min)) * .5;
+        if ((camera.Position - center).Length <= limit * 1.25 &&
+            (camera is not OrthographicCamera orthographic || orthographic.Width <= limit)) return false;
+        StopAnimation(camera);
+        var fit = TryAxes(camera, out _, out _, out _) ? SceneCameraView.Fit : SceneCameraView.Initial;
+        Apply(camera, bounds, fit, aspect, animated: false);
+        if (camera is OrthographicCamera recovered)
+            recovered.Width = 2 * camera.LookDirection.Length * Math.Tan(Math.PI / 8);
+        return true;
+    }
+
+    internal static void Zoom(ProjectionCamera camera, Point3D anchor, double factor, double maximumDistance = MaximumZoomDistance)
     {
         var direction = camera.LookDirection;
         var distance = direction.Length;
@@ -75,18 +97,18 @@ internal static class SceneCamera
         StopAnimation(camera);
         if (camera is OrthographicCamera orthographic)
         {
-            var nextWidth = Math.Clamp(orthographic.Width * factor, MinimumZoomDepth, MaximumZoomDistance);
+            var nextWidth = Math.Clamp(orthographic.Width * factor, MinimumZoomDepth, maximumDistance);
             var lateral = offset - direction * depth;
             camera.Position += lateral * (1 - nextWidth / orthographic.Width);
             orthographic.Width = nextWidth;
             return;
         }
         var minimum = Math.Max(MinimumZoomDepth, camera.NearPlaneDistance * 1.5);
-        var lower = Math.Min(1, minimum / Math.Min(depth, distance));
-        var upper = Math.Max(1, MaximumZoomDistance / distance);
+        var lower = Math.Min(1, minimum / depth);
+        var upper = Math.Max(1, maximumDistance / depth);
         var scale = Math.Clamp(factor, lower, upper);
         camera.Position = anchor - offset * scale;
-        camera.LookDirection *= scale;
+        camera.LookDirection = direction * Math.Clamp(distance * scale, minimum, Math.Max(minimum, maximumDistance));
     }
 
     internal static void StopAnimation(ProjectionCamera camera)

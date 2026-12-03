@@ -103,6 +103,61 @@ public sealed class SceneInteractionTests
             Assert.Equal(new Vector3D(0, 0, -3), camera.LookDirection);
         });
     }
+
+    [Fact]
+    public void ZoomCanApproachAnotherPartAfterReachingThePreviousZoomLimit()
+    {
+        StaRunner.Run(() =>
+        {
+            var camera = new PerspectiveCamera { Position = new(0, 0, 3), LookDirection = new(0, 0, -3) };
+            SceneCamera.Zoom(camera, new Point3D(5, -7, -17), .5);
+            Assert.Equal(new Point3D(2.5, -3.5, -7), camera.Position);
+            Assert.Equal(new Vector3D(0, 0, -3), camera.LookDirection);
+        });
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WheelInputReachesTheCameraDuringRotationAndPan(bool bothButtons)
+    {
+        StaRunner.Run(() =>
+        {
+            var camera = new PerspectiveCamera
+            {
+                Position = new(0, 0, 40), LookDirection = new(0, 0, -40), UpDirection = new(0, 1, 0)
+            };
+            var viewport = new SceneViewport { Camera = camera };
+            viewport.BeginCameraNavigation(new Point(0, 0), bothButtons);
+            viewport.WheelZoom(new Point(0, 0), 120);
+            Assert.True(camera.LookDirection.Length < 40);
+        });
+    }
+
+    [Fact]
+    public void PerspectiveZoomCanReturnFromTheSceneZoomOutLimit()
+    {
+        StaRunner.Run(() =>
+        {
+            var bounds = new SceneBounds(new(-20, -20, 0), new(50, 20, 6));
+            var camera = new PerspectiveCamera
+            {
+                Position = new(0, 0, 40), LookDirection = new(0, 0, -40), UpDirection = new(0, 1, 0),
+                FarPlaneDistance = 100_000
+            };
+            var anchor = new Point3D(0, 0, 0);
+            var limit = SceneCamera.ZoomLimit(camera, bounds, 1.5);
+            Assert.InRange(limit, 400, 700);
+            SceneCamera.Zoom(camera, anchor, 50, limit);
+            Assert.Equal(limit, camera.Position.Z, 7);
+            SceneCamera.Zoom(camera, anchor, .82, limit);
+            Assert.Equal(limit * .82, camera.Position.Z, 7);
+            camera.Position = new(9000, 6000, 10000);
+            Assert.True(SceneCamera.RecoverDistantView(camera, bounds, 1.5, limit));
+            Assert.InRange(camera.LookDirection.Length, 6, limit);
+            Assert.Equal(new Point3D(15, 0, 3), camera.Position + camera.LookDirection);
+        });
+    }
     [Fact]
     public void WirePlanePreservesPointerMovementAndRejectsGrazingRays()
     {
