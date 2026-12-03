@@ -25,13 +25,13 @@ internal sealed class ScenePicking(Visual3D root, IReadOnlyDictionary<Guid, Scen
 
     public SceneNode? Find(Viewport3D viewport, Point at) => Hit(viewport, at)?.Node;
 
-    public Point3D? FindPoint(Viewport3D viewport, Point at)
+    public Point3D? FindPoint(Viewport3D viewport, Point at, bool ignoreWires = false)
     {
-        if (Hit(viewport, at) is not { } hit) return null;
+        if (Hit(viewport, at, ignoreWires) is not { } hit) return null;
         return Viewport3DHelper.GetTransform(viewport, hit.Mesh.VisualHit)?.Transform(hit.Mesh.PointHit);
     }
 
-    private (SceneNode Node, RayMeshGeometry3DHitTestResult Mesh)? Hit(Viewport3D viewport, Point at)
+    private (SceneNode Node, RayMeshGeometry3DHitTestResult Mesh)? Hit(Viewport3D viewport, Point at, bool ignoreWires = false)
     {
         (SceneNode Node, RayMeshGeometry3DHitTestResult Mesh)? result = null;
         var distance = double.PositiveInfinity;
@@ -45,7 +45,8 @@ internal sealed class ScenePicking(Visual3D root, IReadOnlyDictionary<Guid, Scen
         HitTestResultBehavior Record(HitTestResult hit)
         {
             if (hit is RayMeshGeometry3DHitTestResult mesh && mesh.DistanceToRayOrigin < distance &&
-                picks.Find(mesh.VisualHit) is { } id && nodes.TryGetValue(id, out var node))
+                picks.Find(mesh.VisualHit) is { } id && nodes.TryGetValue(id, out var node) &&
+                !(ignoreWires && node.Node.Layer == SceneLayer.Wire))
             {
                 distance = mesh.DistanceToRayOrigin;
                 result = (node.Node, mesh);

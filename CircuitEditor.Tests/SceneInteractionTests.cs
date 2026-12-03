@@ -1,9 +1,11 @@
+using CircuitEditor.App.Controls;
 using CircuitEditor.App.Controls.ThreeD;
 using CircuitEditor.App.Interaction;
 using CircuitEditor.App.ViewModels;
 using CircuitEditor.Core.Breadboards;
 using CircuitEditor.Core.Layout;
 using CircuitEditor.Core.Scene;
+using CircuitEditor.Core.Wiring;
 using System.Windows.Media.Media3D;
 using System.Windows;
 using System.Windows.Controls;
@@ -168,6 +170,33 @@ public sealed class SceneInteractionTests
         Assert.Equal(new LayoutPoint(20, 5), movedUp);
         Assert.Null(SceneEditPicking.IntersectWirePlane(new(20, -8, 50), new(1, 0, -.001), plane));
         Assert.Null(SceneEditPicking.IntersectWirePlane(new(20, -8, 50), new(0, 0, 1), plane));
+    }
+
+    [Fact]
+    public void HoveredContactsDistinguishGroundPowerAndBoardHoles()
+    {
+        using var design = new ElectricalTestCircuit();
+        var mockup = design.Environment.Mockup;
+        var uno = design.Add("arduino-uno");
+        var ground = PhysicalPinToolTips.Describe(mockup, WireEndpoint.Contact(uno.Model.Id, "GND"), detailed: false);
+        var power = PhysicalPinToolTips.Describe(mockup, WireEndpoint.Contact(uno.Model.Id, "5V"), detailed: false);
+        Assert.Contains("GND — земля", ground);
+        Assert.Contains("5V — контакт питания", power);
+
+        var board = mockup.Board!;
+        var hole = PhysicalPinToolTips.Describe(mockup, WireEndpoint.Hole(board.Id, "right/J/20"), detailed: true);
+        Assert.Contains("J20 · монтажное отверстие", hole);
+        Assert.Contains("Электрическая группа:", hole);
+    }
+
+    [Fact]
+    public void ContactHoverRejectsCoveredPinsAndAllowsTheLipOfASocket()
+    {
+        var contact = new Point3D(4, 6, 2);
+        var downward = new Vector3D(0, 0, -40);
+        Assert.False(SceneEditing.ContactIsOccluded(contact, new(4, 6, 2.4), downward));
+        Assert.True(SceneEditing.ContactIsOccluded(contact, new(4, 6, 4), downward));
+        Assert.True(SceneEditing.ContactIsOccluded(contact, new(4, 6, 0), -downward));
     }
 
     [Fact]

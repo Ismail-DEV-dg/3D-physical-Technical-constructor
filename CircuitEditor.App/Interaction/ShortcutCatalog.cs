@@ -35,7 +35,7 @@ public static class ShortcutCatalog
         Add("Wire",Key.W,0,"W","Холст","Включить или выключить инструмент «Провод»",true);
         Add("Note",Key.T,0,"T","Холст","Добавить текстовую подпись",true,context:layoutAndScene);
         Add("Measure",Key.M,0,"M","Холст","Включить или выключить линейку",true,context:layoutAndScene);
-        Add("WireLabels",Key.L,0,"L","Холст","Показать или скрыть подписи контактов",true,context:layoutAndScene);
+        Add("WireLabels",Key.L,0,"L","Холст","Переключить подписи контактов в макете и подробности подсказок в 3D",true,context:layoutAndScene);
         Add("Grid",Key.G,0,"G","Холст","Показать или скрыть сетку",true,context:layoutAndScene);
         Add("InspectNet",Key.I,0,"I","Холст","Включить или выключить подсветку узла",true,context:layoutAndScene);
         Add("FocusSelection",Key.F,0,"F","Холст","Приблизить выделенные детали",true,context:layoutAndScene);

@@ -12,6 +12,7 @@ public sealed partial class SceneViewport
 
     protected override void OnPreviewMouseDown(MouseButtonEventArgs args)
     {
+        hover.Observe(null);
         if (Viewport is { } target && args.ChangedButton == MouseButton.Right &&
             Keyboard.Modifiers == ModifierKeys.None)
         {
@@ -65,7 +66,9 @@ public sealed partial class SceneViewport
     {
         if (Viewport is { } viewport && workspace is not null)
         {
-            WheelZoom(args.GetPosition(viewport), args.Delta);
+            var point = args.GetPosition(viewport);
+            WheelZoom(point, args.Delta);
+            if (!navigation.Active && !editing.HasGesture) hover.Observe(point);
             args.Handled = true;
         }
         base.OnPreviewMouseWheel(args);
@@ -103,6 +106,8 @@ public sealed partial class SceneViewport
                 workspace?.Pick(node?.Id, node?.Layer);
                 if (node?.Family == "switch" && workspace?.Simulation is { HasSession: true } sim) sim.Switch(node.Id);
             }
+            if (args.RightButton == MouseButtonState.Released && args.MiddleButton == MouseButtonState.Released &&
+                workspace?.Mockup is { IsEditingNote: false }) hover.Observe(at);
         }
         base.OnPreviewMouseUp(args);
     }
@@ -128,17 +133,17 @@ public sealed partial class SceneViewport
                     _ => null
                 };
             click.Move(at.X, at.Y);
+            var idle = args.LeftButton == MouseButtonState.Released && args.RightButton == MouseButtonState.Released &&
+                args.MiddleButton == MouseButtonState.Released;
             if (args.RightButton == MouseButtonState.Released && args.MiddleButton == MouseButtonState.Released &&
                 !playback.IsInteracting && editing.Move(at, args.LeftButton == MouseButtonState.Pressed))
             {
-                hover.Observe(null);
+                hover.Observe(idle && !editing.HasGesture && workspace?.Project?.Wiring.IsWiring == true ? at : null);
                 args.Handled = true;
                 return;
             }
             if (args.LeftButton == MouseButtonState.Pressed) playback.MoveKnob(at);
-            if (args.LeftButton == MouseButtonState.Released && args.RightButton == MouseButtonState.Released &&
-                args.MiddleButton == MouseButtonState.Released) hover.Observe(at);
-            else hover.Observe(null);
+            hover.Observe(idle ? at : null);
         }
         base.OnPreviewMouseMove(args);
     }

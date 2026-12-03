@@ -1,14 +1,41 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Media.Media3D;
 using CircuitEditor.App.Interaction;
 using CircuitEditor.Core.Layout;
 using CircuitEditor.Core.Scene;
+using CircuitEditor.Core.Wiring;
 
 namespace CircuitEditor.App.Controls.ThreeD;
 
 internal sealed partial class SceneEditing
 {
+    internal (WireEndpoint Endpoint, Point Center, string Summary, string Tip)? HoverContact(Point pointer)
+    {
+        if (owner.Workspace?.Mockup is not { } mockup || owner.Viewport is not { } viewport ||
+            owner.Camera is not ProjectionCamera camera) return null;
+        foreach (var endpoint in picking.ContactsAt(pointer))
+        {
+            if (picking.Anchor(endpoint) is not { } anchor) continue;
+            var center = picking.Project(anchor);
+            if (!new Rect(viewport.RenderSize).Contains(center)) continue;
+            if (owner.FindSurface(center, ignoreWires: true) is { } front &&
+                ContactIsOccluded(SceneEditPicking.RenderPoint(anchor), front, camera.LookDirection)) continue;
+            if (PhysicalPinToolTips.Describe(mockup, endpoint, detailed: false) is not { } summary) continue;
+            var tip = mockup.ShowWireLabels ? PhysicalPinToolTips.Describe(mockup, endpoint, detailed: true) ?? summary : summary;
+            return (endpoint, viewport.TranslatePoint(center, owner), summary, tip);
+        }
+        return null;
+    }
+
+    internal static bool ContactIsOccluded(Point3D contact, Point3D surface, Vector3D lookDirection)
+    {
+        // Allow the near lip of a socket to overlap the contact centre at an oblique angle.
+        const double socketLipToleranceMm = .8;
+        return Vector3D.DotProduct(contact - surface, lookDirection) > socketLipToleranceMm * lookDirection.Length;
+    }
+
     internal string? HoverDescription(Point point, SceneNode? node)
     {
         if (owner.Workspace?.Project is not { } project) return null;
@@ -19,8 +46,6 @@ internal sealed partial class SceneEditing
                 NoteResizeHandle.Corner => "Потяните за угол, чтобы изменить ширину и высоту подписи.",
                 _ => $"Подпись «{note.Note.Text}» · ПКМ открывает редактор текста и цвета."
             };
-        if (picking.ContactsAt(point).FirstOrDefault() is { } endpoint)
-            return $"Контакт {project.Wiring.DescribeEndpoint(endpoint)} · к нему можно подключить провод.";
         if (node is { Layer: SceneLayer.Component or SceneLayer.Board } &&
             project.Components.FirstOrDefault(part => part.Model.Id == node.Id) is { } item)
             return $"{item.Reference} · {item.Name}. {item.Model.Definition.Description}";
@@ -29,12 +54,10 @@ internal sealed partial class SceneEditing
         return null;
     }
 
-    internal string? HoverLabel(Point point)
+    internal string? HoverLabel(SceneNode? node)
     {
         if (owner.Workspace is not { Project: { } project } vm) return null;
-        if (vm.Mockup?.ShowWireLabels == true && picking.ContactsAt(point).FirstOrDefault() is { } contact)
-            return project.Wiring.DescribeEndpoint(contact);
-        if (owner.Find(point) is not { Layer: SceneLayer.Wire } node ||
+        if (node is not { Layer: SceneLayer.Wire } ||
             project.Model.Circuit.Wires.FirstOrDefault(wire => wire.Id == node.Id) is not { } wire) return null;
         var label = project.Wiring.DescribeWire(wire);
         if (vm.Simulation is { } simulation && simulation.State.Wires.GetValueOrDefault(node.Id) is { } signal)

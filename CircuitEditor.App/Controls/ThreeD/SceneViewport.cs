@@ -59,13 +59,13 @@ public sealed partial class SceneViewport : HelixViewport3D
         Children.Add(shadowRoot);
         Children.Add(sceneRoot);
         editing = new(this);
-        hover = new(this, Find, editing.HoverLabel, editing.HoverDescription);
+        hover = new(this, editing.HoverContact, Find, editing.HoverLabel, editing.HoverDescription);
         Loaded += (_, _) => Connect();
         Unloaded += (_, _) => Disconnect();
         IsVisibleChanged += (_, _) => { if (IsVisible) Connect(); else Disconnect(); };
         DataContextChanged += (_, _) => { Disconnect(); Connect(); };
         CameraChanged += (_, _) => { hover.Observe(null); EnsureLabelScale(); };
-        SizeChanged += (_, _) => EnsureLabelScale();
+        SizeChanged += (_, _) => { hover.Observe(null); EnsureLabelScale(); };
         ContextMenuOpening += (_, args) => args.Handled = true;
     }
 
@@ -135,7 +135,7 @@ public sealed partial class SceneViewport : HelixViewport3D
         workspace = null;
         wheelAnchor = null;
         click.Cancel();
-        hover.Observe(null);
+        hover.Detach();
     }
 
     private void Rebuild(object? sender, EventArgs args)
@@ -189,6 +189,7 @@ public sealed partial class SceneViewport : HelixViewport3D
             picking.Add(visual);
         }
         UpdateLayers();
+        hover.Observe(null);
         editing.SceneUpdated();
         playback.RefreshNetColors();
         if (!initialized && nodes.Count > 0 && Camera is ProjectionCamera camera)
@@ -220,6 +221,7 @@ public sealed partial class SceneViewport : HelixViewport3D
             or nameof(ThreeDViewModel.ShowLabels) or nameof(ThreeDViewModel.ShowWires))
         {
             UpdateLayers();
+            hover.Observe(null);
             editing.RefreshAdorners();
         }
     }
@@ -299,7 +301,8 @@ public sealed partial class SceneViewport : HelixViewport3D
     }
 
     internal SceneNode? Find(Point at) => Viewport is { } viewport ? picking.Find(viewport, at) : null;
-    internal Point3D? FindSurface(Point at) => Viewport is { } viewport ? picking.FindPoint(viewport, at) : null;
+    internal Point3D? FindSurface(Point at, bool ignoreWires = false) =>
+        Viewport is { } viewport ? picking.FindPoint(viewport, at, ignoreWires) : null;
     private void CancelEditing(object? sender, EventArgs args) => editing.Cancel();
     private void RefreshEditingPreview(object? sender, EventArgs args) => editing.RefreshAdorners();
     private void MockupChanged(object? sender, PropertyChangedEventArgs args)

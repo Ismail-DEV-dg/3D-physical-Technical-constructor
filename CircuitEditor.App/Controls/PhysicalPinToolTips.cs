@@ -9,6 +9,50 @@ namespace CircuitEditor.App.Controls;
 
 internal static class PhysicalPinToolTips
 {
+    internal static string? Describe(BreadboardViewModel scene, WireEndpoint endpoint, bool detailed)
+    {
+        if (endpoint.Kind == WireEndpointKind.BreadboardHole)
+        {
+            if (scene.Board is not { } board || board.Id != endpoint.OwnerId ||
+                board.Definition.Holes.FirstOrDefault(hole => hole.Id == endpoint.TerminalId) is not { } hole) return null;
+            var isRail = endpoint.TerminalId.Split('/').Length == 2;
+            var text = scene.Project.Wiring.DescribeEndpoint(endpoint) + (isRail ? " · шина питания" : " · монтажное отверстие");
+            return detailed ? $"{text}\nЭлектрическая группа: {hole.GroupId}" : text;
+        }
+        if (scene.Project.Components.FirstOrDefault(item => item.Model.Id == endpoint.OwnerId) is not { } part ||
+            part.Footprint.Contacts.FirstOrDefault(contact => contact.Id == endpoint.TerminalId) is not { } contact ||
+            part.Model.Definition.Pins.FirstOrDefault(pin => pin.Id == contact.ElectricalPinId) is not { } pin) return null;
+
+        if (part.Model.SplitterOutputs is not null)
+            return SplitterVoltage(scene, part, contact, pin.Id).Replace("\n", " · ");
+
+        var summary = $"{part.Reference} · {pin.Name} — {PinPurpose(pin)}";
+        if (!detailed) return summary;
+        if (contact.Id != pin.Name) summary += $"\nФизический контакт: {contact.Id}";
+        var functions = pin.Capabilities.Where(type => type != pin.Type).Select(PinPurpose).ToArray();
+        if (functions.Length > 0) summary += "\nТакже: " + string.Join(", ", functions);
+        return summary;
+    }
+
+    private static string PinPurpose(Pin pin) => pin.IsNoConnect ? "не подключён внутри компонента" :
+        pin.Id is "RESET" or "EN" ? "сброс / разрешение работы, активный низкий уровень" :
+        pin.IsInputOnly && pin.Type == PinType.DigitalIO ? "цифровой вход" : PinPurpose(pin.Type);
+
+    private static string PinPurpose(PinType type) => type switch
+    {
+        PinType.Ground => "земля (общий провод)",
+        PinType.Power => "контакт питания",
+        PinType.DigitalIO => "цифровой вход / выход",
+        PinType.AnalogIn => "аналоговый вход",
+        PinType.PWM => "ШИМ",
+        PinType.I2C_SDA => "линия данных I²C",
+        PinType.I2C_SCL => "тактирование I²C",
+        PinType.SPI => "линия SPI",
+        PinType.UART_TX => "передача UART",
+        PinType.UART_RX => "приём UART",
+        _ => "вывод компонента"
+    };
+
     public static string? Find(BreadboardViewModel scene, double x, double y) => Find(scene, x, y, out _);
 
     public static string? Find(BreadboardViewModel scene, double x, double y, out bool splitter)

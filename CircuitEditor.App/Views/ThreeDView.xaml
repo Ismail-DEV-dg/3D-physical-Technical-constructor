@@ -74,7 +74,7 @@
                     <ToggleButton Style="{StaticResource SceneToggle}" Content="Узел" IsChecked="{Binding Mockup.IsNetInspectionActive}" Margin="0,0,6,0"
                                   ToolTip="Подсветить электрический узел"/>
                     <CheckBox Content="Контакты" IsChecked="{Binding Mockup.ShowWireLabels}" Margin="0,0,8,0"
-                              VerticalAlignment="Center" ToolTip="Показывать имя контакта под курсором"/>
+                              VerticalAlignment="Center" ToolTip="Добавить к подсказке контакта номер физического гнезда и дополнительные функции"/>
                     <Button Style="{StaticResource SceneTool}" Content="Проверить" Command="{Binding DataContext.Analysis.CheckCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                             Margin="0,0,6,0"/>
                     <Button Style="{StaticResource SceneTool}" Content="Расчёт DC" Command="{Binding DataContext.Analysis.CalculateCommand, RelativeSource={RelativeSource AncestorType=Window}}"
@@ -99,8 +99,10 @@
                     </StackPanel>
                 </ScrollViewer>
             </Border>
-            <threeD:SceneViewport Grid.Column="1" Background="{DynamicResource WorkSurfaceBrush}" AllowDrop="True" Focusable="True"
-                                   AutomationProperties.Name="Трёхмерный вид макета"/>
+            <AdornerDecorator Grid.Column="1" ClipToBounds="True">
+                <threeD:SceneViewport Background="{DynamicResource WorkSurfaceBrush}" AllowDrop="True" Focusable="True"
+                                       AutomationProperties.Name="Трёхмерный вид макета"/>
+            </AdornerDecorator>
             <views:InstrumentDeckView Grid.Column="1" DataContext="{Binding Simulation.Instruments}"/>
         </Grid>
         <Border Grid.Row="3" Background="{DynamicResource ChromeBrush}" Padding="12,7">
