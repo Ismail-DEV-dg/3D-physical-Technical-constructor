@@ -4,11 +4,23 @@ using CircuitEditor.App.ViewModels;
 using CircuitEditor.Core.Breadboards;
 using CircuitEditor.Core.Layout;
 using CircuitEditor.Core.Scene;
+using System.Windows.Media.Media3D;
 
 namespace CircuitEditor.Tests;
 
 public sealed class SceneInteractionTests
 {
+    [Fact]
+    public void WirePlanePreservesPointerMovementAndRejectsGrazingRays()
+    {
+        var plane = 5d;
+        var initial = SceneEditPicking.IntersectWirePlane(new(20, -8, 50), new(0, 0, -1), plane);
+        var movedUp = SceneEditPicking.IntersectWirePlane(new(20, -5, 50), new(0, 0, -1), plane);
+        Assert.Equal(new LayoutPoint(20, 8), initial);
+        Assert.Equal(new LayoutPoint(20, 5), movedUp);
+        Assert.Null(SceneEditPicking.IntersectWirePlane(new(20, -8, 50), new(1, 0, -.001), plane));
+        Assert.Null(SceneEditPicking.IntersectWirePlane(new(20, -8, 50), new(0, 0, 1), plane));
+    }
     [Fact]
     public void SpatialDropAndMoveUseTheSharedLayoutAndUndoHistory()
     {

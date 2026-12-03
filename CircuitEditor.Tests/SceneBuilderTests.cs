@@ -15,6 +15,29 @@ public sealed class SceneBuilderTests
 {
     private readonly SceneBuilder builder = new(new JsonSceneCatalogRepository());
 
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void WireBendKeepsItsEditingHeightAndMatchesTheRenderedPath(bool straight)
+    {
+        var start = new ScenePoint(5, 10, 2);
+        var end = new ScenePoint(65, 40, 6);
+        var corner = new LayoutPoint(10, 45);
+        var shift = new LayoutPoint(10, 12);
+        var first = SceneWirePath.Build(start, end, [corner], straight, builder.WireProfile, startSocket: true);
+        var moved = SceneWirePath.Build(start, end, [shift], straight, builder.WireProfile, startSocket: true);
+        Assert.Equal(start, first.Points[0]);
+        Assert.Equal(end, first.Points[^1]);
+        Assert.Equal(first.Height, moved.Height);
+        Assert.Equal(new ScenePoint(shift.X, shift.Y, first.Height), moved.Vertices[1]);
+        Assert.Contains(moved.Vertices[1], moved.Points);
+        Assert.Equal(moved.Points.Length - 1, moved.SpanIndices.Length);
+        Assert.Contains(0, moved.SpanIndices);
+        Assert.Contains(1, moved.SpanIndices);
+        if (straight)
+            Assert.Equal(3, moved.Points.Count(point => point.Z == moved.Height));
+    }
+
     [Fact]
     public void UnoLedResistorAndWireFollowMockupAndBreadboardBindings()
     {

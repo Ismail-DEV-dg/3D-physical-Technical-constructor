@@ -29,11 +29,13 @@ internal sealed partial class SceneEditing
     internal string? WithoutPreview(Func<string?> action, bool hideNotes)
     {
         owner.Children.Remove(preview);
+        owner.Children.Remove(wirePreview);
         if (hideNotes) owner.Children.Remove(notes);
         try { return action(); }
         finally
         {
             owner.Children.Add(preview);
+            owner.Children.Add(wirePreview);
             if (hideNotes) owner.Children.Add(notes);
         }
     }
@@ -96,42 +98,24 @@ internal sealed partial class SceneEditing
     internal void ClearPreview()
     {
         if (preview.Points.Count > 0) preview.Points = new Point3DCollection();
+        ClearWirePreview();
     }
 
     private void UpdatePreview(Point screen)
     {
-        if (owner.Workspace is not { Mockup: { } mockup, Project: { } project } vm) return;
+        if (owner.Workspace is not { Mockup: { } mockup } vm) return;
         lastPointer = screen;
         RefreshNotes();
         var lines = new List<ScenePoint>();
         var ink = Accepted;
-        var editor = project.Wiring;
-        if (editor.PreviewStart is { } start && picking.Anchor(start) is { } origin &&
-            PlacementPoint(screen) is { } pointer)
+        if (mockup.PalettePreview is null && held is not { Layer: SceneLayer.Component or SceneLayer.Board or SceneLayer.Breadboard } &&
+            DrawWirePreview(vm, screen, lines))
         {
-            var target = picking.ContactsAt(screen).FirstOrDefault();
-            var end = target is null ? null : picking.Anchor(target);
-            var aligned = editor.ExtendRoute(pointer, addPoint: false) ?? pointer;
-            var tip = end ?? AboveBoard(aligned);
-            TraceWire(lines, origin, tip, editor.DraftNodes, editor.IsStraight);
-            if (end is { } snapped) Marker(lines, snapped, .9);
-            if (target is not null && WireGeometry.Validate(project.Model, start, target) is not null) ink = Rejected;
-            if (editor.IsStraight)
-            {
-                var from = editor.DraftNodes.Count > 0 ? editor.DraftNodes[^1] : new(origin.X, origin.Y);
-                Guide(lines, new(tip.X, tip.Y), Math.Abs(tip.Y - from.Y) < 1e-8, Math.Abs(tip.X - from.X) < 1e-8);
-            }
+            Show(lines, ink);
+            return;
         }
-        else if (moving && held is { Layer: SceneLayer.Wire } && editor.Selected is { } wire)
-        {
-            var points = editor.Points(wire);
-            if (points.Count < 2) return;
-            TraceWire(lines, WireTip(wire.Start, editor.DraggedStart, points[0], screen),
-                WireTip(wire.End, editor.DraggedEnd, points[^1], screen), wire.ControlPoints, wire.IsStraight);
-            if (editor.DragAlignment is { } alignment)
-                Guide(lines, alignment.Point, alignment.Horizontal, alignment.Vertical);
-        }
-        else if ((mockup.PalettePreview ?? HeldPreview(vm, screen)) is { } part)
+        ClearWirePreview();
+        if ((mockup.PalettePreview ?? HeldPreview(vm, screen)) is { } part)
         {
             var pose = part.Pose;
             var body = ContactGeometry.Body(part.Footprint, pose, mockup.Board?.Definition.HolePitch ?? PhysicalSettings.FreeGridMm);
@@ -175,11 +159,6 @@ internal sealed partial class SceneEditing
         }
         else if (mockup.RulerStart is { } from && mockup.RulerEnd is { } to)
             Trace(lines, new[] { AboveBoard(from), AboveBoard(to) });
-        else if (vm.ShowWires && editor.Selected is { } selected && owner.SceneNodes.TryGetValue(selected.Id, out var visual))
-        {
-            Trace(lines, visual.Node.Path.Select(p => p with { Z = p.Z + PreviewLift }));
-            foreach (var vertexPoint in editor.Points(selected)) Marker(lines, picking.RoutePoint(visual.Node, vertexPoint), .9);
-        }
         Show(lines, ink);
     }
 
@@ -187,12 +166,6 @@ internal sealed partial class SceneEditing
         (moving || vm.SpatialRotation is not null and not 0) && held is { Layer: SceneLayer.Component or SceneLayer.Board } part &&
         picking.Unproject(screen, anchor.Z) is { } at
             ? vm.PreviewMove(part, new(at.X - anchor.X, at.Y - anchor.Y)) : null;
-
-    private ScenePoint WireTip(WireEndpoint endpoint, LayoutPoint? drag, LayoutPoint original, Point screen)
-    {
-        if (drag is { } free && picking.ContactsAt(screen).Count == 0) return AboveBoard(free);
-        return picking.Anchor(endpoint) ?? AboveBoard(original);
-    }
 
     private ScenePoint AboveBoard(LayoutPoint point)
     {
@@ -202,26 +175,13 @@ internal sealed partial class SceneEditing
         return OnPlane(point);
     }
 
-    private void TraceWire(List<ScenePoint> lines, ScenePoint start, ScenePoint end, IReadOnlyList<LayoutPoint> bends,
-        bool straight)
-    {
-        LayoutPoint[] plan = [new(start.X, start.Y), .. bends, new(end.X, end.Y)];
-        var path = straight ? plan : WireCurve.Sample(plan);
-        Trace(lines, path.Select(p =>
-        {
-            var top = AboveBoard(p);
-            return top with { Z = Math.Max(top.Z, Math.Min(start.Z, end.Z) + PreviewLift) };
-        }));
-    }
-
     private static ScenePoint OnPlane(LayoutPoint point) => new(point.X, point.Y, PreviewLift);
 
-    private void Guide(List<ScenePoint> lines, LayoutPoint point, bool horizontal, bool vertical)
+    private static void Guide(List<ScenePoint> lines, LayoutPoint point, bool horizontal, bool vertical, double top)
     {
         const int reach = 18;
         const int interval = 3;
         const double dash = 1.1;
-        var top = AboveBoard(point).Z;
         for (var offset = -reach; offset < reach; offset += interval)
         {
             if (horizontal) lines.AddRange([new(point.X + offset, point.Y, top), new(point.X + offset + dash, point.Y, top)]);

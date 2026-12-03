@@ -8,7 +8,7 @@ namespace CircuitEditor.App.Interaction;
 internal static class WirePickMenu
 {
     internal static void Add(ContextMenu menu, ProjectViewModel project, IEnumerable<Guid> wires,
-        IEnumerable<WireEndpoint> contacts, LayoutPoint point, Action? selected = null)
+        IEnumerable<WireEndpoint> contacts, LayoutPoint point, Action? selected = null, bool orthogonal = false)
     {
         var editor = project.Wiring;
         foreach (var id in wires.Distinct())
@@ -32,7 +32,8 @@ internal static class WirePickMenu
             var entry = new MenuItem { Header = $"Контакт  {editor.DescribeEndpoint(contact)}" };
             entry.Click += (_, _) =>
             {
-                editor.PickContact(contact, point);
+                var position = orthogonal ? WireGeometry.Resolve(project.Model, contact) ?? point : point;
+                editor.PickContact(contact, position, orthogonal);
                 project.InvalidatePresentation();
                 selected?.Invoke();
             };

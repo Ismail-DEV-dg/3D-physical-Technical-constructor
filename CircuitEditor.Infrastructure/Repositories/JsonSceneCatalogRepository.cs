@@ -14,9 +14,7 @@ public sealed class JsonSceneCatalogRepository : ISceneCatalogRepository
                 profile is null || !Enum.IsDefined(profile.Shape) || !FinitePositive(profile.Height) ||
                 !double.IsFinite(profile.Clearance) || profile.Clearance < 0 || !double.IsFinite(profile.DetailHeight) ||
                 profile.DetailHeight < 0 || !CircuitEditor.Core.Models.ComponentProperties.IsColor(profile.Material)) ||
-                !FinitePositive(data.Wire.Radius) || !FinitePositive(data.Wire.MinimumRise) ||
-                !FinitePositive(data.Wire.MaximumRise) || data.Wire.MaximumRise < data.Wire.MinimumRise ||
-                !FinitePositive(data.Wire.RisePerMillimeter))
+                !FinitePositive(data.Wire.Radius) || !FinitePositive(data.Wire.Rise))
                 throw new ArgumentException("Неверные параметры 3D-корпусов.");
             return new(data, null);
         }

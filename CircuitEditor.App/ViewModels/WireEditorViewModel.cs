@@ -211,11 +211,11 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
         selectedId = null; Refresh(); return false;
     }
     public void Cancel()
-    { first = null; draftNodes.Clear(); draggingNode = null; original = null; invalidEnd = false; DragAlignment = null; project.CancelGesture(); Refresh(); }
+    { first = null; draftNodes.Clear(); draggingNode = null; original = null; invalidEnd = false; ClearSpatialWireEdit(); project.CancelGesture(); Refresh(); }
 
-    internal bool Connect(WireEndpoint start, WireEndpoint end)
+    internal bool Connect(WireEndpoint start, WireEndpoint end, IReadOnlyList<LayoutPoint>? route = null)
     {
-        if (!project.CanEdit) return false;
+        if (!project.CanEdit || project.InGesture) return false;
         try
         {
             if (WireGeometry.Validate(project.Model, start, end) is { } error)
@@ -223,7 +223,7 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
                 project.StatusMessage = error;
                 return false;
             }
-            var wire = new Wire(start, end, color, first == start && straightForNewWires ? draftNodes : [], straightForNewWires);
+            var wire = new Wire(start, end, color, first == start && straightForNewWires ? route ?? draftNodes : [], straightForNewWires);
             var own = project.BeginGesture("Соединение выводов");
             if (first == start) { first = null; draftNodes.Clear(); }
             project.Model.Circuit.PutWire(wire);
@@ -237,7 +237,7 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
     }
     private void BeginDrag(Wire wire, int index)
     { original = wire; draggingNode = index; Pointer = Points(wire)[index+1]; project.BeginGesture("Изменение перемычки"); }
-    private void Drag(LayoutPoint point, WireEndpoint? picked = null, bool spatial = false)
+    private void Drag(LayoutPoint point)
     {
         DragAlignment = null;
         Pointer = point;
@@ -245,7 +245,7 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
         var start = wire.Start; var end = wire.End; var nodes = wire.ControlPoints.ToArray();
         if (draggingNode == -1 || draggingNode == nodes.Length)
         {
-            var endpoint = spatial ? picked : WireGeometry.Nearest(project.Model, point);
+            var endpoint = WireGeometry.Nearest(project.Model, point);
             invalidEnd = endpoint is null;
             if (endpoint is null) { Pointer = point; return; }
             if (draggingNode == -1) start = endpoint; else end = endpoint;

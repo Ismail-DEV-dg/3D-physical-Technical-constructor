@@ -60,6 +60,7 @@ public sealed partial class ThreeDViewModel(ProjectViewModel? project = null, IS
     public SimulationViewModel? Simulation => simulation;
     public ProjectViewModel? Project => project;
     public BreadboardViewModel? Mockup => mockup;
+    internal SceneWireProfile? WireProfile => builder?.WireProfile;
 
     public ProjectSnapshot? Capture() => active && project is not null ? new(project.Model) : null;
     public SceneModel Build(ProjectSnapshot snapshot, CancellationToken token) =>

@@ -1,4 +1,4 @@
 namespace CircuitEditor.Core.Scene;
 
-/// <summary>Общий радиус изоляции и параметры подъёма перемычек в трёхмерном виде.</summary>
-public sealed record SceneWireProfile(double Radius, double MinimumRise, double MaximumRise, double RisePerMillimeter);
+/// <summary>Радиус изоляции и высота трассы над наиболее высоким концом перемычки.</summary>
+public sealed record SceneWireProfile(double Radius, double Rise);

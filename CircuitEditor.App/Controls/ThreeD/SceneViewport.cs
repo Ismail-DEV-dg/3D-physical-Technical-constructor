@@ -182,7 +182,7 @@ public sealed partial class SceneViewport : HelixViewport3D
             picking.Add(visual);
         }
         UpdateLayers();
-        editing.RefreshAdorners();
+        editing.SceneUpdated();
         playback.RefreshNetColors();
         if (!initialized && nodes.Count > 0 && Camera is ProjectionCamera camera)
         {
@@ -257,13 +257,19 @@ public sealed partial class SceneViewport : HelixViewport3D
             var show = vm.Layers.Shows(visual.Node.Layer);
             if (visual.Shadow is { } shadow)
                 Attach(shadow, show, shadowRoot);
-            Attach(visual.Body, show);
+            Attach(visual.Body, show && !editing.ReplacesWire(visual.Node.Id));
             Attach(visual.Labels, show && labelsReadable && vm.Layers.Labels && visual.Labels.Content is not null);
             Attach(visual.Outline, show && visual.Node.Layer != SceneLayer.Wire &&
                 (selection == visual.Node.Id || selectedParts?.Contains(visual.Node.Id) == true));
             if (visual.Node.Layer == SceneLayer.Wire)
                 visual.SelectWire(selection == visual.Node.Id);
         }
+    }
+
+    internal void RefreshWireVisibility(Guid id)
+    {
+        if (nodes.TryGetValue(id, out var visual))
+            Attach(visual.Body, workspace?.ShowWires == true && !editing.ReplacesWire(id));
     }
 
     private void EnsureLabelScale()

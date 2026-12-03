@@ -80,7 +80,7 @@ public sealed partial class SceneViewport
     protected override void OnMouseLeave(MouseEventArgs args)
     {
         if (!playback.IsInteracting) click.Cancel();
-        if (!editing.HasGesture) editing.ClearPreview();
+        editing.PointerLeft();
         hover.Observe(null);
         base.OnMouseLeave(args);
     }

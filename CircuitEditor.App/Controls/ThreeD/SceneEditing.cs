@@ -20,6 +20,8 @@ internal sealed partial class SceneEditing
     private SceneNode? held;
     private ScenePoint anchor;
     private int? vertex;
+    private int grabbedSpan;
+    private Vector wireGrabOffset;
     private bool moving;
     private bool routeClick;
     private bool toolClick;
@@ -32,6 +34,7 @@ internal sealed partial class SceneEditing
         this.owner = owner;
         picking = new(owner);
         owner.Children.Add(preview);
+        owner.Children.Add(wirePreview);
         owner.Children.Add(notes);
     }
 
@@ -73,15 +76,15 @@ internal sealed partial class SceneEditing
         var wire = hits.FirstOrDefault(hit => hit.Node.Id == selected?.Id);
         if (vm.ShowWires && selected is not null && owner.SceneNodes.TryGetValue(selected.Id, out var visual))
         {
-            var points = editor.Points(selected);
-            var marker = points.Select((position, index) => (index, point: picking.RoutePoint(visual.Node, position)))
+            var points = visual.Node.WireRoute?.Vertices ?? [];
+            var marker = points.Select((position, index) => (index, point: position))
                 .Where(candidate => (picking.Project(candidate.point) - point).LengthSquared <= DragThresholdSquared * 4)
                 .OrderBy(candidate => (picking.Project(candidate.point) - point).LengthSquared)
                 .Select(candidate => ((int? Index, ScenePoint Point))(candidate.index, candidate.point)).FirstOrDefault();
             if (marker.Index is not null)
             {
                 vertex = marker.Index;
-                wire = (visual.Node, marker.Point);
+                wire = (visual.Node, marker.Point, 0);
             }
         }
         if (wire.Node is null) wire = hits.FirstOrDefault();
@@ -96,6 +99,8 @@ internal sealed partial class SceneEditing
         {
             held = wire.Node;
             anchor = wire.OnPath;
+            grabbedSpan = wire.Span;
+            wireGrabOffset = point - picking.Project(anchor);
         }
         else if (front is not null && !editor.IsWiring && vm.CanMove(front))
         {
@@ -116,14 +121,20 @@ internal sealed partial class SceneEditing
         {
             if (!moving && (pressed - point).LengthSquared >= DragThresholdSquared)
             {
+                if (node.Layer == SceneLayer.Wire && !IsTerminalVertex(node) && WireDragPoint(node, point) is null)
+                {
+                    project.StatusMessage = "Для изгиба провода поверните камеру или выберите «Сверху».";
+                    return true;
+                }
                 vm.Pick(node.Id, node.Layer);
                 moving = node.Layer != SceneLayer.Wire ||
-                    project.Wiring.BeginSpatialWireEdit(node.Id, vertex, new(anchor.X, anchor.Y));
+                    project.Wiring.BeginSpatialWireEdit(node.Id, vertex, new(anchor.X, anchor.Y), grabbedSpan);
+                if (moving && node.Layer == SceneLayer.Wire) ReplaceWire(node.Id);
             }
-            if (moving && picking.Unproject(point, anchor.Z) is { } at)
+            if (moving)
             {
                 if (node.Layer == SceneLayer.Wire)
-                    project.Wiring.UpdateSpatialWireEdit(at, IsWireEnd(project.Wiring) ? picking.ContactsAt(point).FirstOrDefault() : null);
+                    UpdateWireDrag(project.Wiring, node, point);
                 UpdatePreview(point);
             }
             return true;
@@ -147,21 +158,12 @@ internal sealed partial class SceneEditing
         var wasMoving = moving;
         var click = routeClick;
         var tool = toolClick;
-        var reconnect = IsWireEnd(project.Wiring);
+        var samePress = (pressed - point).LengthSquared < DragThresholdSquared;
         var additive = Keyboard.Modifiers.HasFlag(ModifierKeys.Control);
         var toolPoint = tool ? ToolPoint(point) : null;
-        ClearGesture();
-        if (owner.IsMouseCaptured) owner.ReleaseMouseCapture();
-        var world = picking.Unproject(point, anchor.Z);
         if (click)
         {
-            if ((pressed - point).LengthSquared < DragThresholdSquared)
-            {
-                var contact = picking.ContactsAt(point).FirstOrDefault();
-                if (contact is not null && picking.Anchor(contact) is { } target)
-                    project.Wiring.PickContact(contact, new(target.X, target.Y));
-                else if (PlacementPoint(point) is { } onBoard) project.Wiring.ExtendRoute(onBoard, addPoint: true);
-            }
+            if (samePress) PlaceWirePoint(project, point);
         }
         else if (toolPoint is { } at)
         {
@@ -172,14 +174,16 @@ internal sealed partial class SceneEditing
         {
             if (wasMoving && target.Layer == SceneLayer.Wire)
             {
-                if (world is { } drop) project.Wiring.UpdateSpatialWireEdit(drop,
-                    reconnect ? picking.ContactsAt(point).FirstOrDefault() : null);
-                project.Wiring.FinishWireEdit();
+                UpdateWireDrag(project.Wiring, target, point);
+                UpdatePreview(point);
+                if (!project.Wiring.FinishSpatialWireEdit()) ReplaceWire(null);
             }
-            else if ((wasMoving || angle != 0) && world is { } drop)
+            else if ((wasMoving || angle != 0) && picking.Unproject(point, anchor.Z) is { } drop)
                 vm.MovePart(target, new(drop.X - anchor.X, drop.Y - anchor.Y), angle);
-            else vm.Pick(target.Id, target.Layer, additive && target.Layer is SceneLayer.Component or SceneLayer.Board);
+            else if (samePress) vm.Pick(target.Id, target.Layer, additive && target.Layer is SceneLayer.Component or SceneLayer.Board);
         }
+        ClearGesture();
+        if (owner.IsMouseCaptured) owner.ReleaseMouseCapture();
         UpdatePreview(point);
         return true;
     }
@@ -192,6 +196,7 @@ internal sealed partial class SceneEditing
         ClearGesture();
         if (owner.IsMouseCaptured) owner.ReleaseMouseCapture();
         vm?.Route(CanvasAction.Cancel);
+        ReplaceWire(null);
         ClearPreview();
     }
 
@@ -220,6 +225,4 @@ internal sealed partial class SceneEditing
         return picking.Unproject(point, height) is { } world && BreadboardGeometry.Contains(board, world) ? height : 0;
     }
 
-    private static bool IsWireEnd(WireEditorViewModel editor) =>
-        editor.DraggedStart is not null || editor.DraggedEnd is not null;
 }

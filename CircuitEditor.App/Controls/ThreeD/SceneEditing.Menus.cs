@@ -33,7 +33,7 @@ internal sealed partial class SceneEditing
         var wires = picking.WiresAt(point);
         var contacts = picking.ContactsAt(point);
         var world = PlacementPoint(point) ?? default;
-        WirePickMenu.Add(menu, project, wires.Select(hit => hit.Node.Id), contacts, world, () => UpdatePreview(point));
+        WirePickMenu.Add(menu, project, wires.Select(hit => hit.Node.Id), contacts, world, () => UpdatePreview(point), orthogonal: true);
         var node = owner.Find(point);
         if (node is { Layer: SceneLayer.Component or SceneLayer.Board } &&
             project.Components.FirstOrDefault(part => part.Model.Id == node.Id) is { } part)

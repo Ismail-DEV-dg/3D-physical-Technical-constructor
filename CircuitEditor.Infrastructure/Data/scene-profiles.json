@@ -1,7 +1,7 @@
 {
   "breadboard": {"shape":"Box","height":7.2,"clearance":0,"material":"#E7E6DF","detailHeight":0.12},
   "fallback": {"shape":"Box","height":5,"clearance":0,"material":"#727D8A","detailHeight":0.1},
-  "wire": {"radius":0.425,"minimumRise":3,"maximumRise":18,"risePerMillimeter":0.16},
+  "wire": {"radius":0.55,"rise":3},
   "profiles": {
     "arduino-uno": {"shape":"Board","height":1.6,"clearance":1,"material":"#126582","detailHeight":13},
     "arduino-nano": {"shape":"Board","height":1.6,"clearance":1,"material":"#22588F","detailHeight":4},

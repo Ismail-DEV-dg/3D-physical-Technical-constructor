@@ -16,6 +16,9 @@ public sealed class SceneBuilder(ISceneCatalogRepository repository) : ISceneBui
     private static readonly LayoutRect DefaultBody = new(0, 0, 6, 6);
 
     /// <inheritdoc/>
+    public SceneWireProfile WireProfile => catalog.Wire;
+
+    /// <inheritdoc/>
     public SceneModel Build(CircuitProject project, CancellationToken cancellationToken = default)
     {
         cancellationToken.ThrowIfCancellationRequested();
@@ -48,7 +51,7 @@ public sealed class SceneBuilder(ISceneCatalogRepository repository) : ISceneBui
             {
                 var endpoint = WireEndpoint.Contact(node.Id, contact.Id);
                 anchors.Add(endpoint, node.Pose.World(contact.Position));
-                if (node.Family is "arduino-uno" or SplitterGeometry.ComponentId || contact.HoleId is not null) sockets.Add(endpoint);
+                if (contact.IsSocket) sockets.Add(endpoint);
             }
         }
 
@@ -56,15 +59,17 @@ public sealed class SceneBuilder(ISceneCatalogRepository repository) : ISceneBui
         {
             cancellationToken.ThrowIfCancellationRequested();
             if (!anchors.TryGetValue(wire.Start, out var start) || !anchors.TryGetValue(wire.End, out var end)) continue;
-            var path = SceneWirePath.Create(wire, start, end, catalog.Wire, sockets.Contains(wire.Start), sockets.Contains(wire.End));
-            if (path.IsEmpty) continue;
+            var route = SceneWirePath.Build(start, end, wire.ControlPoints, wire.IsStraight, WireProfile,
+                sockets.Contains(wire.Start), sockets.Contains(wire.End));
+            var path = route.Points;
+            if (path.Length < 2) continue;
             var bounds = SceneBounds.From(path);
             var radius = catalog.Wire.Radius;
             bounds = new(new(bounds.Min.X - radius, bounds.Min.Y - radius, bounds.Min.Z - radius),
                 new(bounds.Max.X + radius, bounds.Max.Y + radius, bounds.Max.Z + radius));
             nodes.Add(new(wire.Id, SceneLayer.Wire, "wire", new(SceneShape.Tube, radius * 2, 0, wire.Color),
                 default, default, bounds, [], path, ImmutableDictionary<string, LayoutRect>.Empty,
-                Name: "Перемычка", Color: wire.Color, WireRadius: radius));
+                Name: "Перемычка", Color: wire.Color, WireRadius: radius, WireRoute: route));
         }
         var result = nodes.ToImmutable();
         return new(result, SceneBounds.From(result.SelectMany(node => new[] { node.Bounds.Min, node.Bounds.Max })));
@@ -76,7 +81,7 @@ public sealed class SceneBuilder(ISceneCatalogRepository repository) : ISceneBui
         var pose = new ScenePose(new(board.X, board.Y, 0), board.Rotation);
         LayoutRect body = new(0, 0, board.Definition.Width, board.Definition.Height);
         var holes = board.Definition.Holes.Select(hole => new SceneContact(hole.Id,
-            new(hole.Position.X, hole.Position.Y, Surface(profile) - SceneContactDepth.Insertion))).ToImmutableArray();
+            new(hole.Position.X, hole.Position.Y, Surface(profile) - SceneContactDepth.Insertion), IsSocket: true)).ToImmutableArray();
         return new(board.Id, SceneLayer.Breadboard, "breadboard", profile, pose, body,
             Bounds(pose, body, profile, holes), holes, [], ImmutableDictionary<string, LayoutRect>.Empty,
             Name: "Макетная плата", Breadboard: board.Definition);
@@ -100,7 +105,7 @@ public sealed class SceneBuilder(ISceneCatalogRepository repository) : ISceneBui
             if (Hole(contact) is { } hole)
             {
                 var binding = bindings[(component.Id, contact.Id)];
-                return new SceneContact(contact.Id, pose.Local(hole), binding.HoleId, binding.BoardId);
+                return new SceneContact(contact.Id, pose.Local(hole), binding.HoleId, binding.BoardId, IsSocket: true);
             }
             var local = ContactGeometry.Local(footprint!, contact, new ComponentPlacement(spanHoles: at.SpanHoles),
                 PhysicalSettings.FreeGridMm);
@@ -111,7 +116,8 @@ public sealed class SceneBuilder(ISceneCatalogRepository repository) : ISceneBui
                 "arduino-nano" or "esp32-devkit" => Surface(profile) + SceneContactDepth.HeaderPost,
                 _ => profile.Shape == SceneShape.Board ? Surface(profile) : 0
             };
-            return new SceneContact(contact.Id, new(local.X, local.Y, elevation));
+            return new SceneContact(contact.Id, new(local.X, local.Y, elevation),
+                IsSocket: family is "arduino-uno" or SplitterGeometry.ComponentId);
         }).ToImmutableArray();
         if (family == "led" && !tips.IsEmpty)
         {

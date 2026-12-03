@@ -76,7 +76,7 @@ internal sealed class ScenePreparation(ISceneMeshFactory meshes)
         const string outline = "#28DCF3";
         if (node.Layer == SceneLayer.Wire)
             return parts.Length == 0 ? null : SceneMeshes.Model(parts[0].Model.Geometry,
-                SceneMaterials.Glow(parts[0].MaterialKey, parts[0].MaterialKey, 3));
+                SceneMaterials.Glow(parts[0].MaterialKey, outline, 4));
 
         const double margin = .48;
         Rect3D bounds = Rect3D.Empty;

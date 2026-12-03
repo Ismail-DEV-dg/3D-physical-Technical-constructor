@@ -30,7 +30,7 @@ public sealed class WireEditingTests
         Assert.True(editor.BeginSpatialWireEdit(first.Id, null, overlap));
         var bend = overlap with { X = overlap.X - 7 };
         editor.UpdateSpatialWireEdit(bend, null);
-        editor.FinishWireEdit();
+        Assert.True(editor.FinishSpatialWireEdit());
         Assert.Equal(bend, Assert.Single(editor.Selected!.ControlPoints));
         Assert.Empty(project.Model.Circuit.Wires.Single(wire => wire.Id == second.Id).ControlPoints);
         project.UndoCommand.Execute(null);
@@ -63,10 +63,62 @@ public sealed class WireEditingTests
         Assert.Equal(corner, Assert.Single(wire.ControlPoints));
         Assert.True(editor.BeginSpatialWireEdit(wire.Id, 2, Position(firstEnd)));
         editor.UpdateSpatialWireEdit(Position(firstEnd), finalEnd);
-        editor.FinishWireEdit();
+        Assert.True(editor.FinishSpatialWireEdit());
         Assert.Equal(finalEnd, Assert.Single(project.Model.Circuit.Wires).End);
         project.UndoCommand.Execute(null);
         Assert.Equal(firstEnd, Assert.Single(project.Model.Circuit.Wires).End);
+    }
+
+    [Fact]
+    public void SpatialDragEditsThePickedSpanAndDoesNotRewriteTheProjectUntilRelease()
+    {
+        using var environment = new Stage4TestEnvironment();
+        var project = environment.Project;
+        var editor = project.Wiring;
+        var board = environment.Mockup.Board!;
+        var start = WireEndpoint.Hole(board.Id, "left/A/01");
+        var end = WireEndpoint.Hole(board.Id, "right/F/12");
+        var existing = new[] { new LayoutPoint(70, 15), new LayoutPoint(120, 19) };
+        var wire = new Wire(start, end, controlPoints: existing);
+        project.Model.Circuit.PutWire(wire);
+        project.Refresh();
+        project.History.Clear();
+
+        Assert.True(editor.BeginSpatialWireEdit(wire.Id, null, new(90, 19), span: 1));
+        var bend = new LayoutPoint(93, 34);
+        editor.UpdateSpatialWireEdit(bend, null);
+        Assert.Equal(new[] { existing[0], bend, existing[1] }, editor.SpatialDraft!.ControlPoints);
+        Assert.Same(wire, Assert.Single(project.Model.Circuit.Wires));
+        Assert.True(editor.FinishSpatialWireEdit());
+        Assert.Equal(bend, Assert.Single(project.Model.Circuit.Wires).ControlPoints[1]);
+        Assert.Equal(1, project.History.Count);
+
+        Assert.True(editor.BeginSpatialWireEdit(wire.Id, 0, default));
+        editor.UpdateSpatialWireEdit(null, null);
+        Assert.False(editor.FinishSpatialWireEdit());
+        Assert.Equal(start, Assert.Single(project.Model.Circuit.Wires).Start);
+        Assert.Equal(1, project.History.Count);
+    }
+
+    [Fact]
+    public void SpatialStraightConnectionCommitsThePreviewedRightAngle()
+    {
+        using var environment = new Stage4TestEnvironment();
+        var project = environment.Project;
+        var editor = project.Wiring;
+        var board = environment.Mockup.Board!;
+        var start = WireEndpoint.Hole(board.Id, "left/A/01");
+        var end = WireEndpoint.Hole(board.Id, "right/F/12");
+        var a = WireGeometry.Resolve(project.Model, start)!.Value;
+        var b = WireGeometry.Resolve(project.Model, end)!.Value;
+        editor.IsStraight = true;
+        Assert.True(editor.PickContact(start, a, orthogonal: true));
+        var preview = Assert.Single(editor.SpatialRouteTo(b));
+        Assert.True(editor.PickContact(end, b, orthogonal: true));
+        var wire = Assert.Single(project.Model.Circuit.Wires);
+        Assert.True(wire.IsStraight);
+        Assert.Equal(preview, Assert.Single(wire.ControlPoints));
+        Assert.True(preview == new LayoutPoint(a.X, b.Y) || preview == new LayoutPoint(b.X, a.Y));
     }
 
     [Theory]
