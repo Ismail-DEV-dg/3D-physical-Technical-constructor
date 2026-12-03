@@ -24,7 +24,7 @@ public sealed class WireEditingTests
         Assert.Null(design.Project.SelectedComponent);
         Assert.Equal(wire.Id, design.Project.Wiring.Selected?.Id);
         var (palette, _, _) = layout.ContextAt(x, y);
-        Assert.Same(design.Project.Wiring.ColorPicker, palette);
+        Assert.NotSame(design.Project.Wiring.ColorPicker, palette);
         palette!.IsOpen = true;
         design.Project.Select(board);
         palette.Hue = 120;
@@ -32,11 +32,66 @@ public sealed class WireEditingTests
         palette.Brightness = 1;
         palette.ApplyCommand.Execute(null);
         Assert.Equal("#00FF00", Assert.Single(design.Project.Model.Circuit.Wires).Color);
+        Assert.Equal(WirePalette.Colors[0], design.Project.Wiring.ColorPicker.CurrentColor);
         layout.InputCommand.Execute(new(CanvasAction.Down, x, y));
         layout.InputCommand.Execute(new(CanvasAction.Up, x, y));
         layout.InputCommand.Execute(new(CanvasAction.Delete));
         Assert.Empty(design.Project.Model.Circuit.Wires);
         Assert.Single(design.Project.Components);
+    }
+
+    [Fact]
+    public void ToolbarColorOnlyAffectsNewWiresAndCoveredHolesStillStartConnections()
+    {
+        using var environment = new Stage4TestEnvironment();
+        var project = environment.Project;
+        var editor = project.Wiring;
+        var board = environment.Mockup.Board!;
+        WireEndpoint Hole(string name) => WireEndpoint.Hole(board.Id, name);
+        LayoutPoint Point(WireEndpoint pin) => WireGeometry.Resolve(project.Model, pin)!.Value;
+        var original = new Wire(Hole("left/A/05"), Hole("right/J/05"), isStraight: true);
+        project.Model.Circuit.PutWire(original);
+        project.Refresh();
+        editor.IsWiring = true;
+        editor.SelectForInspection(original.Id);
+        editor.ColorPicker.IsOpen = true;
+        editor.ColorPicker.Hue = 240;
+        editor.ColorPicker.Saturation = 1;
+        editor.ColorPicker.Brightness = 1;
+        editor.ColorPicker.ApplyCommand.Execute(null);
+        Assert.Equal(original.Color, editor.Selected?.Color);
+
+        var covered = Hole("right/F/05");
+        Assert.Contains(original, editor.Hits(Point(covered)));
+        Assert.True(editor.Handle(new(CanvasAction.Down), Point(covered)));
+        Assert.Equal(covered, editor.PreviewStart);
+        Assert.True(editor.Handle(new(CanvasAction.Down), Point(Hole("right/F/06"))));
+        Assert.Equal("#0000FF", editor.Selected?.Color);
+
+        editor.SelectForInspection(original.Id);
+        Assert.True(editor.Handle(new(CanvasAction.Down), Point(original.Start)));
+        Assert.True(editor.Handle(new(CanvasAction.Up), Point(original.Start)));
+        Assert.Equal(original.Start, editor.PreviewStart);
+        Assert.Equal(original.Color, project.Model.Circuit.Wires.Single(wire => wire.Id == original.Id).Color);
+    }
+
+    [Fact]
+    public void ContextPaletteChangesOnlyTheLedOnWhichItWasOpened()
+    {
+        using var design = new ElectricalTestCircuit();
+        var first = design.Add("led");
+        var second = design.Add("led");
+        var resistor = design.Add("resistor");
+        var palette = design.Project.ColorForLed(first.Model.Id);
+        palette.IsOpen = true;
+        design.Project.Select(second);
+        palette.Hue = 120;
+        palette.Saturation = 1;
+        palette.Brightness = 1;
+        palette.ApplyCommand.Execute(null);
+        Assert.Equal("#00FF00", first.Model.Color);
+        Assert.NotEqual("#00FF00", second.Model.Color);
+        Assert.False(resistor.ShowsColor);
     }
     [Fact]
     public void OverlappingWiresCanBeEditedIndividuallyAndTheirSharedContactCanBeReused()

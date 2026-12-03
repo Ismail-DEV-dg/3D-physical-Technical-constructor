@@ -16,6 +16,7 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
     private int? draggingNode;
     private Wire? original;
     private bool invalidEnd;
+    private (Wire Wire, WireEndpoint Contact, int Index, LayoutPoint Position, LayoutPoint Press)? contactPress;
     [ObservableProperty] private bool isWiring;
     partial void OnIsWiringChanged(bool value)
     {
@@ -103,12 +104,10 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
         return dx <= AlignmentCaptureMm ? point with { X = anchor.X } : point;
     }
     private ColorPaletteViewModel? colorPicker;
-    private Guid? paletteWire;
     private Wire? GetWire(Guid? id) => id is not null ? project.Model.Circuit.Wires.FirstOrDefault(wire => wire.Id == id) : null;
-    public ColorPaletteViewModel ColorPicker => colorPicker ??= new(
-        () => colorPicker?.IsOpen == true ? GetWire(paletteWire)?.Color ?? color : Color,
-        value => Recolor(paletteWire, value),
-        opened => paletteWire = opened ? selectedId : null);
+    public ColorPaletteViewModel ColorPicker => colorPicker ??= new(() => color, value => Recolor(null, value));
+    internal ColorPaletteViewModel ColorForWire(Guid id) => new(
+        () => GetWire(id)?.Color ?? color, value => Recolor(id, value));
     private string color = WirePalette.Colors[0];
     public string Color
     {
@@ -121,7 +120,7 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
         var wire = GetWire(id);
         if (id is not null && wire is null) return;
         value = value.ToUpperInvariant();
-        color = value;
+        if (id is null) color = value;
         if (wire is not null && wire.Color != value)
         {
             project.Model.Circuit.PutWire(new Wire(wire.Id, wire.Start, wire.End, value, wire.ControlPoints, wire.IsStraight));
@@ -166,6 +165,22 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
         {
             project.Model.Circuit.RemoveWire(deleted.Id); selectedId = null; project.Refresh(); Refresh(); return true;
         }
+        if (contactPress is { } press && input.Action is CanvasAction.Move or CanvasAction.Up)
+        {
+            var moved = input.WindowPointer is null
+                ? Distance(press.Position, point) >= .5 : input.ExceedsDragThreshold(press.Press);
+            if (moved)
+            {
+                contactPress = null;
+                BeginDrag(press.Wire, press.Index);
+            }
+            else if (input.Action == CanvasAction.Up)
+            {
+                contactPress = null;
+                return PickContact(press.Contact, press.Position);
+            }
+            else return true;
+        }
         if (input.Action == CanvasAction.Move)
         {
             if (draggingNode is not null && original is not null) { Drag(point); return true; }
@@ -199,6 +214,15 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
             Connect(first, end);
             return true;
         }
+        if (IsWiring && WireGeometry.Nearest(project.Model, point) is { } contact)
+        {
+            if (Selected is { } wire && (contact == wire.Start || contact == wire.End))
+            {
+                contactPress = (wire, contact, contact == wire.Start ? -1 : wire.ControlPoints.Count, point, input.GesturePoint);
+                return true;
+            }
+            return PickContact(contact, point);
+        }
         if (Selected is { } selected)
         {
             var points = Points(selected);
@@ -206,8 +230,6 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
                 if (Distance(points[i], point) <= PickRadiusMm)
                 { BeginDrag(selected, i - 1); return true; }
         }
-        if (IsWiring && Selected is null && WireGeometry.Nearest(project.Model, point) is { } contact)
-            return PickContact(contact, point);
         var hit = Selected is { } selectedWire && Hits(selectedWire, point) ? selectedWire : Hit(point);
         if (hit is not null)
         {
@@ -219,14 +241,10 @@ public sealed partial class WireEditorViewModel(ProjectViewModel project) : Obse
             }
             return true;
         }
-        if (IsWiring && WireGeometry.Nearest(project.Model, point) is { } endpoint)
-        {
-            return PickContact(endpoint, point);
-        }
         selectedId = null; Refresh(); return false;
     }
     public void Cancel()
-    { first = null; draftNodes.Clear(); draggingNode = null; original = null; invalidEnd = false; ClearSpatialWireEdit(); project.CancelGesture(); Refresh(); }
+    { first = null; draftNodes.Clear(); contactPress = null; draggingNode = null; original = null; invalidEnd = false; ClearSpatialWireEdit(); project.CancelGesture(); Refresh(); }
 
     internal bool Connect(WireEndpoint start, WireEndpoint end, IReadOnlyList<LayoutPoint>? route = null)
     {

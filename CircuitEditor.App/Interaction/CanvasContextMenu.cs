@@ -47,7 +47,7 @@ internal static class CanvasContextMenu
         else if (surface is SchematicSurface { Scene: { } schematic } &&
                  schematic.SelectForProperties(input.X, input.Y) is { } component)
         {
-            if (component.ShowsColor) AddColor(menu, surface, schematic.Project.LedColorPicker);
+            if (component.ShowsColor) AddColor(menu, surface, schematic.Project.ColorForLed(component.Model.Id));
             AddProperties(menu, surface, input, schematic.Project);
         }
         if (menu.HasItems) menu.IsOpen = true;
@@ -56,7 +56,25 @@ internal static class CanvasContextMenu
     internal static void AddColor(ContextMenu menu, FrameworkElement surface, ColorPaletteViewModel colors)
     {
         var item = new MenuItem { Header = "Изменить цвет" };
-        item.Click += (_, _) => surface.Dispatcher.BeginInvoke(new Action(() => colors.OpenCommand.Execute(null)));
+        var position = Mouse.GetPosition(surface);
+        item.Click += (_, _) => surface.Dispatcher.BeginInvoke(new Action(() =>
+        {
+            if (!surface.IsVisible) return;
+            var popup = new Popup
+            {
+                PlacementTarget = surface, Placement = PlacementMode.RelativePoint,
+                HorizontalOffset = position.X, VerticalOffset = position.Y,
+                AllowsTransparency = true, StaysOpen = false,
+                Child = new ColorPaletteEditorView { DataContext = colors }
+            };
+            popup.SetBinding(Popup.IsOpenProperty, new System.Windows.Data.Binding(nameof(ColorPaletteViewModel.IsOpen))
+            { Source = colors, Mode = System.Windows.Data.BindingMode.TwoWay });
+            void CloseWhenHidden(object sender, DependencyPropertyChangedEventArgs args)
+            { if (!surface.IsVisible) colors.CancelCommand.Execute(null); }
+            surface.IsVisibleChanged += CloseWhenHidden;
+            popup.Closed += (_, _) => surface.IsVisibleChanged -= CloseWhenHidden;
+            colors.OpenCommand.Execute(null);
+        }));
         menu.Items.Add(item);
     }
 

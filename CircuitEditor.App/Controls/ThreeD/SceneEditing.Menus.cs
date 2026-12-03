@@ -40,14 +40,14 @@ internal sealed partial class SceneEditing
         {
             var locked = project.IsComponentLocked(part);
             vm.Pick(node.Id, node.Layer);
-            if (!locked && part.ShowsColor) CanvasContextMenu.AddColor(menu, owner, project.LedColorPicker);
+            if (!locked && part.ShowsColor) CanvasContextMenu.AddColor(menu, owner, project.ColorForLed(part.Model.Id));
             if (!locked || vm.Simulation?.RuntimeInputs is not null)
                 CanvasContextMenu.AddProperties(menu, owner, new(CanvasAction.Down, point.X, point.Y), project, vm.Simulation);
         }
         else if (wires.Count == 1 && project.CanEdit)
         {
             vm.Pick(wires[0].Node.Id, SceneLayer.Wire);
-            CanvasContextMenu.AddColor(menu, owner, project.Wiring.ColorPicker);
+            CanvasContextMenu.AddColor(menu, owner, project.Wiring.ColorForWire(wires[0].Node.Id));
             CanvasContextMenu.AddProperties(menu, owner, new(CanvasAction.Down, point.X, point.Y), project, vm.Simulation);
         }
         else if (node?.Layer == SceneLayer.Breadboard && project.CanEdit)

@@ -153,9 +153,16 @@ public sealed partial class ProjectViewModel : ObservableObject, IDisposable
         Refresh();
     }
 
-    private void ChangeLedColor(string color)
+    internal ColorPaletteViewModel ColorForLed(Guid id) => new(
+        () => Components.FirstOrDefault(item => item.Model.Id == id)?.Model.Color ?? "#FF3B5C",
+        color => ChangeLedColor(color, id));
+
+    private void ChangeLedColor(string color) => ChangeLedColor(color, SelectedComponent?.Model.Id);
+
+    private void ChangeLedColor(string color, Guid? id)
     {
-        if (!HasEditableLed || InGesture || SelectedComponent is not { } selected ||
+        if (InGesture || Components.FirstOrDefault(item => item.Model.Id == id) is not { ShowsColor: true } selected ||
+            IsComponentLocked(selected) ||
             selected.Model.Color == color ||
             !selected.Model.TryUpdateProperties(selected.Model.Value, color, selected.Model.I2cAddress, out _)) return;
         selected.EditColor = color;

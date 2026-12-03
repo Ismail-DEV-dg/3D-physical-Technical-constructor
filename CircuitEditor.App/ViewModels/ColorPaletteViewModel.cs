@@ -5,8 +5,7 @@ using CommunityToolkit.Mvvm.Input;
 
 namespace CircuitEditor.App.ViewModels;
 
-public sealed partial class ColorPaletteViewModel(Func<string> readColor, Action<string> applyColor,
-    Action<bool>? openChanged = null) : ObservableObject
+public sealed partial class ColorPaletteViewModel(Func<string> readColor, Action<string> applyColor) : ObservableObject
 {
     [ObservableProperty] private bool isOpen;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HueBrush), nameof(SaturationBrush), nameof(DraftColor))]
@@ -32,7 +31,6 @@ public sealed partial class ColorPaletteViewModel(Func<string> readColor, Action
 
     partial void OnIsOpenChanged(bool value)
     {
-        openChanged?.Invoke(value);
         if (!value) Refresh();
         if (!value || !ComponentProperties.IsColor(CurrentColor)) return;
         var color = (Color)ColorConverter.ConvertFromString(CurrentColor);
