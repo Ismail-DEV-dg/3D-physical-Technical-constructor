@@ -145,7 +145,22 @@ public sealed class BreadboardSurface : FrameworkElement
         foreach (var note in scene.Project.Model.MockupNotes)
         {
             var displayed = scene.DisplayNote(note);
-            PhysicalDrawing.Text(dc, displayed.Text, displayed.X, displayed.Y, 2.3, PhysicalDrawing.Ink("#EAF3F1"));
+            NoteDrawing.Draw(dc, displayed, displayed.X, displayed.Y);
+        }
+        if (scene.SelectedNote is { } selected && !scene.IsNoteModeHighlighted)
+        {
+            var box = NoteDrawing.WorldBounds(scene.DisplayNote(selected));
+            var ink = TryFindResource("AccentBrush") as Brush ?? Brushes.DeepSkyBlue;
+            var pen = new Pen(ink, 1 / scale);
+            dc.DrawRectangle(null, pen, box);
+            DrawHandle(NoteDrawing.RightHandle(box));
+            DrawHandle(box.BottomRight);
+
+            void DrawHandle(Point center)
+            {
+                var radius = 3.5 / scale;
+                dc.DrawRectangle(Background, pen, new Rect(center.X - radius, center.Y - radius, 2 * radius, 2 * radius));
+            }
         }
         if (scene.RulerStart is { } start && scene.RulerEnd is { } end)
         {
@@ -200,6 +215,13 @@ public sealed class BreadboardSurface : FrameworkElement
         if (scene.Project.Wiring.HoveredId is not null && !isSplitter) { tip.IsOpen = false; return; }
         var x = PhysicalSettings.ToMillimeters((point.X - scene.OffsetX) / scene.Zoom);
         var y = PhysicalSettings.ToMillimeters((point.Y - scene.OffsetY) / scene.Zoom);
+        Cursor = scene.NoteHandleAt(new(x, y)) switch
+        {
+            Interaction.NoteResizeHandle.Right => Cursors.SizeWE,
+            Interaction.NoteResizeHandle.Corner => Cursors.SizeNWSE,
+            _ => null
+        };
+        if (Cursor is not null) { tip.IsOpen = false; return; }
         var item = scene.Project.Components.LastOrDefault(item => scene.Hit(item, x, y));
         string? text = pinText ?? (item is null ? null : $"{item.Reference} · {item.Name}");
         if (text is null && scene.Board is { } board)
@@ -220,6 +242,7 @@ public sealed class BreadboardSurface : FrameworkElement
     }
     protected override void OnMouseLeave(MouseEventArgs args)
     {
+        Cursor = null;
         splitterHover = null;
         hover.Update(null);
         tip.IsOpen = false;

@@ -169,6 +169,54 @@ public sealed class SceneInteractionTests
         Assert.Null(SceneEditPicking.IntersectWirePlane(new(20, -8, 50), new(1, 0, -.001), plane));
         Assert.Null(SceneEditPicking.IntersectWirePlane(new(20, -8, 50), new(0, 0, 1), plane));
     }
+
+    [Fact]
+    public void SpatialRulerReportsDistanceWhileMovingAndKeepsItAfterSecondClick()
+    {
+        using var environment = new Stage4TestEnvironment();
+        var layout = environment.Mockup;
+        var workspace = new ThreeDViewModel(environment.Project, mockup: layout);
+        layout.ToggleRulerCommand.Execute(null);
+        workspace.Route(CanvasAction.Down, new(15, 20));
+        workspace.Route(CanvasAction.Move, new(18, 24));
+        Assert.Equal("Линейка · 5 мм", layout.RulerReadout);
+        workspace.Route(CanvasAction.Down, new(18, 24));
+        workspace.Route(CanvasAction.Move, new(80, 90));
+        Assert.Equal("Линейка · 5 мм", layout.RulerReadout);
+        layout.ToggleRulerCommand.Execute(null);
+        Assert.Empty(layout.RulerReadout);
+    }
+
+    [Theory]
+    [InlineData(NoteResizeHandle.Right)]
+    [InlineData(NoteResizeHandle.Corner)]
+    public void SpatialNoteHandlesResizeWithoutMovingTheAnchor(NoteResizeHandle handle)
+    {
+        using var environment = new Stage4TestEnvironment();
+        var layout = environment.Mockup;
+        var project = environment.Project;
+        var workspace = new ThreeDViewModel(project, mockup: layout);
+        layout.BeginNoteCommand.Execute(null);
+        workspace.Route(CanvasAction.Up, new(12, 15));
+        layout.NoteText = "Плата";
+        layout.SaveNoteCommand.Execute(null);
+        var note = Assert.Single(project.Model.MockupNotes);
+        workspace.Route(CanvasAction.Down, new(20, 17), noteTarget: note, noteHandle: handle);
+        workspace.Route(CanvasAction.Move, new(29, 21));
+        Assert.Same(note, Assert.Single(project.Model.MockupNotes));
+        Assert.NotEqual(note, layout.DisplayNote(note));
+        workspace.Route(CanvasAction.Up, new(29, 21));
+        var resized = Assert.Single(project.Model.MockupNotes);
+        Assert.Equal((note.X, note.Y, note.Color, note.Text), (resized.X, resized.Y, resized.Color, resized.Text));
+        if (handle == NoteResizeHandle.Right)
+        {
+            Assert.True(resized.WidthScale > note.WidthScale);
+            Assert.Equal(note.FontSize, resized.FontSize);
+        }
+        else Assert.True(resized.FontSize > note.FontSize);
+        project.UndoCommand.Execute(null);
+        Assert.Equal(note, Assert.Single(project.Model.MockupNotes));
+    }
     [Fact]
     public void SpatialDropAndMoveUseTheSharedLayoutAndUndoHistory()
     {

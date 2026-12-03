@@ -23,7 +23,11 @@ public sealed class ProjectFileTests
         var inputs = scene.InputCommand;
         scene.BeginNoteCommand.Execute(null);
         inputs.Execute(new(CanvasAction.Down, x, y));
+        inputs.Execute(new(CanvasAction.Up, x, y));
         scene.NoteText = "Контроллер";
+        scene.NoteColorPicker.Hue = 120;
+        scene.NoteColorPicker.Saturation = 1;
+        scene.NoteColorPicker.Brightness = 1;
         scene.SaveNoteCommand.Execute(null);
         var note = Assert.Single(environment.Project.Model.MockupNotes);
         inputs.Execute(new(CanvasAction.Down, x, y));
@@ -35,7 +39,9 @@ public sealed class ProjectFileTests
         inputs.Execute(new(CanvasAction.Up, x + 5 * scale, y + 6 * scale));
         var moved = Assert.Single(environment.Project.Model.MockupNotes);
         Assert.Equal(21, moved.Y, 6);
-        Assert.Equal(note.Text, moved.Text);
+        Assert.Equal("#00FF00", moved.Color);
+        Assert.Equal(note.FontSize, moved.FontSize);
+        Assert.Equal(note.WidthScale, moved.WidthScale);
         Assert.False(scene.IsEditingNote);
         environment.Project.UndoCommand.Execute(null);
         Assert.Equal(note, Assert.Single(environment.Project.Model.MockupNotes));
@@ -51,7 +57,7 @@ public sealed class ProjectFileTests
         var wire=new Wire(WireEndpoint.Contact(resistor.Model.Id,resistor.Footprint.Contacts[0].Id),
             WireEndpoint.Hole(e.Mockup.Board!.Id,e.Mockup.Board.Definition.Holes[0].Id),"#367a91",[new LayoutPoint(20,30)], isStraight: true);
         e.Project.Model.Circuit.PutWire(wire);
-        e.Project.Model.SetMockupNotes([new MockupNote(12, 15, "Плата Arduino")]);
+        e.Project.Model.SetMockupNotes([new MockupNote(12, 15, "Плата Arduino", 6, 1.75, "#7BD4F5")]);
         var document=e.Session.Capture(); var file=Path.Combine(e.Folder,"test.circ");
         Assert.Null(e.Repository.Save(file,document));
         var json=File.ReadAllText(file); Assert.DoesNotContain("defaultColor",json); Assert.DoesNotContain("holePitch",json);
@@ -69,6 +75,15 @@ public sealed class ProjectFileTests
         Assert.Equal("Плата Arduino", Assert.Single(restored.MockupNotes).Text);
         Assert.NotNull(led.Model.Color);
     }
+
+    [Fact]
+    public void LegacyCanvasNoteKeepsItsOriginalSizeAndColor()
+    {
+        var note = JsonSerializer.Deserialize<MockupNote>(
+            """{"x":12,"y":15,"text":"Плата Arduino"}""", JsonProjectRepository.Options);
+        Assert.Equal(new MockupNote(12, 15, "Плата Arduino"), note);
+    }
+
     [Fact]
     public void CanvasNoteCanBeEditedRemovedAndRestored()
     {
@@ -76,18 +91,19 @@ public sealed class ProjectFileTests
         var scene = environment.Mockup;
         scene.BeginNoteCommand.Execute(null);
         scene.InputCommand.Execute(new(CircuitEditor.App.Interaction.CanvasAction.Down, 300, 120));
+        scene.InputCommand.Execute(new(CanvasAction.Up, 300, 120));
         Assert.True(scene.IsEditingNote);
         scene.NoteText = "Плата Arduino";
         scene.SaveNoteCommand.Execute(null);
         Assert.False(scene.IsEditingNote);
         Assert.Equal("Плата Arduino", Assert.Single(environment.Project.Model.MockupNotes).Text);
 
-        scene.InputCommand.Execute(new(CircuitEditor.App.Interaction.CanvasAction.Down, 300, 120, Pan: true, RightClick: true));
+        scene.InputCommand.Execute(new(CanvasAction.Up, 300, 120, RightClick: true));
         Assert.True(scene.CanDeleteNote);
         scene.NoteText = "Контроллер Arduino";
         scene.SaveNoteCommand.Execute(null);
         Assert.Equal("Контроллер Arduino", Assert.Single(environment.Project.Model.MockupNotes).Text);
-        scene.InputCommand.Execute(new(CircuitEditor.App.Interaction.CanvasAction.Down, 300, 120, Pan: true, RightClick: true));
+        scene.InputCommand.Execute(new(CanvasAction.Up, 300, 120, RightClick: true));
         scene.DeleteNoteCommand.Execute(null);
         Assert.Empty(environment.Project.Model.MockupNotes);
         environment.Project.UndoCommand.Execute(null);

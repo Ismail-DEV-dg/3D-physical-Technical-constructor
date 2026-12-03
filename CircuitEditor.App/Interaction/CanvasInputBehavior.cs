@@ -64,10 +64,12 @@ public static class CanvasInputBehavior
     private static void Up(object sender, MouseButtonEventArgs args)
     {
         var element = (FrameworkElement)sender;
-        Send(element, Pointer(element, args, CanvasAction.Up));
         element.LostMouseCapture -= LostCapture;
         element.ReleaseMouseCapture();
         element.LostMouseCapture += LostCapture;
+        var input = Pointer(element, args, CanvasAction.Up);
+        var right = args.ChangedButton == MouseButton.Right;
+        Send(element, input with { RightClick = right, Pan = right && !CanvasContextMenu.IsClick(element, input) });
         if (args.ChangedButton == MouseButton.Right)
             CanvasContextMenu.Open(element, Pointer(element, args, CanvasAction.Up));
         args.Handled = true;

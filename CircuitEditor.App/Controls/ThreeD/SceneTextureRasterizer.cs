@@ -10,7 +10,7 @@ internal static class SceneTextureRasterizer
     private const int MaximumDimension = 1024;
     private const int Dpi = 96;
 
-    public static Material Create(Drawing drawing, Rect region, double pixelsPerUnit)
+    public static Material Create(Drawing drawing, Rect region, double pixelsPerUnit, bool unlit = false)
     {
         var scale = Math.Min(pixelsPerUnit, MaximumDimension / Math.Max(region.Width, region.Height));
         var width = Math.Max(1, (int)Math.Ceiling(region.Width * scale));
@@ -26,7 +26,8 @@ internal static class SceneTextureRasterizer
         var bitmap = new RenderTargetBitmap(width, height, Dpi, Dpi, PixelFormats.Pbgra32);
         bitmap.Render(paint);
         bitmap.Freeze();
-        var material = new DiffuseMaterial(new ImageBrush(bitmap) { Stretch = Stretch.Fill });
+        var brush = new ImageBrush(bitmap) { Stretch = Stretch.Fill };
+        Material material = unlit ? new EmissiveMaterial(brush) : new DiffuseMaterial(brush);
         material.Freeze();
         return material;
     }

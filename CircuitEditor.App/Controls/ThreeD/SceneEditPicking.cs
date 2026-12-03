@@ -22,7 +22,9 @@ internal sealed class SceneEditPicking(SceneViewport owner)
 
     internal Point Project(ScenePoint point) => Viewport3DHelper.Point3DtoPoint2D(owner.Viewport, RenderPoint(point));
 
-    internal LayoutPoint? UnprojectWire(Point point, double height) =>
+    internal LayoutPoint? UnprojectWire(Point point, double height) => UnprojectPlane(point, height);
+
+    internal LayoutPoint? UnprojectPlane(Point point, double height) =>
         owner.Viewport is { } viewport && Viewport3DHelper.Point2DtoPoint3D(viewport, point, out var near, out var far)
             ? IntersectWirePlane(near, far - near, height) : null;
 

@@ -21,7 +21,8 @@ internal sealed partial class SceneEditing
 
     internal void PointerLeft()
     {
-        if (!HasGesture && owner.Workspace?.Project?.Wiring is { PreviewStart: not null } or { Selected: null })
+        if (!HasGesture && owner.Workspace?.Mockup?.SelectedNote is null &&
+            owner.Workspace?.Project?.Wiring is { PreviewStart: not null } or { Selected: null })
             ClearPreview();
     }
 

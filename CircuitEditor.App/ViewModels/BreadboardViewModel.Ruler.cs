@@ -11,6 +11,10 @@ public sealed partial class BreadboardViewModel
     internal LayoutPoint? RulerStart { get; private set; }
     internal LayoutPoint? RulerEnd { get; private set; }
     private bool rulerComplete;
+    internal bool IsRulerMeasuring => RulerStart is not null && !rulerComplete;
+    public string RulerReadout => IsRulerActive && RulerStart is { } start && RulerEnd is { } end
+        ? $"Линейка · {Math.Sqrt(Math.Pow(end.X - start.X, 2) + Math.Pow(end.Y - start.Y, 2)):0.##} мм"
+        : "";
 
     [RelayCommand]
     private void ToggleRuler()
@@ -38,10 +42,7 @@ public sealed partial class BreadboardViewModel
             {
                 RulerEnd = point;
                 rulerComplete = true;
-                var start = RulerStart.Value;
-                var dx = start.X - point.X;
-                var dy = start.Y - point.Y;
-                Project.StatusMessage = $"Расстояние: {Math.Sqrt(dx * dx + dy * dy):0.##} мм";
+                Project.StatusMessage = RulerReadout;
             }
         }
         else if (RulerStart is not null && !rulerComplete)
@@ -49,6 +50,7 @@ public sealed partial class BreadboardViewModel
         else
             return false;
 
+        OnPropertyChanged(nameof(RulerReadout));
         Revision++;
         return true;
     }
@@ -60,6 +62,7 @@ public sealed partial class BreadboardViewModel
         RulerStart = null;
         RulerEnd = null;
         rulerComplete = false;
+        OnPropertyChanged(nameof(RulerReadout));
         Revision++;
     }
 }

@@ -299,10 +299,12 @@ public sealed partial class SceneViewport : HelixViewport3D
     }
 
     internal SceneNode? Find(Point at) => Viewport is { } viewport ? picking.Find(viewport, at) : null;
+    internal Point3D? FindSurface(Point at) => Viewport is { } viewport ? picking.FindPoint(viewport, at) : null;
     private void CancelEditing(object? sender, EventArgs args) => editing.Cancel();
     private void RefreshEditingPreview(object? sender, EventArgs args) => editing.RefreshAdorners();
     private void MockupChanged(object? sender, PropertyChangedEventArgs args)
     {
         if (args.PropertyName == nameof(BreadboardViewModel.ShowNetColors)) playback.RefreshNetColors();
+        if (args.PropertyName == nameof(BreadboardViewModel.IsRulerActive)) editing.RefreshAdorners();
     }
 }

@@ -33,7 +33,7 @@ internal static class ProjectDrawing
             }
             WireDrawing.Draw(dc,mockup,false);
             foreach (var note in mockup.Project.Model.MockupNotes)
-                PhysicalDrawing.Text(dc, note.Text, note.X, note.Y, 2.3, Brushes.Black);
+                NoteDrawing.Draw(dc, note, note.X, note.Y);
             dc.Pop();
         }
         return drawing;

@@ -1,6 +1,8 @@
+using CircuitEditor.App.Controls;
 using CircuitEditor.App.Interaction;
 using CircuitEditor.Core.Layout;
 using CircuitEditor.Core.Models;
+using CircuitEditor.Core.Physical;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 
@@ -8,22 +10,38 @@ namespace CircuitEditor.App.ViewModels;
 
 public sealed partial class BreadboardViewModel
 {
-    private const double NoteEditorRoom = 425;
-    private const double NoteEditorHeight = 40;
-    private const double WrappedNoteEditorHeight = 76;
+    private const double NoteEditorRoom = 306;
+    private const double NoteEditorHeight = 365;
     [ObservableProperty, NotifyPropertyChangedFor(nameof(IsNoteModeHighlighted))] private bool isNoteToolActive;
     private MockupNote? editedNote;
     private MockupNote? heldNote;
     private MockupNote? notePreview;
+    private MockupNote? selectedNote;
+    private NoteResizeHandle resizeHandle;
     private LayoutPoint notePress;
     private LayoutPoint noteGrab;
+    private LayoutPoint noteOrigin;
     private double noteX, noteY;
     [ObservableProperty] private string noteText = "";
+    private ColorPaletteViewModel? noteColorPicker;
+    public ColorPaletteViewModel NoteColorPicker => noteColorPicker ??=
+        new(() => editedNote?.Color ?? MockupNote.DefaultColor, _ => { });
+    internal MockupNote? SelectedNote => Project.Model.MockupNotes.FirstOrDefault(note => ReferenceEquals(note, selectedNote));
     [ObservableProperty, NotifyPropertyChangedFor(nameof(IsNoteModeHighlighted))] private bool isEditingNote;
     public bool IsNoteModeHighlighted => IsNoteToolActive || IsEditingNote;
     [ObservableProperty] private bool canDeleteNote;
     [ObservableProperty] private double noteEditorX;
     [ObservableProperty] private double noteEditorY;
+
+    partial void OnIsEditingNoteChanged(bool value)
+    {
+        if (!value)
+        {
+            editedNote = null;
+            CanDeleteNote = false;
+            NoteColorPicker.IsOpen = false;
+        }
+    }
 
     [RelayCommand]
     private void BeginNote()
@@ -37,11 +55,6 @@ public sealed partial class BreadboardViewModel
 
     private bool RouteNote(CanvasInput input)
     {
-        if (input.Action == CanvasAction.Cancel)
-        {
-            CancelNote();
-            return false;
-        }
         if (heldNote is { } held)
         {
             if (input.Action == CanvasAction.Move)
@@ -55,45 +68,85 @@ public sealed partial class BreadboardViewModel
                 var preview = notePreview;
                 heldNote = null;
                 notePreview = null;
-                if (preview is null) OpenNoteEditor(input, held);
-                else
-                {
-                    ReplaceNote(held, NoteAtPointer(held), "Перемещение подписи");
-                    Revision++;
-                }
+                if (preview is null) return true;
+                var changed = NoteAtPointer(held);
+                var action = resizeHandle == NoteResizeHandle.None ? "Перемещение подписи" : "Размер подписи";
+                if (ReplaceNote(held, changed, action)) selectedNote = changed;
+                Revision++;
                 return true;
             }
         }
-        if (!Project.CanEdit || (input.Pan && !input.RightClick) || input.Action != CanvasAction.Down || Project.Wiring.IsWiring) return false;
-
-        var hit = NoteAt(new(CursorX, CursorY));
-        if (input.RightClick && hit is null || !IsNoteToolActive && hit is null) return false;
-        if (Project.InGesture) return true;
-
-        if (hit is not null && !IsNoteToolActive && !input.RightClick && !input.DoubleClick)
+        if (!Project.CanEdit || Project.InGesture || (input.Pan && !input.RightClick) || Project.Wiring.IsWiring) return false;
+        if (input.Action is not (CanvasAction.Down or CanvasAction.Up)) return false;
+        var point = new LayoutPoint(CursorX, CursorY);
+        var handle = input.NoteHandle;
+        if (handle == NoteResizeHandle.None && input.NoteTarget is null && !input.RightClick &&
+            input.Action == CanvasAction.Down && !IsNoteToolActive)
+            handle = NoteHandleAt(point);
+        var hit = input.NoteTarget ?? (handle != NoteResizeHandle.None ? SelectedNote : NoteAt(point));
+        if (input.RightClick)
         {
-            heldNote = hit;
-            notePress = input.GesturePoint;
-            noteGrab = new(CursorX - hit.X, CursorY - hit.Y);
+            if (hit is null) return false;
+            if (input.Action == CanvasAction.Up)
+            {
+                if (input.Pan) return false;
+                OpenNoteEditor(input, hit);
+            }
+            return true;
         }
-        else OpenNoteEditor(input, hit);
+        if (IsNoteToolActive)
+        {
+            if (input.Action == CanvasAction.Up) OpenNoteEditor(input, hit);
+            return true;
+        }
+        if (input.Action != CanvasAction.Down) return false;
+        SelectNote(hit);
+        if (hit is null) return false;
+        heldNote = hit;
+        resizeHandle = handle;
+        notePress = input.GesturePoint;
+        noteOrigin = point;
+        noteGrab = new(CursorX - hit.X, CursorY - hit.Y);
         return true;
     }
 
     internal MockupNote? NoteAt(LayoutPoint point) => Project.Model.MockupNotes.LastOrDefault(note =>
-        point.X >= note.X - 1 && point.X <= note.X + Math.Max(5, note.Text.Length * 1.45) + 1 &&
-        point.Y >= note.Y - 1 && point.Y <= note.Y + 4);
+        NoteDrawing.Contains(note, point));
+
+    internal void SelectNote(MockupNote? note)
+    {
+        if (ReferenceEquals(selectedNote, note)) return;
+        selectedNote = note;
+        Revision++;
+    }
+
+    internal NoteResizeHandle NoteHandleAt(LayoutPoint point)
+    {
+        if (SelectedNote is not { } note || IsEditingNote) return NoteResizeHandle.None;
+        var area = NoteDrawing.WorldBounds(note);
+        var tolerance = PhysicalSettings.ToMillimeters(6 / Zoom);
+        if (Math.Abs(point.X - area.Right) > tolerance) return NoteResizeHandle.None;
+        var right = NoteDrawing.RightHandle(area);
+        return (Math.Abs(point.Y - right.Y), Math.Abs(point.Y - area.Bottom)) switch
+        {
+            var (middle, bottom) when bottom <= tolerance && bottom <= middle => NoteResizeHandle.Corner,
+            var (middle, _) when middle <= tolerance => NoteResizeHandle.Right,
+            _ => NoteResizeHandle.None
+        };
+    }
 
     private void OpenNoteEditor(CanvasInput input, MockupNote? hit)
     {
         editedNote = hit;
+        SelectNote(hit);
         CanDeleteNote = hit is not null;
         noteX = hit?.X ?? CursorX;
         noteY = hit?.Y ?? CursorY;
-        var height = ViewportWidth < NoteEditorRoom ? WrappedNoteEditorHeight : NoteEditorHeight;
         NoteEditorX = Math.Clamp(input.X, 0, Math.Max(0, ViewportWidth - NoteEditorRoom));
-        NoteEditorY = Math.Clamp(input.Y, 0, Math.Max(0, ViewportHeight - height));
+        NoteEditorY = Math.Clamp(input.Y, 0, Math.Max(0, ViewportHeight - NoteEditorHeight));
         NoteText = hit?.Text ?? "";
+        NoteColorPicker.IsOpen = false;
+        NoteColorPicker.IsOpen = true;
         IsNoteToolActive = false;
         IsEditingNote = true;
     }
@@ -107,7 +160,19 @@ public sealed partial class BreadboardViewModel
         Revision++;
     }
 
-    private MockupNote NoteAtPointer(MockupNote note) => new(CursorX - noteGrab.X, CursorY - noteGrab.Y, note.Text);
+    private MockupNote NoteAtPointer(MockupNote note)
+    {
+        if (resizeHandle == NoteResizeHandle.None)
+            return new(CursorX - noteGrab.X, CursorY - noteGrab.Y, note.Text, note.FontSize, note.WidthScale, note.Color);
+        var area = NoteDrawing.Bounds(note);
+        var fontSize = resizeHandle == NoteResizeHandle.Corner
+            ? Math.Clamp(note.FontSize * (1 + (CursorY - noteOrigin.Y) / area.Height),
+                MockupNote.MinimumFontSize, MockupNote.MaximumFontSize)
+            : note.FontSize;
+        var widthScale = Math.Clamp(note.WidthScale * (1 + (CursorX - noteOrigin.X) / area.Width) * note.FontSize / fontSize,
+            MockupNote.MinimumWidthScale, MockupNote.MaximumWidthScale);
+        return new(note.X, note.Y, note.Text, fontSize, widthScale, note.Color);
+    }
 
     [RelayCommand]
     private void SaveNote()
@@ -128,13 +193,16 @@ public sealed partial class BreadboardViewModel
 
     private void CommitNote(string text)
     {
-        ReplaceNote(editedNote, text.Length == 0 ? null : new MockupNote(noteX, noteY, text), "Подпись на макете");
+        var note = text.Length == 0 ? null : new MockupNote(noteX, noteY, text,
+            editedNote?.FontSize ?? MockupNote.DefaultFontSize, editedNote?.WidthScale ?? 1, NoteColorPicker.DraftColor);
+        var replaced = ReplaceNote(editedNote, note, "Подпись на макете");
         CancelNote();
+        if (replaced) SelectNote(note);
     }
 
-    private void ReplaceNote(MockupNote? previous, MockupNote? replacement, string description)
+    private bool ReplaceNote(MockupNote? previous, MockupNote? replacement, string description)
     {
-        if (previous == replacement || !Project.BeginGesture(description)) return;
+        if (previous == replacement || !Project.BeginGesture(description)) return false;
         var notes = Project.Model.MockupNotes.ToList();
         var index = notes.FindIndex(note => ReferenceEquals(note, previous));
         if (index >= 0)
@@ -146,13 +214,14 @@ public sealed partial class BreadboardViewModel
         Project.Model.SetMockupNotes(notes);
         Project.EndGesture();
         Project.Refresh();
+        return true;
     }
 
     [RelayCommand]
     private void CancelNote()
     {
         IsNoteToolActive = false;
-        editedNote = null;
+        SelectNote(null);
         heldNote = null;
         if (notePreview is not null)
         {

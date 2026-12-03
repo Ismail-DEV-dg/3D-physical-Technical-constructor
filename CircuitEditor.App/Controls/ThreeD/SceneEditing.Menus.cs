@@ -29,6 +29,14 @@ internal sealed partial class SceneEditing
     {
         if (owner.Workspace is not { Project: { InGesture: false } project, Mockup: { } mockup } vm ||
             mockup.IsEditingNote) return;
+        if (PickNote(point, includeHandles: false) is { } annotation)
+        {
+            vm.Route(CanvasAction.Up, new(annotation.Position.X, annotation.Position.Y), new(point.X, point.Y),
+                rightClick: true, noteTarget: annotation.Note);
+            if (mockup.IsEditingNote) OpenNoteEditor(vm);
+            UpdatePreview(point);
+            return;
+        }
         var menu = new ContextMenu { PlacementTarget = owner, Placement = PlacementMode.MousePoint };
         var wires = picking.WiresAt(point);
         var contacts = picking.ContactsAt(point);

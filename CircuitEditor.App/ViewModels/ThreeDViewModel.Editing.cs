@@ -1,5 +1,6 @@
 using CircuitEditor.App.Interaction;
 using CircuitEditor.Core.Layout;
+using CircuitEditor.Core.Models;
 using CircuitEditor.Core.Physical;
 using CircuitEditor.Core.Placement;
 using CircuitEditor.Core.Scene;
@@ -34,12 +35,13 @@ public sealed partial class ThreeDViewModel
     }
 
     internal void Route(CanvasAction action, LayoutPoint point = default, LayoutPoint? pointer = null,
-        string? definitionId = null, int? rotation = null)
+        string? definitionId = null, int? rotation = null, bool rightClick = false,
+        MockupNote? noteTarget = null, NoteResizeHandle noteHandle = NoteResizeHandle.None)
     {
         if (Mockup is not { } layout) return;
         layout.InputCommand.Execute(new(action, layout.OffsetX + PhysicalSettings.ToPixels(point.X) * layout.Zoom,
             layout.OffsetY + PhysicalSettings.ToPixels(point.Y) * layout.Zoom, DefinitionId: definitionId,
-            PlacementRotation: rotation, WindowPointer: pointer));
+            PlacementRotation: rotation, WindowPointer: pointer, RightClick: rightClick, NoteTarget: noteTarget, NoteHandle: noteHandle));
     }
 
     internal bool CanMove(SceneNode node) => Project is { InGesture: false } project &&

@@ -3,6 +3,7 @@ using System.Windows.Controls.Primitives;
 using System.Windows.Data;
 using System.Windows.Media;
 using System.Windows.Media.Media3D;
+using CircuitEditor.App.Interaction;
 using CircuitEditor.App.ViewModels;
 using CircuitEditor.App.Views;
 using CircuitEditor.Core.Breadboards;
@@ -19,6 +20,7 @@ internal sealed partial class SceneEditing
 {
     private static readonly Color Accepted = Color.FromRgb(125, 241, 187);
     private static readonly Color Rejected = Color.FromRgb(255, 117, 128);
+    private const double AnnotationLift = .055;
     private readonly ModelVisual3D notes = new();
     private (MockupNote Note, ScenePoint Origin)[] renderedNotes = [];
     private Popup? noteEditor;
@@ -40,17 +42,41 @@ internal sealed partial class SceneEditing
         }
     }
 
-    private double? NotePlaneAt(Point screen)
+    private (MockupNote Note, ScenePoint Position, NoteResizeHandle Handle)? PickNote(Point screen, bool includeHandles)
     {
         if (owner.Workspace?.Mockup is not { Project.CanEdit: true, Project.Wiring.IsWiring: false } mockup)
             return null;
-        foreach (var note in mockup.Project.Model.MockupNotes.Reverse())
+        if (includeHandles && PickNoteHandle(screen) is { } handle) return handle;
+        foreach (var (note, origin) in renderedNotes.Reverse())
         {
-            var height = AboveBoard(new(note.X, note.Y)).Z;
-            if (picking.Unproject(screen, height) is { } p && ReferenceEquals(mockup.NoteAt(p), note)) return height;
+            if (picking.UnprojectPlane(screen, origin.Z) is not { } point || !NoteDrawing.Contains(note, point))
+                continue;
+            if (!NoteOccluded(screen, point, origin.Z))
+                return (note, new(point.X, point.Y, origin.Z), NoteResizeHandle.None);
         }
         return null;
     }
+
+    internal (MockupNote Note, ScenePoint Position, NoteResizeHandle Handle)? PickNoteHandle(Point screen)
+    {
+        if (owner.Workspace?.Mockup is not { IsNoteModeHighlighted: false, IsRulerActive: false, SelectedNote: { } note })
+            return null;
+        var height = NotePosition(note).Z;
+        var area = NoteDrawing.WorldBounds(note);
+        var right = NoteDrawing.RightHandle(area);
+        var edge = picking.Project(new(right.X, right.Y, height));
+        var corner = picking.Project(new(area.Right, area.Bottom, height));
+        var edgeDistance = (edge - screen).LengthSquared;
+        var cornerDistance = (corner - screen).LengthSquared;
+        const double handleRadiusSquared = 49;
+        if (Math.Min(edgeDistance, cornerDistance) > handleRadiusSquared ||
+            picking.UnprojectPlane(screen, height) is not { } at || NoteOccluded(screen, at, height)) return null;
+        return (note, new(at.X, at.Y, height), cornerDistance <= edgeDistance ? NoteResizeHandle.Corner : NoteResizeHandle.Right);
+    }
+
+    private bool NoteOccluded(Point screen, LayoutPoint point, double height) =>
+        owner.FindSurface(screen) is { } front && owner.Camera is ProjectionCamera camera &&
+        Vector3D.DotProduct(front - new Point3D(point.X, -point.Y, height), camera.LookDirection) < 0;
 
     private void OpenNoteEditor(ThreeDViewModel vm)
     {
@@ -76,22 +102,15 @@ internal sealed partial class SceneEditing
     {
         if (owner.Workspace?.Mockup is not { } mockup) return;
         var current = mockup.Project.Model.MockupNotes.Select(mockup.DisplayNote)
-            .Select(note =>
-            {
-                var height = AboveBoard(new(note.X, note.Y)).Z;
-                return (note, new ScenePoint(note.X + Math.Max(5, note.Text.Length * 1.45) / 2, note.Y + 1.5, height));
-            }).ToArray();
+            .Select(note => (note, NotePosition(note))).ToArray();
         if (renderedNotes.SequenceEqual(current)) return;
         renderedNotes = current;
-        notes.Children.Clear();
-        foreach (var (note, origin) in current)
+        while (notes.Children.Count > current.Length) notes.Children.RemoveAt(notes.Children.Count - 1);
+        for (var index = 0; index < current.Length; index++)
         {
-            notes.Children.Add(new BillboardTextVisual3D
-            {
-                Position = SceneEditPicking.RenderPoint(origin),
-                Text = note.Text, Foreground = Brushes.White, Background = Brushes.DarkSlateGray, FontSize = 14,
-                Padding = new Thickness(3, 1, 3, 1)
-            });
+            if (index == notes.Children.Count) notes.Children.Add(new SceneNoteVisual());
+            var (note, origin) = current[index];
+            ((SceneNoteVisual)notes.Children[index]).Update(note, origin);
         }
     }
 
@@ -108,7 +127,8 @@ internal sealed partial class SceneEditing
         RefreshNotes();
         var lines = new List<ScenePoint>();
         var ink = Accepted;
-        if (mockup.PalettePreview is null && held is not { Layer: SceneLayer.Component or SceneLayer.Board or SceneLayer.Breadboard } &&
+        if (!mockup.IsRulerActive && !mockup.IsNoteModeHighlighted && !mockup.IsNetInspectionActive &&
+            mockup.PalettePreview is null && held is not { Layer: SceneLayer.Component or SceneLayer.Board or SceneLayer.Breadboard } &&
             DrawWirePreview(vm, screen, lines))
         {
             Show(lines, ink);
@@ -157,9 +177,34 @@ internal sealed partial class SceneEditing
                 if (contact is not null && picking.Anchor(contact) is { } point) Marker(lines, point, .95);
             }
         }
-        else if (mockup.RulerStart is { } from && mockup.RulerEnd is { } to)
-            Trace(lines, new[] { AboveBoard(from), AboveBoard(to) });
+        else if (mockup.IsRulerActive && mockup.RulerStart is { } from && mockup.RulerEnd is { } to && rulerPlane is double height)
+        {
+            var start = new ScenePoint(from.X, from.Y, height);
+            var end = new ScenePoint(to.X, to.Y, height);
+            Trace(lines, [start, end]);
+            Marker(lines, start, .75);
+            if (from != to) Marker(lines, end, .75);
+        }
+        else if (mockup.SelectedNote is { } selected && !mockup.IsNoteModeHighlighted)
+        {
+            var note = mockup.DisplayNote(selected);
+            var box = NoteDrawing.WorldBounds(note);
+            var origin = NotePosition(note);
+            var top = origin.Z + .02;
+            Trace(lines, [new(box.Left, box.Top, top), new(box.Right, box.Top, top),
+                new(box.Right, box.Bottom, top), new(box.Left, box.Bottom, top), new(box.Left, box.Top, top)]);
+            var edge = NoteDrawing.RightHandle(box);
+            DrawNoteHandle(lines, edge, top);
+            DrawNoteHandle(lines, box.BottomRight, top);
+        }
         Show(lines, ink);
+    }
+
+    private static void DrawNoteHandle(List<ScenePoint> lines, Point at, double z)
+    {
+        const double radius = .48;
+        Trace(lines, [new(at.X-radius, at.Y-radius, z), new(at.X+radius, at.Y-radius, z),
+            new(at.X+radius, at.Y+radius, z), new(at.X-radius, at.Y+radius, z), new(at.X-radius, at.Y-radius, z)]);
     }
 
     private PalettePlacementPreview? HeldPreview(ThreeDViewModel vm, Point screen) =>
@@ -167,12 +212,12 @@ internal sealed partial class SceneEditing
         picking.Unproject(screen, anchor.Z) is { } at
             ? vm.PreviewMove(part, new(at.X - anchor.X, at.Y - anchor.Y)) : null;
 
-    private ScenePoint AboveBoard(LayoutPoint point)
+    private ScenePoint NotePosition(MockupNote note)
     {
-        if (owner.Workspace is { ShowBreadboard: true, Mockup.Board: { } board } &&
-            BreadboardGeometry.Contains(board, point) && owner.SceneNodes.TryGetValue(board.Id, out var visual))
-            return new(point.X, point.Y, visual.Node.Profile.Clearance + visual.Node.Profile.Height + PreviewLift);
-        return OnPlane(point);
+        var point = new LayoutPoint(note.X, note.Y);
+        var lift = owner.Workspace is { Mockup.Board: { } board } && BreadboardGeometry.Contains(board, point)
+            ? BoardSurfaceHeight : 0;
+        return new(note.X, note.Y, lift + AnnotationLift);
     }
 
     private static ScenePoint OnPlane(LayoutPoint point) => new(point.X, point.Y, PreviewLift);

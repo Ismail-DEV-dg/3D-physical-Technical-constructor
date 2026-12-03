@@ -19,11 +19,14 @@ internal static class CanvasContextMenu
     internal static void Press(FrameworkElement surface, LayoutPoint point) =>
         surface.SetValue(PressPointProperty, (LayoutPoint?)point);
 
+    internal static bool IsClick(FrameworkElement surface, CanvasInput input) =>
+        surface.GetValue(PressPointProperty) is LayoutPoint start && !input.ExceedsDragThreshold(start);
+
     internal static void Open(FrameworkElement surface, CanvasInput input)
     {
-        var press = surface.GetValue(PressPointProperty) as LayoutPoint?;
+        var isClick = IsClick(surface, input);
         surface.ClearValue(PressPointProperty);
-        if (press is not { } start || input.ExceedsDragThreshold(start)) return;
+        if (!isClick) return;
 
         var menu = new ContextMenu { PlacementTarget = surface, Placement = PlacementMode.MousePoint };
         if (surface is BreadboardSurface { Scene: { IsEditingNote: false } mockup })

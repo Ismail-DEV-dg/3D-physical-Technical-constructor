@@ -27,6 +27,7 @@ internal sealed partial class SceneEditing
     private bool toolClick;
     private bool placementClick;
     private double? notePlane;
+    private double? rulerPlane;
     private const double DragThresholdSquared = 16;
     private const double PreviewLift = .6;
 
@@ -50,20 +51,34 @@ internal sealed partial class SceneEditing
             UpdatePreview(point);
             return true;
         }
-        var editingNote = NotePlaneAt(point);
-        if (mockup.IsPlacementArmed || mockup.IsRulerActive || mockup.IsNoteToolActive || editingNote.HasValue)
+        var editingNote = !mockup.IsPlacementArmed && !mockup.IsRulerActive ? PickNote(point, includeHandles: true) : null;
+        if (mockup.IsPlacementArmed || mockup.IsRulerActive || mockup.IsNoteToolActive || editingNote is not null)
         {
             if (!mockup.IsPlacementArmed && !mockup.IsRulerActive)
-                notePlane = editingNote ?? PlacementHeight(point) + PreviewLift;
-            if (ToolPoint(point) is not { } position) { notePlane = null; return true; }
+                notePlane = editingNote?.Position.Z ?? PlacementHeight(point) + AnnotationLift;
+            if (mockup.IsRulerActive && !mockup.IsRulerMeasuring)
+                rulerPlane = BoardSurfaceHeight + PreviewLift;
+            if (ToolPoint(point) is not { } position)
+            {
+                notePlane = null;
+                if (mockup.IsRulerActive) project.StatusMessage = "Для измерения наклоните камеру или выберите «Сверху».";
+                return true;
+            }
             toolClick = true;
             placementClick = mockup.IsPlacementArmed;
-            if (!placementClick) vm.Route(CanvasAction.Down, position, new(point.X, point.Y));
+            if (!placementClick)
+                vm.Route(CanvasAction.Down, position, new(point.X, point.Y), noteTarget: editingNote?.Note,
+                    noteHandle: editingNote?.Handle ?? NoteResizeHandle.None);
             owner.CaptureMouse();
             UpdatePreview(point);
             return true;
         }
 
+        if (mockup.SelectedNote is not null)
+        {
+            mockup.SelectNote(null);
+            UpdatePreview(point);
+        }
         var editor = project.Wiring;
         pressed = point;
         if (editor.PreviewStart is not null)
@@ -171,7 +186,6 @@ internal sealed partial class SceneEditing
         {
             if (placementClick) vm.Route(CanvasAction.Down, at, new(point.X, point.Y));
             vm.Route(CanvasAction.Up, at, new(point.X, point.Y));
-            if (mockup.IsEditingNote) OpenNoteEditor(vm);
         }
         else if (node is { } target)
         {
@@ -187,6 +201,7 @@ internal sealed partial class SceneEditing
         }
         ClearGesture();
         if (owner.IsMouseCaptured) owner.ReleaseMouseCapture();
+        if (mockup.IsEditingNote) OpenNoteEditor(vm);
         UpdatePreview(point);
         return true;
     }
@@ -231,15 +246,21 @@ internal sealed partial class SceneEditing
         return picking.Unproject(point, PlacementHeight(point)) ?? picking.Unproject(point);
     }
 
-    private LayoutPoint? ToolPoint(Point screen) => notePlane is { } height
-        ? picking.Unproject(screen, height) : PlacementPoint(screen);
+    private LayoutPoint? ToolPoint(Point screen)
+    {
+        if (owner.Workspace?.Mockup?.IsRulerActive == true)
+            return picking.UnprojectPlane(screen, rulerPlane ??= BoardSurfaceHeight + PreviewLift);
+        return notePlane is { } height ? picking.UnprojectPlane(screen, height) : PlacementPoint(screen);
+    }
 
     private double PlacementHeight(Point point)
     {
-        if (owner.Workspace is not { ShowBreadboard: true, Mockup.Board: { } board } ||
-            !owner.SceneNodes.TryGetValue(board.Id, out var visual)) return 0;
-        var height = visual.Node.Profile.Clearance + visual.Node.Profile.Height;
+        if (owner.Workspace?.Mockup?.Board is not { } board) return 0;
+        var height = BoardSurfaceHeight;
         return picking.Unproject(point, height) is { } world && BreadboardGeometry.Contains(board, world) ? height : 0;
     }
+
+    private double BoardSurfaceHeight => owner.Workspace is { ShowBreadboard: true, Mockup.Board: { } board } &&
+        owner.SceneNodes.TryGetValue(board.Id, out var visual) ? visual.Node.Profile.Clearance + visual.Node.Profile.Height : 0;
 
 }

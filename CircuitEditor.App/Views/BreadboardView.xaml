@@ -247,26 +247,11 @@
                     </controls:BreadboardSurface>
                     <views:InstrumentDeckView DataContext="{Binding Simulation.Instruments}"/>
 
-                    <Canvas Panel.ZIndex="3">
-                        <Border Canvas.Left="{Binding NoteEditorX}" Canvas.Top="{Binding NoteEditorY}" Style="{StaticResource Panel}" Padding="5"
-                                MaxWidth="{Binding ActualWidth, ElementName=CanvasViewport}"
-                                Visibility="{Binding IsEditingNote, Converter={StaticResource VisibleIf}}">
-                            <WrapPanel>
-                                <Grid><TextBox x:Name="NoteInput" Width="155" MaxLength="160" Text="{Binding NoteText, UpdateSourceTrigger=PropertyChanged}"
-                                         AutomationProperties.Name="Текст заметки" ToolTip="Enter — сохранить. Esc — закрыть."
-                                         input:FocusWhenVisible.Enabled="True">
-                                    <TextBox.InputBindings>
-                                        <KeyBinding Key="Enter" Command="{Binding SaveNoteCommand}"/>
-                                        <KeyBinding Key="Escape" Command="{Binding CancelNoteCommand}"/>
-                                    </TextBox.InputBindings>
-                                </TextBox><TextBlock Text="Введите подпись…" Margin="9,0" VerticalAlignment="Center" IsHitTestVisible="False" Foreground="{DynamicResource MutedBrush}"><TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Text, ElementName=NoteInput}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style></TextBlock></Grid>
-                                <Button Content="Сохранить" Command="{Binding SaveNoteCommand}" Margin="5,0,0,0"/>
-                                <Button Content="Отмена" Command="{Binding CancelNoteCommand}" Margin="5,0,0,0"/>
-                                <Button Content="Удалить" Command="{Binding DeleteNoteCommand}" Margin="5,0,0,0"
-                                        Visibility="{Binding CanDeleteNote, Converter={StaticResource VisibleIf}}"/>
-                            </WrapPanel>
-                        </Border>
-                    </Canvas>
+                    <Popup PlacementTarget="{Binding ElementName=CanvasViewport}" Placement="RelativePoint"
+                           HorizontalOffset="{Binding NoteEditorX}" VerticalOffset="{Binding NoteEditorY}"
+                           IsOpen="{Binding IsEditingNote, Mode=TwoWay}" StaysOpen="False" AllowsTransparency="True">
+                        <views:SceneNoteEditorView/>
+                    </Popup>
                 </Grid>
                 <Border Grid.Row="2" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource SubtleLineBrush}"
                         BorderThickness="0,1,0,0" Padding="10,6">

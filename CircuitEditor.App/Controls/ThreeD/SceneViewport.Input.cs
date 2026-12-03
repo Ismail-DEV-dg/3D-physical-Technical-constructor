@@ -120,6 +120,13 @@ public sealed partial class SceneViewport
                 args.Handled = true;
                 return;
             }
+            if (args.LeftButton == MouseButtonState.Released)
+                Cursor = editing.PickNoteHandle(at)?.Handle switch
+                {
+                    NoteResizeHandle.Right => Cursors.SizeWE,
+                    NoteResizeHandle.Corner => Cursors.SizeNWSE,
+                    _ => null
+                };
             click.Move(at.X, at.Y);
             if (args.RightButton == MouseButtonState.Released && args.MiddleButton == MouseButtonState.Released &&
                 !playback.IsInteracting && editing.Move(at, args.LeftButton == MouseButtonState.Pressed))
@@ -138,6 +145,7 @@ public sealed partial class SceneViewport
 
     protected override void OnMouseLeave(MouseEventArgs args)
     {
+        Cursor = null;
         if (!playback.IsInteracting) click.Cancel();
         editing.PointerLeft();
         hover.Observe(null);
